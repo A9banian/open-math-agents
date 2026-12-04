@@ -1,0 +1,7 @@
+12:45:49 #152228 run 46413509694.1: 1s  Tphases=pr=0 prfallback=0 end=1exit 0 
+12:45:54 #152265 run 46413581625.1: 1s  Tphases=pr=0 prfallback=0 end=1exit 0 
+12:46:09 #152269 run 46413649742.1: 4s  Tphases=pr=0 prfallback=1 end=4exit 0 
+12:46:11 #152295 run 46413668283.1: 1s  Tphases=pr=0 prfallback=1 end=1exit 0 
+12:46:13 #152281 run 46413687680.1: 1s  Tphases=pr=0 prfallback=1 end=1exit 0 
+12:46:14 #152272 run 46413683034.1: 3s  Tphases=pr=0 prfallback=1 end=3exit 0 
+12:47:16 queue: 7 runs still held for a flagged statement (nothing changed on main since their hold), not dispatched
