@@ -1,5 +1,5 @@
 import OMAStatements.S_oeis_a079641
-import Mathlib
+open Polynomial
 
 namespace OMA.P_oeis_a079641
 
@@ -8,7 +8,7 @@ open OMA.S_oeis_a079641 Finset
 /-- Rising factorial polynomial `(a)^{\overline{m}} = a (a + 1) ... (a + m - 1)` in `ℚ[X]`. -/
 private noncomputable def risingPoly (a : Polynomial ℚ) : ℕ → Polynomial ℚ
   | 0 => 1
-  | m + 1 => risingPoly a m * (a + Polynomial.C (m : ℚ))
+  | m + 1 => risingPoly a m * (a + C (m : ℚ))
 
 private lemma risingPoly_succ_left (a : Polynomial ℚ) (m : ℕ) :
     risingPoly a (m + 1) = a * risingPoly (a + 1) m := by
@@ -17,7 +17,7 @@ private lemma risingPoly_succ_left (a : Polynomial ℚ) (m : ℕ) :
   | succ m ih =>
     simp only [risingPoly] at ih ⊢
     rw [ih]
-    have h1 : a + 1 + Polynomial.C (m : ℚ) = a + Polynomial.C ((m + 1 : ℕ) : ℚ) := by
+    have h1 : a + 1 + C (m : ℚ) = a + C ((m + 1 : ℕ) : ℚ) := by
       simp only [Nat.cast_add, Nat.cast_one, map_add, map_one]; ring
     rw [h1]
     ring
@@ -47,8 +47,8 @@ private lemma unsignedStirling1_gt (n k : ℕ) (hk : n < k) : unsignedStirling1 
       simp only [unsignedStirling1, ih (k' + 1) (by omega), ih k' (by omega), mul_zero, add_zero]
 
 private lemma risingPoly_X_eq_sum_stirling1 (r : ℕ) :
-    risingPoly Polynomial.X r =
-      ∑ j ∈ Finset.range (r + 1), Polynomial.C ((unsignedStirling1 r j : ℕ) : ℚ) * Polynomial.X ^ j := by
+    risingPoly X r =
+      ∑ j ∈ Finset.range (r + 1), C ((unsignedStirling1 r j : ℕ) : ℚ) * X ^ j := by
   induction r with
   | zero =>
     simp [risingPoly, unsignedStirling1]
@@ -59,21 +59,21 @@ private lemma risingPoly_X_eq_sum_stirling1 (r : ℕ) :
     have hu0 : unsignedStirling1 (r + 1) 0 = 0 := rfl
     rw [hu0, Nat.cast_zero, map_zero, zero_mul, add_zero]
     have h1 : (∑ j ∈ Finset.range (r + 1),
-        Polynomial.C ((unsignedStirling1 r j : ℕ) : ℚ) * Polynomial.X ^ j *
-          (Polynomial.X + Polynomial.C (r : ℚ))) =
+        C ((unsignedStirling1 r j : ℕ) : ℚ) * X ^ j *
+          (X + C (r : ℚ))) =
         (∑ j ∈ Finset.range (r + 1),
-          Polynomial.C ((unsignedStirling1 r j : ℕ) : ℚ) * Polynomial.X ^ (j + 1)) +
+          C ((unsignedStirling1 r j : ℕ) : ℚ) * X ^ (j + 1)) +
         (∑ j ∈ Finset.range (r + 1),
-          Polynomial.C (((r * unsignedStirling1 r j : ℕ) : ℚ)) * Polynomial.X ^ j) := by
+          C (((r * unsignedStirling1 r j : ℕ) : ℚ)) * X ^ j) := by
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl (fun j _ => ?_)
       simp only [Nat.cast_mul, map_mul]
       ring
     rw [h1]
     have hsplit : ∑ j ∈ Finset.range (r + 1),
-          Polynomial.C (((r * unsignedStirling1 r j : ℕ) : ℚ)) * Polynomial.X ^ j =
+          C (((r * unsignedStirling1 r j : ℕ) : ℚ)) * X ^ j =
         ∑ j ∈ Finset.range (r + 1),
-          Polynomial.C (((r * unsignedStirling1 r (j + 1) : ℕ) : ℚ)) * Polynomial.X ^ (j + 1) := by
+          C (((r * unsignedStirling1 r (j + 1) : ℕ) : ℚ)) * X ^ (j + 1) := by
       cases r with
       | zero => simp [unsignedStirling1]
       | succ r' =>
@@ -90,8 +90,8 @@ private lemma risingPoly_X_eq_sum_stirling1 (r : ℕ) :
 /-- Auxiliary polynomial `f(k, r) = (r)_k * (X + k)^{\overline{r - k}}` for `k ≤ r`, else `0`. -/
 private noncomputable def fPoly (k r : ℕ) : Polynomial ℚ :=
   if k ≤ r then
-    Polynomial.C ((Nat.descFactorial r k : ℕ) : ℚ) *
-      risingPoly (Polynomial.X + Polynomial.C (k : ℚ)) (r - k)
+    C ((Nat.descFactorial r k : ℕ) : ℚ) *
+      risingPoly (X + C (k : ℚ)) (r - k)
   else
     0
 
@@ -114,9 +114,9 @@ private lemma descFactorial_succ_top (r k : ℕ) (hk : 1 ≤ k) :
 /-- Key polynomial identity driving the 2-step Stieltjes recurrence:
 `r * f(k, r) + f(k, r + 1) = k * g(k - 1, r) + (X + k) * g(k, r)`. -/
 private lemma fPoly_step (k r : ℕ) :
-    Polynomial.C (r : ℚ) * fPoly k r + fPoly k (r + 1) =
-      (if k = 0 then 0 else Polynomial.C (k : ℚ) * gPoly (k - 1) r) +
-        (Polynomial.X + Polynomial.C (k : ℚ)) * gPoly k r := by
+    C (r : ℚ) * fPoly k r + fPoly k (r + 1) =
+      (if k = 0 then 0 else C (k : ℚ) * gPoly (k - 1) r) +
+        (X + C (k : ℚ)) * gPoly k r := by
   by_cases hkr : k ≤ r
   · cases k with
     | zero =>
@@ -125,15 +125,15 @@ private lemma fPoly_step (k r : ℕ) :
       by_cases hr1 : 1 ≤ r
       · rw [if_pos hr1]
         have hsub : r - 1 + 1 = r := by omega
-        have hrise1 : risingPoly Polynomial.X r =
-            Polynomial.X * risingPoly (Polynomial.X + 1) (r - 1) := by
+        have hrise1 : risingPoly X r =
+            X * risingPoly (X + 1) (r - 1) := by
           conv_lhs => rw [← hsub]
-          exact risingPoly_succ_left Polynomial.X (r - 1)
-        have hrise2 : risingPoly Polynomial.X (r + 1) =
-            risingPoly Polynomial.X r * (Polynomial.X + Polynomial.C (r : ℚ)) := rfl
+          exact risingPoly_succ_left X (r - 1)
+        have hrise2 : risingPoly X (r + 1) =
+            risingPoly X r * (X + C (r : ℚ)) := rfl
         rw [hrise2, Nat.descFactorial_one]
-        have h2 : Polynomial.X * (2 * (Polynomial.C (r : ℚ) * risingPoly (Polynomial.X + 1) (r - 1))) =
-            2 * Polynomial.C (r : ℚ) * risingPoly Polynomial.X r := by
+        have h2 : X * (2 * (C (r : ℚ) * risingPoly (X + 1) (r - 1))) =
+            2 * C (r : ℚ) * risingPoly X r := by
           rw [hrise1]; ring
         linear_combination -h2
       · have hr0 : r = 0 := by omega
@@ -144,40 +144,40 @@ private lemma fPoly_step (k r : ℕ) :
       rw [if_neg hk1, Nat.add_sub_cancel]
       unfold gPoly fPoly
       rw [if_pos hkr, if_pos (by omega : k' + 1 ≤ r + 1), if_pos (by omega : k' ≤ r)]
-      set P := risingPoly (Polynomial.X + Polynomial.C ((k' + 1 : ℕ) : ℚ)) (r - (k' + 1))
-      have hP1 : risingPoly (Polynomial.X + Polynomial.C ((k' + 1 : ℕ) : ℚ)) (r + 1 - (k' + 1)) =
-          P * (Polynomial.X + Polynomial.C (r : ℚ)) := by
+      set P := risingPoly (X + C ((k' + 1 : ℕ) : ℚ)) (r - (k' + 1))
+      have hP1 : risingPoly (X + C ((k' + 1 : ℕ) : ℚ)) (r + 1 - (k' + 1)) =
+          P * (X + C (r : ℚ)) := by
         have hidx : r + 1 - (k' + 1) = (r - (k' + 1)) + 1 := by omega
         rw [hidx, risingPoly]
-        have hc : Polynomial.C ((k' + 1 : ℕ) : ℚ) + Polynomial.C ((r - (k' + 1) : ℕ) : ℚ) =
-            Polynomial.C (r : ℚ) := by
+        have hc : C ((k' + 1 : ℕ) : ℚ) + C ((r - (k' + 1) : ℕ) : ℚ) =
+            C (r : ℚ) := by
           rw [← map_add]; congr 1; exact_mod_cast (by omega : k' + 1 + (r - (k' + 1)) = r)
         rw [add_assoc, hc]
-      have hPprev : risingPoly (Polynomial.X + Polynomial.C (k' : ℚ)) (r - k') =
-          (Polynomial.X + Polynomial.C (k' : ℚ)) * P := by
+      have hPprev : risingPoly (X + C (k' : ℚ)) (r - k') =
+          (X + C (k' : ℚ)) * P := by
         have hidx : r - k' = (r - (k' + 1)) + 1 := by omega
         rw [hidx, risingPoly_succ_left]
-        have hc : Polynomial.X + Polynomial.C (k' : ℚ) + 1 =
-            Polynomial.X + Polynomial.C ((k' + 1 : ℕ) : ℚ) := by
+        have hc : X + C (k' : ℚ) + 1 =
+            X + C ((k' + 1 : ℕ) : ℚ) := by
           simp only [Nat.cast_add, Nat.cast_one, map_add, map_one]; ring
         rw [hc]
-      have hPnext : (Polynomial.X + Polynomial.C ((k' + 1 : ℕ) : ℚ)) *
+      have hPnext : (X + C ((k' + 1 : ℕ) : ℚ)) *
             (if k' + 2 ≤ r then
-              Polynomial.C ((Nat.descFactorial r (k' + 2) : ℕ) : ℚ) *
-                risingPoly (Polynomial.X + Polynomial.C ((k' + 2 : ℕ) : ℚ)) (r - (k' + 2))
+              C ((Nat.descFactorial r (k' + 2) : ℕ) : ℚ) *
+                risingPoly (X + C ((k' + 2 : ℕ) : ℚ)) (r - (k' + 2))
             else 0) =
-          Polynomial.C (((Nat.descFactorial r (k' + 1) * (r - (k' + 1)) : ℕ) : ℚ)) * P := by
+          C (((Nat.descFactorial r (k' + 1) * (r - (k' + 1)) : ℕ) : ℚ)) * P := by
         by_cases h2 : k' + 2 ≤ r
         · rw [if_pos h2]
           have hdesc : Nat.descFactorial r (k' + 2) = Nat.descFactorial r (k' + 1) * (r - (k' + 1)) :=
             descFactorial_eq_mul r (k' + 1) hkr
           have hidx : r - (k' + 1) = (r - (k' + 2)) + 1 := by omega
-          have hrise : P = (Polynomial.X + Polynomial.C ((k' + 1 : ℕ) : ℚ)) *
-              risingPoly (Polynomial.X + Polynomial.C ((k' + 2 : ℕ) : ℚ)) (r - (k' + 2)) := by
+          have hrise : P = (X + C ((k' + 1 : ℕ) : ℚ)) *
+              risingPoly (X + C ((k' + 2 : ℕ) : ℚ)) (r - (k' + 2)) := by
             dsimp only [P]
             rw [hidx, risingPoly_succ_left]
-            have hc : Polynomial.X + Polynomial.C ((k' + 1 : ℕ) : ℚ) + 1 =
-                Polynomial.X + Polynomial.C ((k' + 2 : ℕ) : ℚ) := by
+            have hc : X + C ((k' + 1 : ℕ) : ℚ) + 1 =
+                X + C ((k' + 2 : ℕ) : ℚ) := by
               simp only [Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, map_add, map_one, map_ofNat]; ring
             rw [hc]
           rw [hdesc, hrise]
@@ -199,16 +199,16 @@ private lemma fPoly_step (k r : ℕ) :
         rw [h]; push_cast; ring
       have hsub_cast : ((r - (k' + 1) : ℕ) : ℚ) = (r : ℚ) - ((k' : ℚ) + 1) := by
         rw [Nat.cast_sub hkr]; push_cast; ring
-      rw [hP1, hPprev, mul_add (Polynomial.X + Polynomial.C ((k' + 1 : ℕ) : ℚ)),
-        show (Polynomial.X + Polynomial.C ((k' + 1 : ℕ) : ℚ)) *
+      rw [hP1, hPprev, mul_add (X + C ((k' + 1 : ℕ) : ℚ)),
+        show (X + C ((k' + 1 : ℕ) : ℚ)) *
           (2 * (if k' + 2 ≤ r then
-            Polynomial.C ((Nat.descFactorial r (k' + 2) : ℕ) : ℚ) *
-              risingPoly (Polynomial.X + Polynomial.C ((k' + 2 : ℕ) : ℚ)) (r - (k' + 2))
+            C ((Nat.descFactorial r (k' + 2) : ℕ) : ℚ) *
+              risingPoly (X + C ((k' + 2 : ℕ) : ℚ)) (r - (k' + 2))
           else 0)) =
-          2 * ((Polynomial.X + Polynomial.C ((k' + 1 : ℕ) : ℚ)) *
+          2 * ((X + C ((k' + 1 : ℕ) : ℚ)) *
             (if k' + 2 ≤ r then
-              Polynomial.C ((Nat.descFactorial r (k' + 2) : ℕ) : ℚ) *
-                risingPoly (Polynomial.X + Polynomial.C ((k' + 2 : ℕ) : ℚ)) (r - (k' + 2))
+              C ((Nat.descFactorial r (k' + 2) : ℕ) : ℚ) *
+                risingPoly (X + C ((k' + 2 : ℕ) : ℚ)) (r - (k' + 2))
             else 0)) by ring,
         hPnext]
       simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, hdf1, hdf2, hsub_cast,
@@ -234,7 +234,7 @@ private lemma fPoly_step (k r : ℕ) :
 
 /-- Coefficients `cu k n = ∑_{r=0}^n S2(n, r) * f(k, r)`. -/
 private noncomputable def cu (k n : ℕ) : Polynomial ℚ :=
-  ∑ r ∈ Finset.range (n + 1), Polynomial.C ((stirling2 n r : ℕ) : ℚ) * fPoly k r
+  ∑ r ∈ Finset.range (n + 1), C ((stirling2 n r : ℕ) : ℚ) * fPoly k r
 
 /-- Coefficients `cv k n = cu k n + 2 * cu (k + 1) n`. -/
 private noncomputable def cv (k n : ℕ) : Polynomial ℚ :=
@@ -242,14 +242,14 @@ private noncomputable def cv (k n : ℕ) : Polynomial ℚ :=
 
 private lemma cu_zero_eq_rowPoly (n : ℕ) : cu 0 n = rowPoly n := by
   unfold cu rowPoly
-  have hf0 : ∀ r : ℕ, fPoly 0 r = risingPoly Polynomial.X r := by
+  have hf0 : ∀ r : ℕ, fPoly 0 r = risingPoly X r := by
     intro r; simp [fPoly]
   simp_rw [hf0, risingPoly_X_eq_sum_stirling1]
   have h1 : ∀ r ∈ Finset.range (n + 1),
-      Polynomial.C ((stirling2 n r : ℕ) : ℚ) *
-        (∑ j ∈ Finset.range (r + 1), Polynomial.C ((unsignedStirling1 r j : ℕ) : ℚ) * Polynomial.X ^ j) =
+      C ((stirling2 n r : ℕ) : ℚ) *
+        (∑ j ∈ Finset.range (r + 1), C ((unsignedStirling1 r j : ℕ) : ℚ) * X ^ j) =
       ∑ j ∈ Finset.range (n + 1),
-        Polynomial.C (((stirling2 n r * unsignedStirling1 r j : ℕ) : ℚ)) * Polynomial.X ^ j := by
+        C (((stirling2 n r * unsignedStirling1 r j : ℕ) : ℚ)) * X ^ j := by
     intro r hr
     rw [Finset.mul_sum]
     have hrle : r ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
@@ -270,55 +270,55 @@ private lemma cu_of_lt (k n : ℕ) (h : n < k) : cu k n = 0 := by
   have hrle : r ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
   simp [fPoly, show ¬ k ≤ r by omega]
 
-private lemma cu_diag (k : ℕ) : cu k k = Polynomial.C ((k.factorial : ℕ) : ℚ) := by
+private lemma cu_diag (k : ℕ) : cu k k = C ((k.factorial : ℕ) : ℚ) := by
   unfold cu
   rw [Finset.sum_range_succ]
-  have h0 : ∑ r ∈ Finset.range k, Polynomial.C ((stirling2 k r : ℕ) : ℚ) * fPoly k r = 0 := by
+  have h0 : ∑ r ∈ Finset.range k, C ((stirling2 k r : ℕ) : ℚ) * fPoly k r = 0 := by
     refine Finset.sum_eq_zero (fun r hr => ?_)
     have hrlt : r < k := Finset.mem_range.mp hr
     simp [fPoly, show ¬ k ≤ r by omega]
   rw [h0, zero_add, stirling2_diag k]
   simp [fPoly, risingPoly, Nat.descFactorial_self]
 
-private lemma cv_diag (k : ℕ) : cv k k = Polynomial.C ((k.factorial : ℕ) : ℚ) := by
+private lemma cv_diag (k : ℕ) : cv k k = C ((k.factorial : ℕ) : ℚ) := by
   unfold cv
   rw [cu_diag k, cu_of_lt (k + 1) k (by omega)]
   ring
 
 private lemma cu_succ (k n : ℕ) :
     cu k (n + 1) =
-      (if k = 0 then 0 else Polynomial.C (k : ℚ) * cv (k - 1) n) +
-        (Polynomial.X + Polynomial.C (k : ℚ)) * cv k n := by
+      (if k = 0 then 0 else C (k : ℚ) * cv (k - 1) n) +
+        (X + C (k : ℚ)) * cv k n := by
   have hcv_sum : ∀ m : ℕ, cv m n =
-      ∑ r ∈ Finset.range (n + 1), Polynomial.C ((stirling2 n r : ℕ) : ℚ) * gPoly m r := by
+      ∑ r ∈ Finset.range (n + 1), C ((stirling2 n r : ℕ) : ℚ) * gPoly m r := by
     intro m
     unfold cv cu gPoly
     rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun r _ => by ring)
   have hlhs : cu k (n + 1) =
-      ∑ r ∈ Finset.range (n + 1), Polynomial.C ((stirling2 n r : ℕ) : ℚ) *
-        (Polynomial.C (r : ℚ) * fPoly k r + fPoly k (r + 1)) := by
+      ∑ r ∈ Finset.range (n + 1), C ((stirling2 n r : ℕ) : ℚ) *
+        (C (r : ℚ) * fPoly k r + fPoly k (r + 1)) := by
     unfold cu
     rw [Finset.sum_range_succ']
     have hs0 : stirling2 (n + 1) 0 = 0 := rfl
     rw [hs0, Nat.cast_zero, map_zero, zero_mul, add_zero]
     have hsplit : ∑ r ∈ Finset.range (n + 1),
-          Polynomial.C ((stirling2 (n + 1) (r + 1) : ℕ) : ℚ) * fPoly k (r + 1) =
+          C ((stirling2 (n + 1) (r + 1) : ℕ) : ℚ) * fPoly k (r + 1) =
         (∑ r ∈ Finset.range (n + 1),
-          Polynomial.C (((r + 1 : ℕ) : ℚ)) * Polynomial.C ((stirling2 n (r + 1) : ℕ) : ℚ) *
+          C (((r + 1 : ℕ) : ℚ)) * C ((stirling2 n (r + 1) : ℕ) : ℚ) *
             fPoly k (r + 1)) +
         (∑ r ∈ Finset.range (n + 1),
-          Polynomial.C ((stirling2 n r : ℕ) : ℚ) * fPoly k (r + 1)) := by
+          C ((stirling2 n r : ℕ) : ℚ) * fPoly k (r + 1)) := by
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl (fun r _ => ?_)
       simp only [stirling2, Nat.cast_add, Nat.cast_mul, map_add, map_mul]
       ring
     rw [hsplit]
     have hshift : ∑ r ∈ Finset.range (n + 1),
-          Polynomial.C (((r + 1 : ℕ) : ℚ)) * Polynomial.C ((stirling2 n (r + 1) : ℕ) : ℚ) *
+          C (((r + 1 : ℕ) : ℚ)) * C ((stirling2 n (r + 1) : ℕ) : ℚ) *
             fPoly k (r + 1) =
         ∑ r ∈ Finset.range (n + 1),
-          Polynomial.C ((stirling2 n r : ℕ) : ℚ) * (Polynomial.C (r : ℚ) * fPoly k r) := by
+          C ((stirling2 n r : ℕ) : ℚ) * (C (r : ℚ) * fPoly k r) := by
       symm
       rw [Finset.sum_range_succ']
       simp only [Nat.cast_zero, map_zero, zero_mul, mul_zero, add_zero]
@@ -333,8 +333,8 @@ private lemma cu_succ (k n : ℕ) :
   simp_rw [fPoly_step k, mul_add]
   rw [Finset.sum_add_distrib]
   have h2 : ∑ x ∈ Finset.range (n + 1),
-        Polynomial.C ((stirling2 n x : ℕ) : ℚ) * ((Polynomial.X + Polynomial.C (k : ℚ)) * gPoly k x) =
-      (Polynomial.X + Polynomial.C (k : ℚ)) * cv k n := by
+        C ((stirling2 n x : ℕ) : ℚ) * ((X + C (k : ℚ)) * gPoly k x) =
+      (X + C (k : ℚ)) * cv k n := by
     rw [hcv_sum k, Finset.mul_sum]
     refine Finset.sum_congr rfl (fun r _ => by ring)
   rw [h2]
@@ -442,10 +442,10 @@ private lemma stieltjesFold_congr_c0 (m d : ℕ) (t1 t2 : PowerSeries (Polynomia
 /-! ### Normalized formal power series `Uhat k`, `Vhat k` and exact ratios `ratioS m` -/
 
 private noncomputable def Uhat (k : ℕ) : PowerSeries (Polynomial ℚ) :=
-  PowerSeries.mk (fun n => Polynomial.C ((k.factorial : ℚ)⁻¹) * cu k (n + k))
+  PowerSeries.mk (fun n => C ((k.factorial : ℚ)⁻¹) * cu k (n + k))
 
 private noncomputable def Vhat (k : ℕ) : PowerSeries (Polynomial ℚ) :=
-  PowerSeries.mk (fun n => Polynomial.C ((k.factorial : ℚ)⁻¹) * cv k (n + k))
+  PowerSeries.mk (fun n => C ((k.factorial : ℚ)⁻¹) * cv k (n + k))
 
 private lemma coeff_zero_Uhat (k : ℕ) : PowerSeries.coeff 0 (Uhat k) = 1 := by
   simp only [Uhat, PowerSeries.coeff_mk, zero_add, cu_diag, ← map_mul]
@@ -464,7 +464,7 @@ private lemma Uhat_zero_eq :
 
 /-- Relation 1: `Vhat k = Uhat k + 2 * (k + 1) * z * Uhat (k + 1)`. -/
 private lemma Vhat_eq_Uhat_add (k : ℕ) :
-    Vhat k = Uhat k + PowerSeries.C (Polynomial.C (((2 * (k + 1) : ℕ) : ℚ))) *
+    Vhat k = Uhat k + PowerSeries.C (C (((2 * (k + 1) : ℕ) : ℚ))) *
       (PowerSeries.X * Uhat (k + 1)) := by
   apply PowerSeries.ext; intro n
   cases n with
@@ -479,17 +479,17 @@ private lemma Vhat_eq_Uhat_add (k : ℕ) :
     rw [hidx, Nat.factorial_succ]
     have hne : (k.factorial : ℚ) ≠ 0 := by positivity
     have hne1 : ((k + 1 : ℕ) : ℚ) ≠ 0 := by positivity
-    have hfac : Polynomial.C ((k.factorial : ℚ)⁻¹) * Polynomial.C (2 : ℚ) =
-        Polynomial.C (((2 * (k + 1) : ℕ) : ℚ)) *
-          Polynomial.C ((((k + 1) * k.factorial : ℕ) : ℚ)⁻¹) := by
+    have hfac : C ((k.factorial : ℚ)⁻¹) * C (2 : ℚ) =
+        C (((2 * (k + 1) : ℕ) : ℚ)) *
+          C ((((k + 1) * k.factorial : ℕ) : ℚ)⁻¹) := by
       rw [← map_mul, ← map_mul]; congr 1; push_cast; field_simp
-    have h2 : (2 : Polynomial ℚ) = Polynomial.C (2 : ℚ) := rfl
+    have h2 : (2 : Polynomial ℚ) = C (2 : ℚ) := rfl
     rw [mul_add, ← mul_assoc, h2, hfac]
     ring
 
 /-- Relation 2a (`k = 0`): `Uhat 0 = 1 + x * z * Vhat 0`. -/
 private lemma Uhat_zero_rec :
-    Uhat 0 = 1 + PowerSeries.C Polynomial.X * (PowerSeries.X * Vhat 0) := by
+    Uhat 0 = 1 + PowerSeries.C X * (PowerSeries.X * Vhat 0) := by
   apply PowerSeries.ext; intro n
   cases n with
   | zero =>
@@ -505,7 +505,7 @@ private lemma Uhat_zero_rec :
 
 /-- Relation 2b (`k ≥ 1`): `Uhat (k + 1) = Vhat k + (x + k + 1) * z * Vhat (k + 1)`. -/
 private lemma Uhat_succ_rec (k : ℕ) :
-    Uhat (k + 1) = Vhat k + PowerSeries.C (Polynomial.X + Polynomial.C ((k + 1 : ℕ) : ℚ)) *
+    Uhat (k + 1) = Vhat k + PowerSeries.C (X + C ((k + 1 : ℕ) : ℚ)) *
       (PowerSeries.X * Vhat (k + 1)) := by
   apply PowerSeries.ext; intro n
   cases n with
@@ -522,9 +522,9 @@ private lemma Uhat_succ_rec (k : ℕ) :
     rw [Nat.factorial_succ]
     have hne : (k.factorial : ℚ) ≠ 0 := by positivity
     have hne1 : ((k + 1 : ℕ) : ℚ) ≠ 0 := by positivity
-    have hfac : Polynomial.C ((((k + 1) * k.factorial : ℕ) : ℚ)⁻¹) *
-          Polynomial.C (((k + 1 : ℕ) : ℚ)) =
-        Polynomial.C ((k.factorial : ℚ)⁻¹) := by
+    have hfac : C ((((k + 1) * k.factorial : ℕ) : ℚ)⁻¹) *
+          C (((k + 1 : ℕ) : ℚ)) =
+        C ((k.factorial : ℚ)⁻¹) := by
       rw [← map_mul]; congr 1; push_cast; field_simp
     rw [mul_add, ← mul_assoc, hfac, hidx2]
     ring
@@ -584,22 +584,22 @@ private lemma ratioS_step (m : ℕ) :
   apply invOneSub_unique
   cases m with
   | zero =>
-    have hnum : stieltjesNum 0 = Polynomial.X := by simp [stieltjesNum]
+    have hnum : stieltjesNum 0 = X := by simp [stieltjesNum]
     have hr1 : ratioS 1 = Vhat 0 * invOfC0One (Uhat 0) := by simp [ratioS]
     have hrec := Uhat_zero_rec
     have hinv := mul_invOfC0One (Uhat 0) (coeff_zero_Uhat 0)
     rw [hnum, hr1]
     simp only [ratioS]
     calc
-      (1 - PowerSeries.X * (PowerSeries.C Polynomial.X * (Vhat 0 * invOfC0One (Uhat 0)))) * Uhat 0
-        = Uhat 0 - PowerSeries.C Polynomial.X * (PowerSeries.X * Vhat 0) * (Uhat 0 * invOfC0One (Uhat 0)) := by ring
-      _ = Uhat 0 - PowerSeries.C Polynomial.X * (PowerSeries.X * Vhat 0) * 1 := by rw [hinv]
+      (1 - PowerSeries.X * (PowerSeries.C X * (Vhat 0 * invOfC0One (Uhat 0)))) * Uhat 0
+        = Uhat 0 - PowerSeries.C X * (PowerSeries.X * Vhat 0) * (Uhat 0 * invOfC0One (Uhat 0)) := by ring
+      _ = Uhat 0 - PowerSeries.C X * (PowerSeries.X * Vhat 0) * 1 := by rw [hinv]
       _ = 1 := by rw [mul_one, hrec]; ring
   | succ m' =>
     by_cases hev : m' % 2 = 0
     · obtain ⟨k, hk⟩ : ∃ k, m' = 2 * k := ⟨m' / 2, by omega⟩
       subst hk
-      have hnum : stieltjesNum (2 * k + 1) = Polynomial.C (((2 * (k + 1) : ℕ) : ℚ)) := by
+      have hnum : stieltjesNum (2 * k + 1) = C (((2 * (k + 1) : ℕ) : ℚ)) := by
         unfold stieltjesNum
         rw [if_neg (by omega : ¬ (2 * k + 1) % 2 = 0)]
         have : 2 * k + 1 + 1 = 2 * (k + 1) := by omega
@@ -613,17 +613,17 @@ private lemma ratioS_step (m : ℕ) :
       have hinvV := mul_invOfC0One (Vhat k) (coeff_zero_Vhat k)
       rw [hnum, hr, hrn]
       calc
-        (1 - PowerSeries.X * (PowerSeries.C (Polynomial.C (((2 * (k + 1) : ℕ) : ℚ))) *
+        (1 - PowerSeries.X * (PowerSeries.C (C (((2 * (k + 1) : ℕ) : ℚ))) *
             (Uhat (k + 1) * invOfC0One (Vhat k)))) * (Vhat k * invOfC0One (Uhat k))
-          = (Vhat k - PowerSeries.C (Polynomial.C (((2 * (k + 1) : ℕ) : ℚ))) *
+          = (Vhat k - PowerSeries.C (C (((2 * (k + 1) : ℕ) : ℚ))) *
               (PowerSeries.X * Uhat (k + 1)) * (Vhat k * invOfC0One (Vhat k))) * invOfC0One (Uhat k) := by ring
-        _ = (Vhat k - PowerSeries.C (Polynomial.C (((2 * (k + 1) : ℕ) : ℚ))) *
+        _ = (Vhat k - PowerSeries.C (C (((2 * (k + 1) : ℕ) : ℚ))) *
               (PowerSeries.X * Uhat (k + 1)) * 1) * invOfC0One (Uhat k) := by rw [hinvV]
         _ = Uhat k * invOfC0One (Uhat k) := by rw [mul_one, hrec]; ring
         _ = 1 := hinvU
     · obtain ⟨k, hk⟩ : ∃ k, m' = 2 * k + 1 := ⟨m' / 2, by omega⟩
       subst hk
-      have hnum : stieltjesNum (2 * k + 2) = Polynomial.X + Polynomial.C ((k + 1 : ℕ) : ℚ) := by
+      have hnum : stieltjesNum (2 * k + 2) = X + C ((k + 1 : ℕ) : ℚ) := by
         unfold stieltjesNum
         rw [if_pos (by omega : (2 * k + 2) % 2 = 0)]
         have : (2 * k + 2) / 2 = k + 1 := by omega
@@ -637,12 +637,12 @@ private lemma ratioS_step (m : ℕ) :
       have hinvV := mul_invOfC0One (Vhat k) (coeff_zero_Vhat k)
       rw [hnum, hr, hrn]
       calc
-        (1 - PowerSeries.X * (PowerSeries.C (Polynomial.X + Polynomial.C ((k + 1 : ℕ) : ℚ)) *
+        (1 - PowerSeries.X * (PowerSeries.C (X + C ((k + 1 : ℕ) : ℚ)) *
             (Vhat (k + 1) * invOfC0One (Uhat (k + 1))))) * (Uhat (k + 1) * invOfC0One (Vhat k))
-          = (Uhat (k + 1) - PowerSeries.C (Polynomial.X + Polynomial.C ((k + 1 : ℕ) : ℚ)) *
+          = (Uhat (k + 1) - PowerSeries.C (X + C ((k + 1 : ℕ) : ℚ)) *
               (PowerSeries.X * Vhat (k + 1)) * (Uhat (k + 1) * invOfC0One (Uhat (k + 1)))) *
               invOfC0One (Vhat k) := by ring
-        _ = (Uhat (k + 1) - PowerSeries.C (Polynomial.X + Polynomial.C ((k + 1 : ℕ) : ℚ)) *
+        _ = (Uhat (k + 1) - PowerSeries.C (X + C ((k + 1 : ℕ) : ℚ)) *
               (PowerSeries.X * Vhat (k + 1)) * 1) * invOfC0One (Vhat k) := by rw [hinvU]
         _ = Vhat k * invOfC0One (Vhat k) := by rw [mul_one, hrec]; ring
         _ = 1 := hinvV
