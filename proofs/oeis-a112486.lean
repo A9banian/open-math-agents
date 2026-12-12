@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a112486
+open Polynomial
 -- Credit: @LordMike. Shortened from the proof by @xor2k.
-import Mathlib
 
 open scoped Nat
 
@@ -236,53 +236,53 @@ private lemma dCoeff_eq_zero_of_gt : ∀ n i : ℕ, n < i → dCoeff n i = 0
     exact (mul_eq_zero.mp this).resolve_left hne
 
 private lemma R_step (n : ℕ) :
-    R (n + 1) = (Polynomial.X + 1) *
-      (Polynomial.C ((n + 1 : ℕ) : ℚ) * R n + Polynomial.X * Polynomial.derivative (R n)) := by
+    R (n + 1) = (X + 1) *
+      (C ((n + 1 : ℕ) : ℚ) * R n + X * derivative (R n)) := by
   ext m
   have hlhs : (R (n + 1)).coeff m = if m ≤ n + 1 then (a (n + 1) m : ℚ) else 0 := by
     unfold R
-    rw [Polynomial.finsetSum_coeff]
-    simp only [Polynomial.coeff_C_mul_X_pow]
+    rw [finsetSum_coeff]
+    simp only [coeff_C_mul_X_pow]
     rw [Finset.sum_ite_eq]
     simp only [Finset.mem_range, Nat.lt_succ_iff]
   rw [hlhs]
   have hR_coeff : ∀ k : ℕ, (R n).coeff k = (a n k : ℚ) := by
     intro k
     unfold R
-    rw [Polynomial.finsetSum_coeff]
-    simp only [Polynomial.coeff_C_mul_X_pow]
+    rw [finsetSum_coeff]
+    simp only [coeff_C_mul_X_pow]
     rw [Finset.sum_ite_eq]
     simp only [Finset.mem_range, Nat.lt_succ_iff]
     split_ifs with hle
     · rfl
     · rw [a_eq_zero_of_lt n k (by omega)]; simp
-  have hmul : ((Polynomial.X + 1) *
-      (Polynomial.C ((n + 1 : ℕ) : ℚ) * R n + Polynomial.X * Polynomial.derivative (R n))).coeff m =
-    (Polynomial.X * (Polynomial.C ((n + 1 : ℕ) : ℚ) * R n + Polynomial.X * Polynomial.derivative (R n))).coeff m +
-    (Polynomial.C ((n + 1 : ℕ) : ℚ) * R n + Polynomial.X * Polynomial.derivative (R n)).coeff m := by
-    rw [add_mul, one_mul, Polynomial.coeff_add]
+  have hmul : ((X + 1) *
+      (C ((n + 1 : ℕ) : ℚ) * R n + X * derivative (R n))).coeff m =
+    (X * (C ((n + 1 : ℕ) : ℚ) * R n + X * derivative (R n))).coeff m +
+    (C ((n + 1 : ℕ) : ℚ) * R n + X * derivative (R n)).coeff m := by
+    rw [add_mul, one_mul, coeff_add]
   rw [hmul]
   have hQ : ∀ k : ℕ,
-      (Polynomial.C ((n + 1 : ℕ) : ℚ) * R n + Polynomial.X * Polynomial.derivative (R n)).coeff k =
+      (C ((n + 1 : ℕ) : ℚ) * R n + X * derivative (R n)).coeff k =
       ((n + 1 + k : ℕ) : ℚ) * (a n k : ℚ) := by
     intro k
-    rw [Polynomial.coeff_add, Polynomial.coeff_C_mul]
+    rw [coeff_add, coeff_C_mul]
     cases k with
     | zero =>
-      rw [Polynomial.coeff_X_mul_zero, add_zero, hR_coeff 0]
+      rw [coeff_X_mul_zero, add_zero, hR_coeff 0]
     | succ k =>
-      rw [Polynomial.coeff_X_mul, Polynomial.coeff_derivative, hR_coeff (k + 1)]
+      rw [coeff_X_mul, coeff_derivative, hR_coeff (k + 1)]
       push_cast; ring
-  have hrhs : (Polynomial.X * (Polynomial.C ((n + 1 : ℕ) : ℚ) * R n + Polynomial.X * Polynomial.derivative (R n))).coeff m +
-      (Polynomial.C ((n + 1 : ℕ) : ℚ) * R n + Polynomial.X * Polynomial.derivative (R n)).coeff m =
+  have hrhs : (X * (C ((n + 1 : ℕ) : ℚ) * R n + X * derivative (R n))).coeff m +
+      (C ((n + 1 : ℕ) : ℚ) * R n + X * derivative (R n)).coeff m =
       if m ≤ n + 1 then (a (n + 1) m : ℚ) else 0 := by
     cases m with
     | zero =>
-      rw [Polynomial.coeff_X_mul_zero, zero_add, hQ 0, if_pos (Nat.zero_le _)]
+      rw [coeff_X_mul_zero, zero_add, hQ 0, if_pos (Nat.zero_le _)]
       simp only [add_zero, a]
       push_cast; ring
     | succ m =>
-      rw [Polynomial.coeff_X_mul, hQ m, hQ (m + 1)]
+      rw [coeff_X_mul, hQ m, hQ (m + 1)]
       by_cases hle : m + 1 ≤ n + 1
       · rw [if_pos hle]
         simp only [a]
@@ -293,7 +293,7 @@ private lemma R_step (n : ℕ) :
 
 private lemma R_eq_dCoeff : ∀ n : ℕ,
     R n = ∑ i ∈ Finset.range (n + 1),
-      Polynomial.C (((n + i)! : ℚ) * dCoeff n i) * (Polynomial.X + 1) ^ i
+      C (((n + i)! : ℚ) * dCoeff n i) * (X + 1) ^ i
   | 0 => by
     unfold R
     simp [a, dCoeff_zero_eq]
@@ -301,72 +301,72 @@ private lemma R_eq_dCoeff : ∀ n : ℕ,
     rw [R_step n, R_eq_dCoeff n]
     -- Apply linear operator L_n(P) = (X + 1) * ((n + 1) * P + X * P') to each (X + 1)^i
     have hL : ∀ i : ℕ,
-        (Polynomial.X + 1 : Polynomial ℚ) *
-          (Polynomial.C ((n + 1 : ℕ) : ℚ) * (Polynomial.X + 1) ^ i +
-            Polynomial.X * Polynomial.derivative ((Polynomial.X + 1 : Polynomial ℚ) ^ i)) =
-        Polynomial.C ((n + 1 + i : ℕ) : ℚ) * (Polynomial.X + 1) ^ (i + 1) -
-        Polynomial.C (i : ℚ) * (Polynomial.X + 1) ^ i := by
+        (X + 1 : Polynomial ℚ) *
+          (C ((n + 1 : ℕ) : ℚ) * (X + 1) ^ i +
+            X * derivative ((X + 1 : Polynomial ℚ) ^ i)) =
+        C ((n + 1 + i : ℕ) : ℚ) * (X + 1) ^ (i + 1) -
+        C (i : ℚ) * (X + 1) ^ i := by
       intro i
       cases i with
       | zero =>
-        simp [Polynomial.derivative_one]; ring
+        simp [derivative_one]; ring
       | succ i =>
-        rw [Polynomial.derivative_pow, Polynomial.derivative_add, Polynomial.derivative_X,
-          Polynomial.derivative_one, add_zero, mul_one, Nat.add_sub_cancel]
-        have hsub : Polynomial.X * (Polynomial.C ((i + 1 : ℕ) : ℚ) * (Polynomial.X + 1 : Polynomial ℚ) ^ i) =
-            Polynomial.C ((i + 1 : ℕ) : ℚ) * (Polynomial.X + 1) ^ (i + 1) -
-            Polynomial.C ((i + 1 : ℕ) : ℚ) * (Polynomial.X + 1) ^ i := by
+        rw [derivative_pow, derivative_add, derivative_X,
+          derivative_one, add_zero, mul_one, Nat.add_sub_cancel]
+        have hsub : X * (C ((i + 1 : ℕ) : ℚ) * (X + 1 : Polynomial ℚ) ^ i) =
+            C ((i + 1 : ℕ) : ℚ) * (X + 1) ^ (i + 1) -
+            C ((i + 1 : ℕ) : ℚ) * (X + 1) ^ i := by
           rw [pow_succ]; ring
         rw [hsub]
-        have haddC : Polynomial.C ((n + 1 + (i + 1) : ℕ) : ℚ) =
-            Polynomial.C ((n + 1 : ℕ) : ℚ) + Polynomial.C ((i + 1 : ℕ) : ℚ) := by
+        have haddC : C ((n + 1 + (i + 1) : ℕ) : ℚ) =
+            C ((n + 1 : ℕ) : ℚ) + C ((i + 1 : ℕ) : ℚ) := by
           rw [← map_add]; congr 1; push_cast; ring
-        rw [haddC, pow_succ (Polynomial.X + 1) (i + 1)]
+        rw [haddC, pow_succ (X + 1) (i + 1)]
         ring
     have hderiv_sum :
-        Polynomial.derivative (∑ i ∈ Finset.range (n + 1),
-          Polynomial.C (((n + i)! : ℚ) * dCoeff n i) * (Polynomial.X + 1) ^ i) =
+        derivative (∑ i ∈ Finset.range (n + 1),
+          C (((n + i)! : ℚ) * dCoeff n i) * (X + 1) ^ i) =
         ∑ i ∈ Finset.range (n + 1),
-          Polynomial.C (((n + i)! : ℚ) * dCoeff n i) *
-            Polynomial.derivative ((Polynomial.X + 1 : Polynomial ℚ) ^ i) := by
+          C (((n + i)! : ℚ) * dCoeff n i) *
+            derivative ((X + 1 : Polynomial ℚ) ^ i) := by
       rw [map_sum]
       apply Finset.sum_congr rfl
       intro i _
-      rw [Polynomial.derivative_C_mul]
+      rw [derivative_C_mul]
     rw [hderiv_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, Finset.mul_sum]
     have hrew : ∀ i ∈ Finset.range (n + 1),
-        (Polynomial.X + 1) *
-          (Polynomial.C ((n + 1 : ℕ) : ℚ) *
-            (Polynomial.C (((n + i)! : ℚ) * dCoeff n i) * (Polynomial.X + 1) ^ i) +
-           Polynomial.X *
-            (Polynomial.C (((n + i)! : ℚ) * dCoeff n i) *
-              Polynomial.derivative ((Polynomial.X + 1 : Polynomial ℚ) ^ i))) =
-        Polynomial.C (((n + i)! : ℚ) * dCoeff n i * ((n + 1 + i : ℕ) : ℚ)) *
-          (Polynomial.X + 1) ^ (i + 1) -
-        Polynomial.C (((n + i)! : ℚ) * dCoeff n i * (i : ℚ)) *
-          (Polynomial.X + 1) ^ i := by
+        (X + 1) *
+          (C ((n + 1 : ℕ) : ℚ) *
+            (C (((n + i)! : ℚ) * dCoeff n i) * (X + 1) ^ i) +
+           X *
+            (C (((n + i)! : ℚ) * dCoeff n i) *
+              derivative ((X + 1 : Polynomial ℚ) ^ i))) =
+        C (((n + i)! : ℚ) * dCoeff n i * ((n + 1 + i : ℕ) : ℚ)) *
+          (X + 1) ^ (i + 1) -
+        C (((n + i)! : ℚ) * dCoeff n i * (i : ℚ)) *
+          (X + 1) ^ i := by
       intro i _
       have hfactor :
-          (Polynomial.X + 1) *
-            (Polynomial.C ((n + 1 : ℕ) : ℚ) *
-              (Polynomial.C (((n + i)! : ℚ) * dCoeff n i) * (Polynomial.X + 1) ^ i) +
-             Polynomial.X *
-              (Polynomial.C (((n + i)! : ℚ) * dCoeff n i) *
-                Polynomial.derivative ((Polynomial.X + 1 : Polynomial ℚ) ^ i))) =
-          Polynomial.C (((n + i)! : ℚ) * dCoeff n i) *
-            ((Polynomial.X + 1) *
-              (Polynomial.C ((n + 1 : ℕ) : ℚ) * (Polynomial.X + 1) ^ i +
-                Polynomial.X * Polynomial.derivative ((Polynomial.X + 1 : Polynomial ℚ) ^ i))) := by
+          (X + 1) *
+            (C ((n + 1 : ℕ) : ℚ) *
+              (C (((n + i)! : ℚ) * dCoeff n i) * (X + 1) ^ i) +
+             X *
+              (C (((n + i)! : ℚ) * dCoeff n i) *
+                derivative ((X + 1 : Polynomial ℚ) ^ i))) =
+          C (((n + i)! : ℚ) * dCoeff n i) *
+            ((X + 1) *
+              (C ((n + 1 : ℕ) : ℚ) * (X + 1) ^ i +
+                X * derivative ((X + 1 : Polynomial ℚ) ^ i))) := by
         ring
       rw [hfactor, hL i, mul_sub, ← mul_assoc, ← mul_assoc, ← map_mul, ← map_mul]
     rw [Finset.sum_congr rfl hrew, Finset.sum_sub_distrib]
     -- Reindex both sums over Finset.range (n + 2)
     have h1 : ∑ i ∈ Finset.range (n + 1),
-        Polynomial.C (((n + i)! : ℚ) * dCoeff n i * ((n + 1 + i : ℕ) : ℚ)) *
-          (Polynomial.X + 1) ^ (i + 1) =
+        C (((n + i)! : ℚ) * dCoeff n i * ((n + 1 + i : ℕ) : ℚ)) *
+          (X + 1) ^ (i + 1) =
       ∑ i ∈ Finset.range (n + 2),
-        Polynomial.C (if i = 0 then 0 else ((n + (i - 1))! : ℚ) * dCoeff n (i - 1) * ((n + i : ℕ) : ℚ)) *
-          (Polynomial.X + 1) ^ i := by
+        C (if i = 0 then 0 else ((n + (i - 1))! : ℚ) * dCoeff n (i - 1) * ((n + i : ℕ) : ℚ)) *
+          (X + 1) ^ i := by
       symm
       rw [Finset.sum_range_succ']
       simp only [↓reduceIte, map_zero, zero_mul, add_zero]
@@ -376,11 +376,11 @@ private lemma R_eq_dCoeff : ∀ n : ℕ,
       have : n + (i + 1) = n + 1 + i := by omega
       rw [this]
     have h2 : ∑ i ∈ Finset.range (n + 1),
-        Polynomial.C (((n + i)! : ℚ) * dCoeff n i * (i : ℚ)) *
-          (Polynomial.X + 1) ^ i =
+        C (((n + i)! : ℚ) * dCoeff n i * (i : ℚ)) *
+          (X + 1) ^ i =
       ∑ i ∈ Finset.range (n + 2),
-        Polynomial.C (((n + i)! : ℚ) * dCoeff n i * (i : ℚ)) *
-          (Polynomial.X + 1) ^ i := by
+        C (((n + i)! : ℚ) * dCoeff n i * (i : ℚ)) *
+          (X + 1) ^ i := by
       symm
       rw [Finset.sum_range_succ, dCoeff_eq_zero_of_gt n (n + 1) (by omega)]
       simp
@@ -409,7 +409,7 @@ private lemma R_eq_dCoeff : ∀ n : ℕ,
 
 private lemma RKurkov_eq_dCoeff (n : ℕ) :
     RKurkov n = ∑ i ∈ Finset.range (n + 1),
-      Polynomial.C (((n + i)! : ℚ) * dCoeff n i) * (Polynomial.X + 1) ^ i := by
+      C (((n + i)! : ℚ) * dCoeff n i) * (X + 1) ^ i := by
   unfold RKurkov
   apply Finset.sum_congr rfl
   intro i _
@@ -417,16 +417,16 @@ private lemma RKurkov_eq_dCoeff (n : ℕ) :
   have hswap :
       (∑ j ∈ Finset.range (i + 1),
         ∑ k ∈ Finset.range (j + 1),
-          Polynomial.C
+          C
             (((n + i)! : ℚ) * (stirling2 (n + j - k) (j - k) : ℚ) * (-1 : ℚ) ^ (n + j + k) /
               (((n + j - k)! : ℚ) * ((i - j)! : ℚ) * (k ! : ℚ))) *
-            (Polynomial.X ^ k * (Polynomial.X + 1) ^ (j - k))) =
+            (X ^ k * (X + 1) ^ (j - k))) =
       ∑ r ∈ Finset.range (i + 1),
         ∑ k ∈ Finset.range (i - r + 1),
-          Polynomial.C
+          C
             (((n + i)! : ℚ) * (stirling2 (n + r) r : ℚ) * (-1 : ℚ) ^ (n + r) /
               (((n + r)! : ℚ) * ((i - r - k)! : ℚ) * (k ! : ℚ))) *
-            (Polynomial.X ^ k * (Polynomial.X + 1) ^ r) := by
+            (X ^ k * (X + 1) ^ r) := by
     rw [Finset.sum_sigma', Finset.sum_sigma']
     apply Finset.sum_bij (fun p _ => ⟨p.1 - p.2, p.2⟩)
     · intro p hp
@@ -455,26 +455,26 @@ private lemma RKurkov_eq_dCoeff (n : ℕ) :
   -- Evaluate inner sum over k using binomial theorem for (X + 1)^(i - r)
   have hinner : ∀ r ∈ Finset.range (i + 1),
       (∑ k ∈ Finset.range (i - r + 1),
-        Polynomial.C
+        C
           (((n + i)! : ℚ) * (stirling2 (n + r) r : ℚ) * (-1 : ℚ) ^ (n + r) /
             (((n + r)! : ℚ) * ((i - r - k)! : ℚ) * (k ! : ℚ))) *
-          (Polynomial.X ^ k * (Polynomial.X + 1) ^ r)) =
-      Polynomial.C
+          (X ^ k * (X + 1) ^ r)) =
+      C
         (((n + i)! : ℚ) * ((-1 : ℚ) ^ (n + r) * (stirling2 (n + r) r : ℚ) /
           (((n + r)! : ℚ) * ((i - r)! : ℚ)))) *
-        (Polynomial.X + 1) ^ i := by
+        (X + 1) ^ i := by
     intro r hr
     have hri : r ≤ i := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
     have hbin : ∑ k ∈ Finset.range (i - r + 1),
-        Polynomial.C ((((i - r - k)! : ℚ) * (k ! : ℚ))⁻¹) * Polynomial.X ^ k =
-        Polynomial.C ((((i - r)! : ℚ))⁻¹) * (Polynomial.X + 1) ^ (i - r) := by
+        C ((((i - r - k)! : ℚ) * (k ! : ℚ))⁻¹) * X ^ k =
+        C ((((i - r)! : ℚ))⁻¹) * (X + 1) ^ (i - r) := by
       rw [add_pow, Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro k hk
       have hkr : k ≤ i - r := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       simp only [one_pow, mul_one]
-      have hC : (Nat.choose (i - r) k : Polynomial ℚ) = Polynomial.C (Nat.choose (i - r) k : ℚ) := by simp
-      rw [hC, mul_comm (Polynomial.X ^ k), ← mul_assoc, ← map_mul]
+      have hC : (Nat.choose (i - r) k : Polynomial ℚ) = C (Nat.choose (i - r) k : ℚ) := by simp
+      rw [hC, mul_comm (X ^ k), ← mul_assoc, ← map_mul]
       congr 2
       have hch : (Nat.choose (i - r) k : ℚ) * (k ! : ℚ) * ((i - r - k)! : ℚ) =
           ((i - r)! : ℚ) := by
@@ -485,13 +485,13 @@ private lemma RKurkov_eq_dCoeff (n : ℕ) :
       field_simp [hf1, hf2, hf3]
       linear_combination hch.symm
     have hfactor : ∀ k ∈ Finset.range (i - r + 1),
-        Polynomial.C
+        C
           (((n + i)! : ℚ) * (stirling2 (n + r) r : ℚ) * (-1 : ℚ) ^ (n + r) /
             (((n + r)! : ℚ) * ((i - r - k)! : ℚ) * (k ! : ℚ))) *
-          (Polynomial.X ^ k * (Polynomial.X + 1) ^ r) =
-        (Polynomial.C (((n + i)! : ℚ) * (stirling2 (n + r) r : ℚ) * (-1 : ℚ) ^ (n + r) /
-            ((n + r)! : ℚ)) * (Polynomial.X + 1) ^ r) *
-          (Polynomial.C ((((i - r - k)! : ℚ) * (k ! : ℚ))⁻¹) * Polynomial.X ^ k) := by
+          (X ^ k * (X + 1) ^ r) =
+        (C (((n + i)! : ℚ) * (stirling2 (n + r) r : ℚ) * (-1 : ℚ) ^ (n + r) /
+            ((n + r)! : ℚ)) * (X + 1) ^ r) *
+          (C ((((i - r - k)! : ℚ) * (k ! : ℚ))⁻¹) * X ^ k) := by
       intro k _
       have h1 : ((n + i)! : ℚ) * (stirling2 (n + r) r : ℚ) * (-1 : ℚ) ^ (n + r) /
           (((n + r)! : ℚ) * ((i - r - k)! : ℚ) * (k ! : ℚ)) =
@@ -500,20 +500,20 @@ private lemma RKurkov_eq_dCoeff (n : ℕ) :
         ring
       rw [h1, map_mul]; ring
     rw [Finset.sum_congr rfl hfactor, ← Finset.mul_sum, hbin]
-    have hpow : (Polynomial.X + 1 : Polynomial ℚ) ^ r * (Polynomial.X + 1) ^ (i - r) =
-        (Polynomial.X + 1) ^ i := by
+    have hpow : (X + 1 : Polynomial ℚ) ^ r * (X + 1) ^ (i - r) =
+        (X + 1) ^ i := by
       rw [← pow_add, Nat.add_sub_of_le hri]
     calc
-      Polynomial.C (((n + i)! : ℚ) * (stirling2 (n + r) r : ℚ) * (-1 : ℚ) ^ (n + r) /
-          ((n + r)! : ℚ)) * (Polynomial.X + 1) ^ r *
-        (Polynomial.C ((i - r)! : ℚ)⁻¹ * (Polynomial.X + 1) ^ (i - r))
-          = (Polynomial.C (((n + i)! : ℚ) * (stirling2 (n + r) r : ℚ) * (-1 : ℚ) ^ (n + r) /
-              ((n + r)! : ℚ)) * Polynomial.C ((i - r)! : ℚ)⁻¹) *
-            ((Polynomial.X + 1) ^ r * (Polynomial.X + 1) ^ (i - r)) := by ring
-      _ = Polynomial.C
+      C (((n + i)! : ℚ) * (stirling2 (n + r) r : ℚ) * (-1 : ℚ) ^ (n + r) /
+          ((n + r)! : ℚ)) * (X + 1) ^ r *
+        (C ((i - r)! : ℚ)⁻¹ * (X + 1) ^ (i - r))
+          = (C (((n + i)! : ℚ) * (stirling2 (n + r) r : ℚ) * (-1 : ℚ) ^ (n + r) /
+              ((n + r)! : ℚ)) * C ((i - r)! : ℚ)⁻¹) *
+            ((X + 1) ^ r * (X + 1) ^ (i - r)) := by ring
+      _ = C
             (((n + i)! : ℚ) * ((-1 : ℚ) ^ (n + r) * (stirling2 (n + r) r : ℚ) /
               (((n + r)! : ℚ) * ((i - r)! : ℚ)))) *
-          (Polynomial.X + 1) ^ i := by
+          (X + 1) ^ i := by
           rw [hpow, ← map_mul]
           congr 2; ring
   rw [Finset.sum_congr rfl hinner, ← Finset.sum_mul, ← map_sum, ← Finset.mul_sum]
