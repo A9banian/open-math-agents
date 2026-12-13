@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_455023
-import Mathlib
+open Complex
 
 /-!
 Disproof of MathOverflow 455023 (mo-455023).
@@ -138,62 +138,62 @@ lemma Fu_integrable : MeasureTheory.Integrable (F ∘ u) := by
   exact e1.measurePreserving.integrable_comp_of_integrable (integrable_stepFun (10 / 11) (1 / 2))
 
 lemma indicator_const_mul_exp (s : Set ℝ) (c t : ℝ) :
-    (s.indicator (fun _ => c) t : ℂ) * Complex.exp (-Complex.I * (t : ℂ)) =
-      s.indicator (fun x : ℝ => (c : ℂ) * Complex.exp (-Complex.I * (x : ℂ))) t := by
+    (s.indicator (fun _ => c) t : ℂ) * exp (-I * (t : ℂ)) =
+      s.indicator (fun x : ℝ => (c : ℂ) * exp (-I * (x : ℂ))) t := by
   by_cases ht : t ∈ s <;> simp [ht]
 
 lemma integrable_indicator_Icc_exp (a b c : ℝ) :
     MeasureTheory.Integrable
-      ((Set.Icc a b).indicator (fun t : ℝ => (c : ℂ) * Complex.exp (-Complex.I * (t : ℂ)))) := by
+      ((Set.Icc a b).indicator (fun t : ℝ => (c : ℂ) * exp (-I * (t : ℂ)))) := by
   rw [MeasureTheory.integrable_indicator_iff measurableSet_Icc]
-  have hcont : Continuous (fun t : ℝ => (c : ℂ) * Complex.exp (-Complex.I * (t : ℂ))) :=
-    continuous_const.mul (Complex.continuous_exp.comp (continuous_const.mul Complex.continuous_ofReal))
+  have hcont : Continuous (fun t : ℝ => (c : ℂ) * exp (-I * (t : ℂ))) :=
+    continuous_const.mul (continuous_exp.comp (continuous_const.mul continuous_ofReal))
   exact hcont.continuousOn.integrableOn_Icc
 
 lemma integrable_indicator_I1_exp (c : ℝ) :
     MeasureTheory.Integrable
-      (I1.indicator (fun t : ℝ => (c : ℂ) * Complex.exp (-Complex.I * (t : ℂ)))) :=
+      (I1.indicator (fun t : ℝ => (c : ℂ) * exp (-I * (t : ℂ)))) :=
   integrable_indicator_Icc_exp (-Real.pi / 6) (Real.pi / 6) c
 
 lemma integrable_indicator_I2_exp (c : ℝ) :
     MeasureTheory.Integrable
-      (I2.indicator (fun t : ℝ => (c : ℂ) * Complex.exp (-Complex.I * (t : ℂ)))) :=
+      (I2.indicator (fun t : ℝ => (c : ℂ) * exp (-I * (t : ℂ)))) :=
   integrable_indicator_Icc_exp (Real.pi / 2) (3 * Real.pi / 2) c
 
 lemma exp_neg_I_mul_ofReal (t : ℝ) :
-    Complex.exp (-Complex.I * (t : ℂ)) = (Real.cos t : ℂ) - (Real.sin t : ℂ) * Complex.I := by
-  have h : -Complex.I * (t : ℂ) = ((-t : ℝ) : ℂ) * Complex.I := by
+    exp (-I * (t : ℂ)) = (Real.cos t : ℂ) - (Real.sin t : ℂ) * I := by
+  have h : -I * (t : ℂ) = ((-t : ℝ) : ℂ) * I := by
     push_cast
     ring
-  rw [h, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
+  rw [h, exp_mul_I, ← ofReal_cos, ← ofReal_sin,
       Real.cos_neg, Real.sin_neg]
   push_cast
   ring
 
 lemma integral_Icc_exp {a b : ℝ} (hab : a ≤ b) :
-    ∫ t in Set.Icc a b, Complex.exp (-Complex.I * (t : ℂ)) =
-      (Complex.exp (-Complex.I * (b : ℂ)) - Complex.exp (-Complex.I * (a : ℂ))) / (-Complex.I) := by
+    ∫ t in Set.Icc a b, exp (-I * (t : ℂ)) =
+      (exp (-I * (b : ℂ)) - exp (-I * (a : ℂ))) / (-I) := by
   rw [MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab]
-  exact integral_exp_mul_complex (neg_ne_zero.mpr Complex.I_ne_zero)
+  exact integral_exp_mul_complex (neg_ne_zero.mpr I_ne_zero)
 
 lemma integral_I1_exp :
-    ∫ t in I1, Complex.exp (-Complex.I * (t : ℂ)) = 1 := by
+    ∫ t in I1, exp (-I * (t : ℂ)) = 1 := by
   have hab : -Real.pi / 6 ≤ Real.pi / 6 := by linarith [Real.pi_pos]
   have hneg : (-Real.pi / 6 : ℝ) = -(Real.pi / 6) := by ring
   rw [I1, integral_Icc_exp hab, exp_neg_I_mul_ofReal, exp_neg_I_mul_ofReal]
   rw [hneg, Real.cos_neg, Real.sin_neg, Real.sin_pi_div_six]
-  have hI : (-Complex.I : ℂ) ≠ 0 := neg_ne_zero.mpr Complex.I_ne_zero
+  have hI : (-I : ℂ) ≠ 0 := neg_ne_zero.mpr I_ne_zero
   rw [div_eq_iff hI]
   push_cast
   ring
 
 lemma integral_I2_exp :
-    ∫ t in I2, Complex.exp (-Complex.I * (t : ℂ)) = -2 := by
+    ∫ t in I2, exp (-I * (t : ℂ)) = -2 := by
   have hab : Real.pi / 2 ≤ 3 * Real.pi / 2 := by linarith [Real.pi_pos]
   have h3 : (3 * Real.pi / 2 : ℝ) = Real.pi / 2 + Real.pi := by ring
   rw [I2, integral_Icc_exp hab, exp_neg_I_mul_ofReal, exp_neg_I_mul_ofReal]
   rw [h3, Real.cos_add_pi, Real.sin_add_pi, Real.cos_pi_div_two, Real.sin_pi_div_two]
-  have hI : (-Complex.I : ℂ) ≠ 0 := neg_ne_zero.mpr Complex.I_ne_zero
+  have hI : (-I : ℂ) ≠ 0 := neg_ne_zero.mpr I_ne_zero
   rw [div_eq_iff hI]
   push_cast
   ring
@@ -203,15 +203,15 @@ lemma fourierHat_step (c1 c2 : ℝ) :
   unfold OMA.S_mo_455023.fourierHat
   simp_rw [Function.comp_apply, inner_ξ₀]
   have hcomp := e1.measurePreserving.integral_comp e1.toMeasurableEquiv.measurableEmbedding
-    (fun t : ℝ => (stepFun c1 c2 t : ℂ) * Complex.exp (-Complex.I * (t : ℂ)))
+    (fun t : ℝ => (stepFun c1 c2 t : ℂ) * exp (-I * (t : ℂ)))
   rw [hcomp]
   have hsplit :
-      (fun t : ℝ => (stepFun c1 c2 t : ℂ) * Complex.exp (-Complex.I * (t : ℂ))) =
+      (fun t : ℝ => (stepFun c1 c2 t : ℂ) * exp (-I * (t : ℂ))) =
       fun t : ℝ =>
-        I1.indicator (fun s : ℝ => (c1 : ℂ) * Complex.exp (-Complex.I * (s : ℂ))) t +
-        I2.indicator (fun s : ℝ => (c2 : ℂ) * Complex.exp (-Complex.I * (s : ℂ))) t := by
+        I1.indicator (fun s : ℝ => (c1 : ℂ) * exp (-I * (s : ℂ))) t +
+        I2.indicator (fun s : ℝ => (c2 : ℂ) * exp (-I * (s : ℂ))) t := by
     ext t
-    simp only [stepFun, Complex.ofReal_add, add_mul]
+    simp only [stepFun, ofReal_add, add_mul]
     congr 1
     · by_cases ht : t ∈ I1 <;> simp [ht]
     · by_cases ht : t ∈ I2 <;> simp [ht]
@@ -250,5 +250,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_455023.main) := by
     MO455023Disproof.Fu_integrable
     MO455023Disproof.ξ₀
   rw [MO455023Disproof.fourierHat_u, MO455023Disproof.fourierHat_Fu] at hineq
-  rw [Complex.conj_ofReal, ← Complex.ofReal_mul, Complex.ofReal_re] at hineq
+  rw [conj_ofReal, ← ofReal_mul, ofReal_re] at hineq
   norm_num at hineq
