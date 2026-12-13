@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_188619
-import Mathlib
+open Complex
 
 open OMA.S_mo_188619
 
@@ -25,14 +25,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_188619.main := by
     | none => norm_num [rationalStereographic]
     | some t => have : (1 + t ^ 2 : ℚ) ≠ 0 := (by positivity); simp only [rationalStereographic]; field_simp; ring
   · cases t with
-    | none => exact ⟨Complex.I_ne_zero, by simp [gaussianRepresentative, rationalStereographic, complexPoint]⟩
+    | none => exact ⟨I_ne_zero, by simp [gaussianRepresentative, rationalStereographic, complexPoint]⟩
     | some t =>
       have hz : gaussianRepresentative (some t) ≠ 0 := fun h => by
-        have := congrArg Complex.re h; norm_num [gaussianRepresentative] at this
+        have := congrArg re h; norm_num [gaussianRepresentative] at this
       refine ⟨hz, (eq_div_iff (by simpa using hz)).2 ?_⟩
-      rw [show star (gaussianRepresentative (some t)) = 1 - (t : ℂ) * Complex.I by simp [gaussianRepresentative, sub_eq_add_neg, mul_comm]]
+      rw [show star (gaussianRepresentative (some t)) = 1 - (t : ℂ) * I by simp [gaussianRepresentative, sub_eq_add_neg, mul_comm]]
       have hd : (1 + t ^ 2 : ℚ) ≠ 0 := by positivity
-      apply Complex.ext <;> simp only [complexPoint, rationalStereographic, gaussianRepresentative,
-        Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im,
-        Complex.ratCast_re, Complex.ratCast_im, Complex.one_re, Complex.one_im, Complex.I_re, Complex.I_im] <;>
+      apply ext <;> simp only [complexPoint, rationalStereographic, gaussianRepresentative,
+        mul_re, mul_im, add_re, add_im, sub_re, sub_im,
+        ratCast_re, ratCast_im, one_re, one_im, I_re, I_im] <;>
         push_cast <;> field_simp <;> ring
