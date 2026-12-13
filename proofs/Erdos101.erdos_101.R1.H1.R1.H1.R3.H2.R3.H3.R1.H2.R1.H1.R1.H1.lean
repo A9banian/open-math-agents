@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R1_H1_R3_H2_R3_H3_R1_H2_R1_H1_R1
+open Finset
 -- Credit: @Oceanswave
 /-! Order three distinct points on each positive-slope line by `x`-coordinate (hence strictly in both coordinates) and average over all 3-colorings of `U` to obtain disjoint `W1, W2, W3 ⊆ U` retaining at least `|A| / 27` lines. -/
 
@@ -67,9 +68,9 @@ theorem OMA.solution :
     fun c p => if h : p ∈ U then c ⟨p, h⟩ else 0
   let good : (↥U → Fin 3) → AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2)) → Prop :=
     fun c L => ext c (tr L).1 = 0 ∧ ext c (tr L).2.1 = 1 ∧ ext c (tr L).2.2 = 2
-  let Ω : Finset (↥U → Fin 3) := Finset.univ
+  let Ω : Finset (↥U → Fin 3) := univ
   have hΩcard : Ω.card = 3 ^ U.card := by
-    rw [Finset.card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
+    rw [card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
   have hper : ∀ L ∈ A, Ω.card ≤ 27 * (Ω.filter (fun c => good c L)).card := by
     intro L hL
     have hp := htr L hL
@@ -93,92 +94,92 @@ theorem OMA.solution :
       exact lt_irrefl _ hlt
     let SL : Finset (EuclideanSpace ℝ (Fin 2)) := {a, b, c}
     have hSLsub : SL ⊆ U :=
-      Finset.insert_subset_iff.mpr ⟨haU, Finset.insert_subset_iff.mpr ⟨hbU,
-        Finset.singleton_subset_iff.mpr hcU⟩⟩
+      insert_subset_iff.mpr ⟨haU, insert_subset_iff.mpr ⟨hbU,
+        singleton_subset_iff.mpr hcU⟩⟩
     have hSLcard : SL.card = 3 := by
       have ha_not : a ∉ ({b, c} : Finset (EuclideanSpace ℝ (Fin 2))) := by
-        simp only [Finset.mem_insert, Finset.mem_singleton]
+        simp only [mem_insert, mem_singleton]
         rintro (h | h)
         · exact hab h
         · exact hac h
       have hb_not : b ∉ ({c} : Finset (EuclideanSpace ℝ (Fin 2))) := by
-        simp only [Finset.mem_singleton]
+        simp only [mem_singleton]
         exact hbc
       dsimp only [SL]
-      rw [Finset.card_insert_of_notMem ha_not, Finset.card_insert_of_notMem hb_not,
-        Finset.card_singleton]
+      rw [card_insert_of_notMem ha_not, card_insert_of_notMem hb_not,
+        card_singleton]
     let φ : (↥(U \ SL) → Fin 3) → (↥U → Fin 3) := fun f x =>
       if hx1 : x.1 = a then 0
       else if hx2 : x.1 = b then 1
       else if hx3 : x.1 = c then 2
-      else f ⟨x.1, Finset.mem_sdiff.mpr ⟨x.2, by
-        simp only [SL, Finset.mem_insert, Finset.mem_singleton]
+      else f ⟨x.1, mem_sdiff.mpr ⟨x.2, by
+        simp only [SL, mem_insert, mem_singleton]
         rintro (h1 | h2 | h3)
         · exact hx1 h1
         · exact hx2 h2
         · exact hx3 h3⟩⟩
-    have hmaps : Set.MapsTo φ (Finset.univ : Finset (↥(U \ SL) → Fin 3))
+    have hmaps : Set.MapsTo φ (univ : Finset (↥(U \ SL) → Fin 3))
         (Ω.filter (fun χ => good χ L)) := by
       intro f _
-      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_, ?_⟩
+      refine mem_filter.mpr ⟨mem_univ _, ?_, ?_, ?_⟩
       · dsimp only [ext, φ]
         rw [dif_pos haU, dif_pos rfl]
       · dsimp only [ext, φ]
         rw [dif_pos hbU, dif_neg hab.symm, dif_pos rfl]
       · dsimp only [ext, φ]
         rw [dif_pos hcU, dif_neg hac.symm, dif_neg hbc.symm, dif_pos rfl]
-    have hinj : Set.InjOn φ (Finset.univ : Finset (↥(U \ SL) → Fin 3)) := by
+    have hinj : Set.InjOn φ (univ : Finset (↥(U \ SL) → Fin 3)) := by
       intro f₁ _ f₂ _ hEq
       funext y
-      have hy := Finset.mem_sdiff.mp y.2
-      have hya : y.1 ≠ a := fun h => hy.2 (by rw [h]; exact Finset.mem_insert_self a {b, c})
+      have hy := mem_sdiff.mp y.2
+      have hya : y.1 ≠ a := fun h => hy.2 (by rw [h]; exact mem_insert_self a {b, c})
       have hyb : y.1 ≠ b := fun h =>
-        hy.2 (by rw [h]; exact Finset.mem_insert_of_mem (Finset.mem_insert_self b {c}))
+        hy.2 (by rw [h]; exact mem_insert_of_mem (mem_insert_self b {c}))
       have hyc : y.1 ≠ c := fun h =>
         hy.2 (by
           rw [h]
-          exact Finset.mem_insert_of_mem
-            (Finset.mem_insert_of_mem (Finset.mem_singleton_self c)))
+          exact mem_insert_of_mem
+            (mem_insert_of_mem (mem_singleton_self c)))
       have hfy := congrFun hEq ⟨y.1, hy.1⟩
       dsimp only [φ] at hfy
       rw [dif_neg hya, dif_neg hyb, dif_neg hyc, dif_neg hya, dif_neg hyb, dif_neg hyc] at hfy
       exact hfy
-    have hle := Finset.card_le_card_of_injOn φ hmaps hinj
-    have hdom : (Finset.univ : Finset (↥(U \ SL) → Fin 3)).card = 3 ^ (U \ SL).card := by
-      rw [Finset.card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
+    have hle := card_le_card_of_injOn φ hmaps hinj
+    have hdom : (univ : Finset (↥(U \ SL) → Fin 3)).card = 3 ^ (U \ SL).card := by
+      rw [card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
     have hsplit : (U \ SL).card + 3 = U.card := by
       rw [← hSLcard]
-      exact Finset.card_sdiff_add_card_eq_card hSLsub
+      exact card_sdiff_add_card_eq_card hSLsub
     calc Ω.card = 3 ^ U.card := hΩcard
       _ = 3 ^ ((U \ SL).card + 3) := by rw [hsplit]
       _ = 27 * 3 ^ (U \ SL).card := by rw [pow_add]; ring
       _ ≤ 27 * (Ω.filter (fun χ => good χ L)).card := Nat.mul_le_mul_left 27 (hdom ▸ hle)
   have hsum : A.card * Ω.card ≤ 27 * ∑ c ∈ Ω, (A.filter (fun L => good c L)).card := by
     calc A.card * Ω.card
-        = ∑ _L ∈ A, Ω.card := by rw [Finset.sum_const, smul_eq_mul]
-      _ ≤ ∑ L ∈ A, 27 * (Ω.filter (fun c => good c L)).card := Finset.sum_le_sum hper
-      _ = 27 * ∑ L ∈ A, (Ω.filter (fun c => good c L)).card := by rw [Finset.mul_sum]
+        = ∑ _L ∈ A, Ω.card := by rw [sum_const, smul_eq_mul]
+      _ ≤ ∑ L ∈ A, 27 * (Ω.filter (fun c => good c L)).card := sum_le_sum hper
+      _ = 27 * ∑ L ∈ A, (Ω.filter (fun c => good c L)).card := by rw [mul_sum]
       _ = 27 * ∑ L ∈ A, ∑ c ∈ Ω, if good c L then 1 else 0 := by
-          simp_rw [Finset.card_filter]
+          simp_rw [card_filter]
       _ = 27 * ∑ c ∈ Ω, ∑ L ∈ A, if good c L then 1 else 0 := by
-          rw [Finset.sum_comm]
+          rw [sum_comm]
       _ = 27 * ∑ c ∈ Ω, (A.filter (fun L => good c L)).card := by
-          simp_rw [Finset.card_filter]
-  have hΩne : Ω.Nonempty := ⟨fun _ => 0, Finset.mem_univ _⟩
+          simp_rw [card_filter]
+  have hΩne : Ω.Nonempty := ⟨fun _ => 0, mem_univ _⟩
   obtain ⟨c₀, _, hmax⟩ :=
-    Finset.exists_max_image Ω (fun c => (A.filter (fun L => good c L)).card) hΩne
+    exists_max_image Ω (fun c => (A.filter (fun L => good c L)).card) hΩne
   have htop : ∑ c ∈ Ω, (A.filter (fun L => good c L)).card ≤
       Ω.card * (A.filter (fun L => good c₀ L)).card := by
     calc ∑ c ∈ Ω, (A.filter (fun L => good c L)).card
-        ≤ ∑ _c ∈ Ω, (A.filter (fun L => good c₀ L)).card := Finset.sum_le_sum hmax
-      _ = Ω.card * (A.filter (fun L => good c₀ L)).card := by rw [Finset.sum_const, smul_eq_mul]
+        ≤ ∑ _c ∈ Ω, (A.filter (fun L => good c₀ L)).card := sum_le_sum hmax
+      _ = Ω.card * (A.filter (fun L => good c₀ L)).card := by rw [sum_const, smul_eq_mul]
   have hmul : A.card * Ω.card ≤ (27 * (A.filter (fun L => good c₀ L)).card) * Ω.card := by
     calc A.card * Ω.card
         ≤ 27 * ∑ c ∈ Ω, (A.filter (fun L => good c L)).card := hsum
       _ ≤ 27 * (Ω.card * (A.filter (fun L => good c₀ L)).card) := Nat.mul_le_mul_left 27 htop
       _ = (27 * (A.filter (fun L => good c₀ L)).card) * Ω.card := by ring
   have hAgood_bound : A.card ≤ 27 * (A.filter (fun L => good c₀ L)).card :=
-    le_of_mul_le_mul_right hmul (Finset.card_pos.mpr hΩne)
+    le_of_mul_le_mul_right hmul (card_pos.mpr hΩne)
   let W1 := U.filter (fun p => ext c₀ p = 0)
   let W2 := U.filter (fun p => ext c₀ p = 1)
   let W3 := U.filter (fun p => ext c₀ p = 2)
@@ -186,42 +187,42 @@ theorem OMA.solution :
   let T := Agood.image tr
   have htr_inj : Set.InjOn tr Agood := by
     intro L₁ hL₁ L₂ hL₂ hEq
-    have h1 := (htr L₁ (Finset.mem_filter.mp (Finset.mem_coe.mp hL₁)).1).2.2.2.2.2.2.2.2
-    have h2 := (htr L₂ (Finset.mem_filter.mp (Finset.mem_coe.mp hL₂)).1).2.2.2.2.2.2.2.2
+    have h1 := (htr L₁ (mem_filter.mp (mem_coe.mp hL₁)).1).2.2.2.2.2.2.2.2
+    have h2 := (htr L₂ (mem_filter.mp (mem_coe.mp hL₂)).1).2.2.2.2.2.2.2.2
     rw [← h1, ← h2, hEq]
-  have hTcard : T.card = Agood.card := Finset.card_image_of_injOn htr_inj
-  refine ⟨W1, W2, W3, Finset.filter_subset _ _, Finset.filter_subset _ _, Finset.filter_subset _ _,
+  have hTcard : T.card = Agood.card := card_image_of_injOn htr_inj
+  refine ⟨W1, W2, W3, filter_subset _ _, filter_subset _ _, filter_subset _ _,
     ?_, ?_, ?_, T, by rw [hTcard]; exact hAgood_bound, ?_, ?_⟩
-  · exact Finset.disjoint_left.mpr fun p hp1 hp2 => by
-      have h1 := (Finset.mem_filter.mp hp1).2
-      have h2 := (Finset.mem_filter.mp hp2).2
+  · exact disjoint_left.mpr fun p hp1 hp2 => by
+      have h1 := (mem_filter.mp hp1).2
+      have h2 := (mem_filter.mp hp2).2
       rw [h1] at h2
       exact absurd h2 (by decide)
-  · exact Finset.disjoint_left.mpr fun p hp1 hp3 => by
-      have h1 := (Finset.mem_filter.mp hp1).2
-      have h3 := (Finset.mem_filter.mp hp3).2
+  · exact disjoint_left.mpr fun p hp1 hp3 => by
+      have h1 := (mem_filter.mp hp1).2
+      have h3 := (mem_filter.mp hp3).2
       rw [h1] at h3
       exact absurd h3 (by decide)
-  · exact Finset.disjoint_left.mpr fun p hp2 hp3 => by
-      have h2 := (Finset.mem_filter.mp hp2).2
-      have h3 := (Finset.mem_filter.mp hp3).2
+  · exact disjoint_left.mpr fun p hp2 hp3 => by
+      have h2 := (mem_filter.mp hp2).2
+      have h3 := (mem_filter.mp hp3).2
       rw [h2] at h3
       exact absurd h3 (by decide)
   · intro e he
-    obtain ⟨L, hL, rfl⟩ := Finset.mem_image.mp he
-    have hLA := (Finset.mem_filter.mp hL).1
-    have hgood := (Finset.mem_filter.mp hL).2
+    obtain ⟨L, hL, rfl⟩ := mem_image.mp he
+    have hLA := (mem_filter.mp hL).1
+    have hgood := (mem_filter.mp hL).2
     have hp := htr L hLA
-    refine ⟨Finset.mem_filter.mpr ⟨hp.1, hgood.1⟩,
-      Finset.mem_filter.mpr ⟨hp.2.1, hgood.2.1⟩,
-      Finset.mem_filter.mpr ⟨hp.2.2.1, hgood.2.2⟩,
+    refine ⟨mem_filter.mpr ⟨hp.1, hgood.1⟩,
+      mem_filter.mpr ⟨hp.2.1, hgood.2.1⟩,
+      mem_filter.mpr ⟨hp.2.2.1, hgood.2.2⟩,
       hp.2.2.2.1, hp.2.2.2.2.1, hp.2.2.2.2.2.1, hp.2.2.2.2.2.2.1,
       hp.2.2.2.2.2.2.2.1, ?_⟩
     rw [hp.2.2.2.2.2.2.2.2]
     exact hLA
   · intro e₁ he₁ e₂ he₂ hEq
-    obtain ⟨L₁, hL₁, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp he₁)
-    obtain ⟨L₂, hL₂, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp he₂)
-    have h1 := (htr L₁ (Finset.mem_filter.mp hL₁).1).2.2.2.2.2.2.2.2
-    have h2 := (htr L₂ (Finset.mem_filter.mp hL₂).1).2.2.2.2.2.2.2.2
+    obtain ⟨L₁, hL₁, rfl⟩ := mem_image.mp (mem_coe.mp he₁)
+    obtain ⟨L₂, hL₂, rfl⟩ := mem_image.mp (mem_coe.mp he₂)
+    have h1 := (htr L₁ (mem_filter.mp hL₁).1).2.2.2.2.2.2.2.2
+    have h2 := (htr L₂ (mem_filter.mp hL₂).1).2.2.2.2.2.2.2.2
     exact congrArg tr (h1.symm.trans (hEq.trans h2))
