@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_232208
+open Submodule
 
 namespace OMA.X_mo_232208
 
@@ -12,27 +13,27 @@ private lemma inner_ray (x : E P) (i j : P) :
   simp [ray, inner_sub_right, EuclideanSpace.inner_single_right]
 
 private lemma span_dimension (R : P → P → Prop) :
-    Module.finrank ℝ (Submodule.span ℝ (rays R)) + Nat.card (graph R).ConnectedComponent =
+    Module.finrank ℝ (span ℝ (rays R)) + Nat.card (graph R).ConnectedComponent =
       Module.finrank ℝ (E P) := by
   classical
-  let S := Submodule.span ℝ (rays R)
+  let S := span ℝ (rays R)
   let e := WithLp.linearEquiv 2 ℝ (P ⊕ P → ℝ)
   let G := graph R
   have horth (x : E P) : x ∈ Sᗮ ↔ ∀ i j, R i j → x (Sum.inl i) = x (Sum.inr j) := by
-    rw [Submodule.mem_orthogonal']
+    rw [mem_orthogonal']
     constructor
     · intro h i j hij
       exact sub_eq_zero.mp ((inner_ray x i j).symm.trans
-        (h _ (Submodule.subset_span (show ray i j ∈ rays R from ⟨i,j,hij,rfl⟩))))
+        (h _ (subset_span (show ray i j ∈ rays R from ⟨i,j,hij,rfl⟩))))
     · intro h
       change S ≤ (innerSL ℝ x).toLinearMap.ker
-      apply Submodule.span_le.mpr
+      apply span_le.mpr
       rintro _ ⟨i,j,hij,rfl⟩
       change inner ℝ x (ray i j) = 0
       rw [inner_ray, h i j hij, sub_self]
   have hmap : Sᗮ.map e.toLinearMap = (G.lapMatrix ℝ).toLin'.ker := by
     ext f
-    rw [Submodule.mem_map_equiv, horth, LinearMap.mem_ker, Matrix.toLin'_apply,
+    rw [mem_map_equiv, horth, LinearMap.mem_ker, Matrix.toLin'_apply,
       SimpleGraph.lapMatrix_mulVec_eq_zero_iff_forall_adj]
     change (∀ i j, R i j → f (Sum.inl i) = f (Sum.inr j)) ↔
       ∀ x y, G.Adj x y → f x = f y
@@ -70,13 +71,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_232208.main := by
   let R := fun i j : P => i < j
   let C := (PointedCone.hull ℝ (rays R) : Set (E P))
   let φ := fun x : E P => inner ℝ (cut A) x
-  let S := Submodule.span ℝ (rays (tight A))
+  let S := span ℝ (rays (tight A))
   let F := {x ∈ C | φ x = 0}
   have generator (i j : P) (ht : tight A i j) : ray i j ∈ S :=
-    Submodule.subset_span (show ray i j ∈ rays (tight A) from ⟨i,j,ht,rfl⟩)
+    subset_span (show ray i j ∈ rays (tight A) from ⟨i,j,ht,rfl⟩)
   have hface (x : E P) (hx : x ∈ C) : 0 ≤ φ x ∧ (φ x = 0 → x ∈ S) := by
-    change x ∈ Submodule.span {r : ℝ // 0 ≤ r} (rays R) at hx
-    induction hx using Submodule.span_induction with
+    change x ∈ span {r : ℝ // 0 ≤ r} (rays R) at hx
+    induction hx using span_induction with
     | mem x hx =>
       obtain ⟨i,j,hij,rfl⟩ := hx
       have h := cut_ray A hij
@@ -97,18 +98,18 @@ theorem OMA.solution : type_of% @OMA.S_mo_232208.main := by
       rcases mul_eq_zero.mp he with hr | hz
       · simp [hr]
       · exact S.smul_mem _ (hx.2 hz)
-  have hs : Submodule.span ℝ F = S := by
+  have hs : span ℝ F = S := by
     apply le_antisymm
-    · exact Submodule.span_le.mpr fun x hx => (hface x hx.1).2 hx.2
-    · apply Submodule.span_le.mpr
+    · exact span_le.mpr fun x hx => (hface x hx.1).2 hx.2
+    · apply span_le.mpr
       rintro _ ⟨i,j,ht,rfl⟩
-      exact Submodule.subset_span (show ray i j ∈ F from
+      exact subset_span (show ray i j ∈ F from
         ⟨PointedCone.subset_hull ⟨i,j,ht.1,rfl⟩, (cut_ray A ht.1).2.mpr ht⟩)
-  have hc : Submodule.span ℝ C = Submodule.span ℝ (rays R) :=
-    le_antisymm (Submodule.span_le.mpr (PointedCone.hull_le_span ℝ _))
-      (Submodule.span_mono PointedCone.subset_hull)
+  have hc : span ℝ C = span ℝ (rays R) :=
+    le_antisymm (span_le.mpr (PointedCone.hull_le_span ℝ _))
+      (span_mono PointedCone.subset_hull)
   change ((∀ x ∈ C, 0 ≤ φ x) ∧
-    Module.finrank ℝ (Submodule.span ℝ F) + 1 = Module.finrank ℝ (Submodule.span ℝ C)) ↔ _
+    Module.finrank ℝ (span ℝ F) + 1 = Module.finrank ℝ (span ℝ C)) ↔ _
   rw [and_iff_right (fun x hx => (hface x hx).1), hs, hc]
   have h1 := span_dimension R
   have h2 := span_dimension (tight A)
