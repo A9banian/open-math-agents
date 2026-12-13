@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_294239
+open MvPolynomial
 
 /-!
 # Counterexample to MO #294239
@@ -17,10 +18,10 @@ abbrev V : Type := Fin 3 ⊕ ℕ
 
 abbrev P : Type := MvPolynomial V ℚ
 
-abbrev tP : P := MvPolynomial.X (Sum.inl 0)
-abbrev uP : P := MvPolynomial.X (Sum.inl 1)
-abbrev vP : P := MvPolynomial.X (Sum.inl 2)
-abbrev zP (n : ℕ) : P := MvPolynomial.X (Sum.inr n)
+abbrev tP : P := X (Sum.inl 0)
+abbrev uP : P := X (Sum.inl 1)
+abbrev vP : P := X (Sum.inl 2)
+abbrev zP (n : ℕ) : P := X (Sum.inr n)
 
 def A : Subring P :=
   Subring.closure ({tP, uP, vP} ∪ Set.range (fun n : ℕ => uP * zP n) ∪
@@ -35,7 +36,7 @@ def bA (n : ℕ) : A := ⟨vP * zP n, Subring.subset_closure (by simp)⟩
 lemma fA_ne_zero : fA ≠ 0 := by
   intro h
   have h1 : tP = 0 := congrArg Subtype.val h
-  exact MvPolynomial.X_ne_zero (Sum.inl 0) h1
+  exact X_ne_zero (Sum.inl 0) h1
 
 lemma neg_b_u_add_a_v (n : ℕ) : (-bA n) * uA + aA n * vA = 0 := by
   ext
@@ -115,12 +116,12 @@ lemma ofTensorProduct_ξ : AdicCompletion.ofTensorProduct J I ξ = 0 := by
     _ = 0 := by rw [neg_b_u_add_a_v n, mul_zero]
 
 lemma coeff_mul_fA_pow (r : A) (m : ℕ) (μ : V →₀ ℕ) (hμ : μ (Sum.inl 0) < m) :
-    MvPolynomial.coeff μ (r.1 * fA.1 ^ m) = 0 := by
-  have hf : fA.1 ^ m = MvPolynomial.monomial (Finsupp.single (Sum.inl 0) m) (1 : ℚ) := by
-    simp [fA, tP, MvPolynomial.X_pow_eq_monomial]
-  rw [hf, MvPolynomial.coeff_mul]
+    coeff μ (r.1 * fA.1 ^ m) = 0 := by
+  have hf : fA.1 ^ m = monomial (Finsupp.single (Sum.inl 0) m) (1 : ℚ) := by
+    simp [fA, tP, X_pow_eq_monomial]
+  rw [hf, coeff_mul]
   refine Finset.sum_eq_zero fun p hp => ?_
-  rw [MvPolynomial.coeff_monomial]
+  rw [coeff_monomial]
   split_ifs with hp2
   · have hsum : p.1 + p.2 = μ := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
     have hle : p.2 (Sum.inl 0) ≤ μ (Sum.inl 0) := by
@@ -132,27 +133,27 @@ lemma coeff_mul_fA_pow (r : A) (m : ℕ) (μ : V →₀ ℕ) (hμ : μ (Sum.inl 
 
 lemma coeff_eq_of_smod {x y : A} {m : ℕ} (hxy : x - y ∈ (J ^ m • ⊤ : Ideal A))
     {μ : V →₀ ℕ} (hμ : μ (Sum.inl 0) < m) :
-    MvPolynomial.coeff μ x.1 = MvPolynomial.coeff μ y.1 := by
+    coeff μ x.1 = coeff μ y.1 := by
   rw [smul_eq_mul, Ideal.mul_top, Ideal.span_singleton_pow, Ideal.mem_span_singleton] at hxy
   obtain ⟨r, hr⟩ := hxy
   have h1 : x.1 - y.1 = r.1 * fA.1 ^ m := by
     rw [← AddSubgroupClass.coe_sub, hr, Subring.coe_mul, SubmonoidClass.coe_pow, mul_comm]
-  have h2 : MvPolynomial.coeff μ (x.1 - y.1) = 0 := by
+  have h2 : coeff μ (x.1 - y.1) = 0 := by
     rw [h1]
     exact coeff_mul_fA_pow r m μ hμ
-  rw [MvPolynomial.coeff_sub, sub_eq_zero] at h2
+  rw [coeff_sub, sub_eq_zero] at h2
   exact h2
 
 def hatCoeff (μ : V →₀ ℕ) (γ : AdicCompletion J A) : ℚ :=
-  MvPolynomial.coeff μ (Quotient.out (γ.val (μ (Sum.inl 0) + 1))).1
+  coeff μ (Quotient.out (γ.val (μ (Sum.inl 0) + 1))).1
 
 lemma hatCoeff_eq_of_mk {γ : AdicCompletion J A} {μ : V →₀ ℕ} {m : ℕ}
     (hm : μ (Sum.inl 0) < m) {g : A}
     (hg : γ.val m = Submodule.Quotient.mk (p := (J ^ m • ⊤ : Ideal A)) g) :
-    hatCoeff μ γ = MvPolynomial.coeff μ g.1 := by
+    hatCoeff μ γ = coeff μ g.1 := by
   let m₀ := μ (Sum.inl 0) + 1
   let g₀ : A := Quotient.out (γ.val m₀)
-  change MvPolynomial.coeff μ g₀.1 = MvPolynomial.coeff μ g.1
+  change coeff μ g₀.1 = coeff μ g.1
   have hmk₀ : γ.val m₀ = Submodule.Quotient.mk g₀ := (Quotient.out_eq (γ.val m₀)).symm
   have hcompat : AdicCompletion.transitionMap J A hm (γ.val m) = γ.val m₀ := γ.property hm
   rw [hg, hmk₀] at hcompat
@@ -172,7 +173,7 @@ lemma hatCoeff_add (μ : V →₀ ℕ) (γ₁ γ₂ : AdicCompletion J A) :
   rw [hatCoeff_eq_of_mk (Nat.lt_succ_self _) h12,
     hatCoeff_eq_of_mk (Nat.lt_succ_self _) h1,
     hatCoeff_eq_of_mk (Nat.lt_succ_self _) h2]
-  simp [MvPolynomial.coeff_add]
+  simp [coeff_add]
 
 lemma hatCoeff_sum {ι : Type*} (s : Finset ι) (μ : V →₀ ℕ) (F : ι → AdicCompletion J A) :
     hatCoeff μ (∑ j ∈ s, F j) = ∑ j ∈ s, hatCoeff μ (F j) := by
@@ -195,27 +196,27 @@ lemma A_support_zn_le (N : ℕ) (x : A) :
     rcases hy with (hy | ⟨n, rfl⟩) | ⟨n, rfl⟩
     · rcases hy with rfl | rfl | rfl
       · intro ν hν
-        rw [tP, MvPolynomial.support_X, Finset.mem_singleton] at hν
+        rw [tP, support_X, Finset.mem_singleton] at hν
         subst hν
         simp
       · intro ν hν
-        rw [uP, MvPolynomial.support_X, Finset.mem_singleton] at hν
+        rw [uP, support_X, Finset.mem_singleton] at hν
         subst hν
         simp
       · intro ν hν
-        rw [vP, MvPolynomial.support_X, Finset.mem_singleton] at hν
+        rw [vP, support_X, Finset.mem_singleton] at hν
         subst hν
         simp
     · intro ν hν
-      have hmul := MvPolynomial.support_mul uP (zP n) hν
-      rw [uP, zP, MvPolynomial.support_X, MvPolynomial.support_X] at hmul
+      have hmul := support_mul uP (zP n) hν
+      rw [uP, zP, support_X, support_X] at hmul
       obtain ⟨ν₁, hν₁, ν₂, hν₂, rfl⟩ := Finset.mem_add.mp hmul
       simp only [Finset.mem_singleton] at hν₁ hν₂
       subst hν₁; subst hν₂
       by_cases hn : n = N <;> simp [hn]
     · intro ν hν
-      have hmul := MvPolynomial.support_mul vP (zP n) hν
-      rw [vP, zP, MvPolynomial.support_X, MvPolynomial.support_X] at hmul
+      have hmul := support_mul vP (zP n) hν
+      rw [vP, zP, support_X, support_X] at hmul
       obtain ⟨ν₁, hν₁, ν₂, hν₂, rfl⟩ := Finset.mem_add.mp hmul
       simp only [Finset.mem_singleton] at hν₁ hν₂
       subst hν₁; subst hν₂
@@ -223,21 +224,21 @@ lemma A_support_zn_le (N : ℕ) (x : A) :
   | zero => intro ν hν; simp at hν
   | one =>
     intro ν hν
-    simp [MvPolynomial.support_one] at hν
+    simp [support_one] at hν
     subst hν
     simp
   | neg y _ ih =>
     intro ν hν
-    rw [MvPolynomial.support_neg] at hν
+    rw [support_neg] at hν
     exact ih ν hν
   | add x y _ _ ihx ihy =>
     intro ν hν
-    rcases Finset.mem_union.mp (MvPolynomial.support_add hν) with h | h
+    rcases Finset.mem_union.mp (support_add hν) with h | h
     · exact ihx ν h
     · exact ihy ν h
   | mul x y _ _ ihx ihy =>
     intro ν hν
-    have hmul := MvPolynomial.support_mul x y hν
+    have hmul := support_mul x y hν
     obtain ⟨ν₁, hν₁, ν₂, hν₂, rfl⟩ := Finset.mem_add.mp hmul
     have h1 := ihx ν₁ hν₁
     have h2 := ihy ν₂ hν₂
@@ -252,13 +253,13 @@ lemma u_deg_pos_of_syzygy {p q : A} (hpq : p * uA + q * vA = 0)
     have := congrArg Subtype.val hpq
     simpa [uA, vA] using this
   let μ' : V →₀ ℕ := ν + Finsupp.single (Sum.inl 2) 1
-  have hcoeff : MvPolynomial.coeff μ' (p.1 * uP + q.1 * vP) = 0 := by
-    rw [hP, MvPolynomial.coeff_zero]
-  rw [MvPolynomial.coeff_add] at hcoeff
-  have hpu : MvPolynomial.coeff μ' (p.1 * uP) = 0 := by
-    rw [MvPolynomial.coeff_mul]
+  have hcoeff : coeff μ' (p.1 * uP + q.1 * vP) = 0 := by
+    rw [hP, coeff_zero]
+  rw [coeff_add] at hcoeff
+  have hpu : coeff μ' (p.1 * uP) = 0 := by
+    rw [coeff_mul]
     refine Finset.sum_eq_zero fun pair hpair => ?_
-    rw [uP, MvPolynomial.coeff_X]
+    rw [uP, coeff_X]
     split_ifs with hpair2
     · exfalso
       have hsum : pair.1 + pair.2 = μ' := Finset.HasAntidiagonal.mem_antidiagonal.mp hpair
@@ -269,10 +270,10 @@ lemma u_deg_pos_of_syzygy {p q : A} (hpq : p * uA + q * vA = 0)
       have hμ'1 : μ' (Sum.inl 1) = 0 := by simp [μ', hzero]
       omega
     · simp
-  have hqv : MvPolynomial.coeff μ' (q.1 * vP) = MvPolynomial.coeff ν q.1 := by
-    rw [vP, MvPolynomial.coeff_mul_X]
+  have hqv : coeff μ' (q.1 * vP) = coeff ν q.1 := by
+    rw [vP, coeff_mul_X]
   rw [hpu, zero_add, hqv] at hcoeff
-  exact (MvPolynomial.mem_support_iff.mp hν) hcoeff
+  exact (mem_support_iff.mp hν) hcoeff
 
 lemma ξ_ne_zero : ξ ≠ 0 := by
   intro hξ
@@ -342,24 +343,24 @@ lemma ξ_ne_zero : ξ ≠ 0 := by
     have hμ₀0 : μ₀ (Sum.inl 0) = N := by simp [μ₀]
     rw [hatCoeff_eq_of_mk (by omega) hval]
     simp only [s₂]
-    rw [AddSubmonoidClass.coe_finsetSum, MvPolynomial.coeff_sum, Finset.sum_eq_single N]
-    · have hterm : (aA N * fA ^ N).1 = MvPolynomial.monomial μ₀ (1 : ℚ) := by
-        have hx : ∀ i : V, MvPolynomial.X i = MvPolynomial.monomial (Finsupp.single i 1) (1 : ℚ) :=
+    rw [AddSubmonoidClass.coe_finsetSum, coeff_sum, Finset.sum_eq_single N]
+    · have hterm : (aA N * fA ^ N).1 = monomial μ₀ (1 : ℚ) := by
+        have hx : ∀ i : V, X i = monomial (Finsupp.single i 1) (1 : ℚ) :=
           fun _ => rfl
         simp only [Subring.coe_mul, SubmonoidClass.coe_pow, aA, fA, uP, zP, tP, μ₀, hx,
-          MvPolynomial.monomial_pow, MvPolynomial.monomial_mul, Finsupp.smul_single, smul_eq_mul,
+          monomial_pow, monomial_mul, Finsupp.smul_single, smul_eq_mul,
           one_pow, mul_one]
         congr 1
         abel
-      rw [hterm, MvPolynomial.coeff_monomial, if_pos rfl]
+      rw [hterm, coeff_monomial, if_pos rfl]
     · intro n hn hne
-      have hterm : (aA n * fA ^ n).1 = MvPolynomial.monomial
+      have hterm : (aA n * fA ^ n).1 = monomial
           (Finsupp.single (Sum.inl 1) 1 + Finsupp.single (Sum.inr n) 1 +
             Finsupp.single (Sum.inl 0) n) (1 : ℚ) := by
-        have hx : ∀ i : V, MvPolynomial.X i = MvPolynomial.monomial (Finsupp.single i 1) (1 : ℚ) :=
+        have hx : ∀ i : V, X i = monomial (Finsupp.single i 1) (1 : ℚ) :=
           fun _ => rfl
-        simp [aA, fA, uP, zP, tP, hx, MvPolynomial.monomial_pow, MvPolynomial.monomial_mul]
-      rw [hterm, MvPolynomial.coeff_monomial]
+        simp [aA, fA, uP, zP, tP, hx, monomial_pow, monomial_mul]
+      rw [hterm, coeff_monomial]
       split_ifs with heq
       · exfalso
         have := congrArg (fun ν : V →₀ ℕ => ν (Sum.inl 0)) heq
@@ -389,7 +390,7 @@ lemma ξ_ne_zero : ξ ≠ 0 := by
           Submodule.Quotient.mk (p := (J ^ m • ⊤ : Ideal A)) qk := rfl
       rw [AdicCompletion.val_mul, hgk, hqkm]
       rfl
-    rw [hatCoeff_eq_of_mk (Nat.lt_succ_self _) hprod, Subring.coe_mul, MvPolynomial.coeff_mul]
+    rw [hatCoeff_eq_of_mk (Nat.lt_succ_self _) hprod, Subring.coe_mul, coeff_mul]
     refine Finset.sum_eq_zero fun pair hpair => ?_
     by_cases h1 : pair.1 ∈ g_k.1.support
     · by_cases h2 : pair.2 ∈ qk.1.support
@@ -399,7 +400,7 @@ lemma ξ_ne_zero : ξ ≠ 0 := by
           by_contra hnz
           have hmem : Sum.inr N ∈ pair.2.support := Finsupp.mem_support_iff.mpr hnz
           exact hN_not_mem k hk
-            ((MvPolynomial.mem_vars_iff_mem_support (Sum.inr N)).mpr ⟨pair.2, h2, hmem⟩)
+            ((mem_vars_iff_mem_support (Sum.inr N)).mpr ⟨pair.2, h2, hmem⟩)
         have hp1_zn : 1 ≤ pair.1 (Sum.inr N) := by
           have := congrArg (fun ν : V →₀ ℕ => ν (Sum.inr N)) hsum
           simp [hp2_zn, μ₀] at this
@@ -410,8 +411,8 @@ lemma ξ_ne_zero : ξ ≠ 0 := by
         have htot := congrArg (fun ν : V →₀ ℕ => ν (Sum.inl 1) + ν (Sum.inl 2)) hsum
         simp [μ₀] at htot
         omega
-      · rw [MvPolynomial.notMem_support_iff.mp h2, mul_zero]
-    · rw [MvPolynomial.notMem_support_iff.mp h1, zero_mul]
+      · rw [notMem_support_iff.mp h2, mul_zero]
+    · rw [notMem_support_iff.mp h1, zero_mul]
   rw [hγ] at hRHS
   linarith
 
