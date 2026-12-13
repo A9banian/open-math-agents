@@ -1,12 +1,13 @@
 import OMAStatements.S_arxiv_1901_05276
+open Complex
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_1901_05276.main := by
   intro lam z hlam hz
-  have hzn : (2 : ℝ) ≤ ‖z‖ := hz.trans (Complex.re_le_norm z)
+  have hzn : (2 : ℝ) ≤ ‖z‖ := hz.trans (re_le_norm z)
   have hzpos : (0 : ℝ) < ‖z‖ := by linarith
-  set w : ℂ := Complex.exp (-z) / z with hw
-  have hE : ‖Complex.exp (-z)‖ = Real.exp (-z.re) := by
-    rw [Complex.norm_exp]; simp
+  set w : ℂ := exp (-z) / z with hw
+  have hE : ‖exp (-z)‖ = Real.exp (-z.re) := by
+    rw [norm_exp]; simp
   have he2 : Real.exp (-z.re) ≤ 1 / 7 := by
     have h1 : Real.exp (-z.re) ≤ Real.exp (-2) := Real.exp_le_exp.mpr (by linarith)
     have h2 : (7 : ℝ) < Real.exp 2 := by
@@ -22,20 +23,20 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_1901_05276.main := by
   have hw1 : ‖w‖ ≤ 1 := by
     have h0 : 0 ≤ ‖w‖ := norm_nonneg w
     nlinarith
-  have hb : ‖Complex.exp w - 1‖ ≤ 2 * ‖w‖ := Complex.norm_exp_sub_one_le hw1
-  have hprod : ‖z * (Complex.exp w - 1)‖ ≤ 2 / 7 := by
+  have hb : ‖exp w - 1‖ ≤ 2 * ‖w‖ := norm_exp_sub_one_le hw1
+  have hprod : ‖z * (exp w - 1)‖ ≤ 2 / 7 := by
     rw [norm_mul]
-    have h0 : ‖z‖ * ‖Complex.exp w - 1‖ ≤ ‖z‖ * (2 * ‖w‖) :=
+    have h0 : ‖z‖ * ‖exp w - 1‖ ≤ ‖z‖ * (2 * ‖w‖) :=
       mul_le_mul_of_nonneg_left hb hzpos.le
     nlinarith
-  have hre : -(2 / 7 : ℝ) ≤ (z * (Complex.exp w - 1)).re := by
-    have h1 := Complex.abs_re_le_norm (z * (Complex.exp w - 1))
-    have h2 := neg_abs_le (z * (Complex.exp w - 1)).re
+  have hre : -(2 / 7 : ℝ) ≤ (z * (exp w - 1)).re := by
+    have h1 := abs_re_le_norm (z * (exp w - 1))
+    have h2 := neg_abs_le (z * (exp w - 1)).re
     linarith
   have hf : (OMA.S_arxiv_1901_05276.f lam z).re
-      = lam * (z.re + (z * (Complex.exp w - 1)).re) := by
-    have : OMA.S_arxiv_1901_05276.f lam z = (lam : ℂ) * (z + z * (Complex.exp w - 1)) := by
+      = lam * (z.re + (z * (exp w - 1)).re) := by
+    have : OMA.S_arxiv_1901_05276.f lam z = (lam : ℂ) * (z + z * (exp w - 1)) := by
       unfold OMA.S_arxiv_1901_05276.f; rw [← hw]; ring
-    rw [this, Complex.re_ofReal_mul, Complex.add_re]
+    rw [this, re_ofReal_mul, add_re]
   rw [hf]
   nlinarith
