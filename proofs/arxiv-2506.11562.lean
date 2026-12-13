@@ -1,4 +1,5 @@
 import OMAStatements.S_arxiv_2506_11562
+open LinearMap
 
 /-!
 Write `K M` for the kernel of `truncAdj x M` on `Fin M → g`. The shift `y ↦ (0, y₀, y₁, …)`
@@ -90,8 +91,8 @@ theorem truncAdj_init (x : ℕ → g) (M : ℕ) (z : Fin (M + 1) → g) :
   rw [e]
 
 theorem shift_mem (x : ℕ → g) (M : ℕ) (y : Fin M → g) :
-    shift M y ∈ LinearMap.ker (truncAdj x (M + 1)) ↔ y ∈ LinearMap.ker (truncAdj x M) := by
-  rw [LinearMap.mem_ker, LinearMap.mem_ker, truncAdj_shift]
+    shift M y ∈ ker (truncAdj x (M + 1)) ↔ y ∈ ker (truncAdj x M) := by
+  rw [mem_ker, mem_ker, truncAdj_shift]
   constructor
   · intro h
     exact shift_injective M (h.trans (map_zero (shift M)).symm)
@@ -99,23 +100,23 @@ theorem shift_mem (x : ℕ → g) (M : ℕ) (y : Fin M → g) :
     rw [h, map_zero]
 
 theorem init_mem (x : ℕ → g) (M : ℕ) (z : Fin (M + 1) → g)
-    (hz : z ∈ LinearMap.ker (truncAdj x (M + 1))) : init M z ∈ LinearMap.ker (truncAdj x M) := by
-  rw [LinearMap.mem_ker] at hz ⊢
+    (hz : z ∈ ker (truncAdj x (M + 1))) : init M z ∈ ker (truncAdj x M) := by
+  rw [mem_ker] at hz ⊢
   rw [truncAdj_init, hz, map_zero]
 
 /-- The constant coefficient. -/
-def ev (M : ℕ) : (Fin (M + 1) → g) →ₗ[ℂ] g := LinearMap.proj 0
+def ev (M : ℕ) : (Fin (M + 1) → g) →ₗ[ℂ] g := proj 0
 
 theorem ev_apply (M : ℕ) (z : Fin (M + 1) → g) : ev M z = z 0 := rfl
 
 theorem ker_eq_map (x : ℕ → g) (M : ℕ) :
-    (LinearMap.ker ((ev M).domRestrict (LinearMap.ker (truncAdj x (M + 1))))).map
-        (LinearMap.ker (truncAdj x (M + 1))).subtype
-      = (LinearMap.ker (truncAdj x M)).map (shift M) := by
+    (ker ((ev M).domRestrict (ker (truncAdj x (M + 1))))).map
+        (ker (truncAdj x (M + 1))).subtype
+      = (ker (truncAdj x M)).map (shift M) := by
   ext z
   constructor
   · rintro ⟨w, hw, rfl⟩
-    have hw0 : (w : Fin (M + 1) → g) 0 = 0 := LinearMap.mem_ker.mp hw
+    have hw0 : (w : Fin (M + 1) → g) 0 = 0 := mem_ker.mp hw
     have hsh : shift M (fun i => (w : Fin (M + 1) → g) i.succ) = (w : Fin (M + 1) → g) := by
       funext i
       refine Fin.cases ?_ (fun j => ?_) i
@@ -125,29 +126,29 @@ theorem ker_eq_map (x : ℕ → g) (M : ℕ) :
     rw [SetLike.mem_coe, ← shift_mem, hsh]
     exact w.2
   · rintro ⟨y, hy, rfl⟩
-    have hmem : shift M y ∈ LinearMap.ker (truncAdj x (M + 1)) := (shift_mem x M y).mpr hy
+    have hmem : shift M y ∈ ker (truncAdj x (M + 1)) := (shift_mem x M y).mpr hy
     refine ⟨⟨shift M y, hmem⟩, ?_, rfl⟩
-    rw [SetLike.mem_coe, LinearMap.mem_ker]
+    rw [SetLike.mem_coe, mem_ker]
     exact shift_zero M y
 
 theorem finrank_step [FiniteDimensional ℂ g] (x : ℕ → g) (M : ℕ) :
-    Module.finrank ℂ (LinearMap.ker (truncAdj x (M + 1)))
-      = Module.finrank ℂ (LinearMap.ker (truncAdj x M))
-        + Module.finrank ℂ ((LinearMap.ker (truncAdj x (M + 1))).map (ev M)) := by
-  have h1 := LinearMap.finrank_range_add_finrank_ker
-    ((ev M).domRestrict (LinearMap.ker (truncAdj x (M + 1))))
-  rw [LinearMap.range_domRestrict] at h1
+    Module.finrank ℂ (ker (truncAdj x (M + 1)))
+      = Module.finrank ℂ (ker (truncAdj x M))
+        + Module.finrank ℂ ((ker (truncAdj x (M + 1))).map (ev M)) := by
+  have h1 := finrank_range_add_finrank_ker
+    ((ev M).domRestrict (ker (truncAdj x (M + 1))))
+  rw [range_domRestrict] at h1
   have h2 : Module.finrank ℂ
-      (LinearMap.ker ((ev M).domRestrict (LinearMap.ker (truncAdj x (M + 1)))))
-      = Module.finrank ℂ (LinearMap.ker (truncAdj x M)) := by
+      (ker ((ev M).domRestrict (ker (truncAdj x (M + 1)))))
+      = Module.finrank ℂ (ker (truncAdj x M)) := by
     rw [← Submodule.finrank_map_subtype_eq, ker_eq_map]
     exact (Submodule.equivMapOfInjective (shift M) (shift_injective M)
-      (LinearMap.ker (truncAdj x M))).finrank_eq.symm
+      (ker (truncAdj x M))).finrank_eq.symm
   omega
 
 theorem map_ev_mono (x : ℕ → g) (M : ℕ) :
-    (LinearMap.ker (truncAdj x (M + 2))).map (ev (M + 1))
-      ≤ (LinearMap.ker (truncAdj x (M + 1))).map (ev M) := by
+    (ker (truncAdj x (M + 2))).map (ev (M + 1))
+      ≤ (ker (truncAdj x (M + 1))).map (ev M) := by
   rintro a ⟨z, hz, rfl⟩
   exact ⟨init (M + 1) z, init_mem x (M + 1) z hz, rfl⟩
 
@@ -155,20 +156,20 @@ end Arxiv250611562
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2506_11562.main := by
   intro g _ _ _ x m
-  have h1 : Module.finrank ℂ (LinearMap.ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 3)))
-      = Module.finrank ℂ (LinearMap.ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 2)))
-        + Module.finrank ℂ ((LinearMap.ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 3))).map
+  have h1 : Module.finrank ℂ (ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 3)))
+      = Module.finrank ℂ (ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 2)))
+        + Module.finrank ℂ ((ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 3))).map
           (Arxiv250611562.ev (m + 2))) := Arxiv250611562.finrank_step x (m + 2)
-  have h2 : Module.finrank ℂ (LinearMap.ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 2)))
-      = Module.finrank ℂ (LinearMap.ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 1)))
-        + Module.finrank ℂ ((LinearMap.ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 2))).map
+  have h2 : Module.finrank ℂ (ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 2)))
+      = Module.finrank ℂ (ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 1)))
+        + Module.finrank ℂ ((ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 2))).map
           (Arxiv250611562.ev (m + 1))) := Arxiv250611562.finrank_step x (m + 1)
-  have h3 : Module.finrank ℂ ((LinearMap.ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 3))).map
+  have h3 : Module.finrank ℂ ((ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 3))).map
         (Arxiv250611562.ev (m + 2)))
-      ≤ Module.finrank ℂ ((LinearMap.ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 2))).map
+      ≤ Module.finrank ℂ ((ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 2))).map
         (Arxiv250611562.ev (m + 1))) :=
     Submodule.finrank_mono (Arxiv250611562.map_ev_mono x (m + 1))
-  show Module.finrank ℂ (LinearMap.ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 3)))
-      + Module.finrank ℂ (LinearMap.ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 1)))
-    ≤ 2 * Module.finrank ℂ (LinearMap.ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 2)))
+  show Module.finrank ℂ (ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 3)))
+      + Module.finrank ℂ (ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 1)))
+    ≤ 2 * Module.finrank ℂ (ker (OMA.S_arxiv_2506_11562.truncAdj x (m + 2)))
   omega
