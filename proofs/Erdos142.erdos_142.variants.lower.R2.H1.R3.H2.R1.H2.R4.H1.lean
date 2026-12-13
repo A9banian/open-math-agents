@@ -1,5 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R3_H2_R1_H2_R4
-import Mathlib
+open Real
 
 -- Step Erdos142.erdos_142.variants.lower.R2.H1.R3.H2.R1.H2.R4.H1: hypothesis H1 of reduction Erdos142.erdos_142.variants.lower.R2.H1.R3.H2.R1.H2.R4
 -- Credit: @perturbedmuffin
@@ -45,7 +45,7 @@ theorem r_mono (k : ℕ) {N M : ℕ} (h : N ≤ M) : Erdos142.r k N ≤ Erdos142
 and log N at most j. -/
 theorem sandwich (k j0 N : ℕ) (hN1 : 2 ^ j0 ≤ N) (hN3 : 3 ≤ N) :
     ∃ j : ℕ, j0 ≤ j ∧ (Erdos142.r k N : ℝ) ≤ (Erdos142.r k (2 ^ j) : ℝ) ∧
-      (2 : ℝ) ^ j ≤ 2 * (N : ℝ) ∧ Real.log (N : ℝ) ≤ (j : ℝ) ∧ 0 < Real.log (N : ℝ) := by
+      (2 : ℝ) ^ j ≤ 2 * (N : ℝ) ∧ log (N : ℝ) ≤ (j : ℝ) ∧ 0 < log (N : ℝ) := by
   have hNpos : 0 < N := by omega
   obtain ⟨j, hjge, hlt, hle⟩ : ∃ j : ℕ, j0 ≤ j ∧ N < 2 ^ j ∧ 2 ^ j ≤ 2 * N := by
     refine ⟨Nat.log 2 N + 1, ?_, Nat.lt_pow_succ_log_self (by norm_num) N, ?_⟩
@@ -55,14 +55,14 @@ theorem sandwich (k j0 N : ℕ) (hN1 : 2 ^ j0 ≤ N) (hN3 : 3 ≤ N) :
       rw [pow_succ]
       linarith
   have hNr : (3 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN3
-  have hxpos : 0 < Real.log (N : ℝ) := Real.log_pos (by linarith)
+  have hxpos : 0 < log (N : ℝ) := log_pos (by linarith)
   have hjnn : (0 : ℝ) ≤ (j : ℝ) := by positivity
   refine ⟨j, hjge, by exact_mod_cast r_mono k hlt.le, by exact_mod_cast hle, ?_, hxpos⟩
   have h2 : (N : ℝ) < (2 : ℝ) ^ j := by exact_mod_cast hlt
-  have h3 := Real.log_lt_log (by linarith) h2
-  rw [Real.log_pow] at h3
-  have hlog2 : Real.log 2 ≤ 1 := by
-    have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
+  have h3 := log_lt_log (by linarith) h2
+  rw [log_pow] at h3
+  have hlog2 : log 2 ≤ 1 := by
+    have := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
     linarith
   nlinarith [mul_le_mul_of_nonneg_left hlog2 hjnn]
 
@@ -72,51 +72,51 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R3_H2_R1_H2
   intro k A c hA hc hev
   refine ⟨c / 2, by positivity, ?_⟩
   obtain ⟨j0, hj0⟩ := Filter.eventually_atTop.mp hev
-  have hloglog : Filter.Tendsto (fun N : ℕ => Real.log (Real.log (N : ℝ))) Filter.atTop Filter.atTop :=
-    Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
-  have hbig : ∀ᶠ N : ℕ in Filter.atTop, 2 / c ≤ Real.log (Real.log (N : ℝ)) ^ A :=
+  have hloglog : Filter.Tendsto (fun N : ℕ => log (log (N : ℝ))) Filter.atTop Filter.atTop :=
+    tendsto_log_atTop.comp (tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+  have hbig : ∀ᶠ N : ℕ in Filter.atTop, 2 / c ≤ log (log (N : ℝ)) ^ A :=
     ((tendsto_rpow_atTop (by linarith : (0 : ℝ) < A)).comp hloglog).eventually_ge_atTop (2 / c)
-  have hnn : ∀ᶠ N : ℕ in Filter.atTop, (0 : ℝ) ≤ Real.log (Real.log (N : ℝ)) :=
+  have hnn : ∀ᶠ N : ℕ in Filter.atTop, (0 : ℝ) ≤ log (log (N : ℝ)) :=
     hloglog.eventually_ge_atTop 0
   filter_upwards [Filter.eventually_ge_atTop (2 ^ j0), Filter.eventually_ge_atTop 3, hbig, hnn]
     with N hN1 hN3 hX2 hLL
   obtain ⟨j, hjge, hmono, h2j, hxj, hxpos⟩ := DyadicCore.sandwich k j0 N hN1 hN3
   have h1 := hj0 j hjge
-  have hlogle : Real.log (Real.log (N : ℝ)) ≤ Real.log (j : ℝ) := Real.log_le_log hxpos hxj
-  have hpow : Real.log (Real.log (N : ℝ)) ^ A ≤ Real.log (j : ℝ) ^ A :=
-    Real.rpow_le_rpow hLL hlogle (by linarith)
-  have hXnn : (0 : ℝ) ≤ Real.log (Real.log (N : ℝ)) ^ A := Real.rpow_nonneg hLL A
-  have hexp1 : Real.exp (-c * Real.log (j : ℝ) ^ A)
-      ≤ Real.exp (-c * Real.log (Real.log (N : ℝ)) ^ A) := by
-    apply Real.exp_le_exp.mpr
+  have hlogle : log (log (N : ℝ)) ≤ log (j : ℝ) := log_le_log hxpos hxj
+  have hpow : log (log (N : ℝ)) ^ A ≤ log (j : ℝ) ^ A :=
+    rpow_le_rpow hLL hlogle (by linarith)
+  have hXnn : (0 : ℝ) ≤ log (log (N : ℝ)) ^ A := rpow_nonneg hLL A
+  have hexp1 : exp (-c * log (j : ℝ) ^ A)
+      ≤ exp (-c * log (log (N : ℝ)) ^ A) := by
+    apply exp_le_exp.mpr
     nlinarith [mul_le_mul_of_nonneg_left hpow hc.le]
-  have hy : 1 ≤ c / 2 * Real.log (Real.log (N : ℝ)) ^ A := by
+  have hy : 1 ≤ c / 2 * log (log (N : ℝ)) ^ A := by
     have h := mul_le_mul_of_nonneg_left hX2 (by positivity : (0 : ℝ) ≤ c / 2)
     have e : c / 2 * (2 / c) = 1 := by field_simp
     linarith
-  have hE2 : (2 : ℝ) ≤ Real.exp (c / 2 * Real.log (Real.log (N : ℝ)) ^ A) := by
-    have h := Real.add_one_le_exp (c / 2 * Real.log (Real.log (N : ℝ)) ^ A)
+  have hE2 : (2 : ℝ) ≤ exp (c / 2 * log (log (N : ℝ)) ^ A) := by
+    have h := add_one_le_exp (c / 2 * log (log (N : ℝ)) ^ A)
     linarith
-  have hEhalf : Real.exp (-(c / 2) * Real.log (Real.log (N : ℝ)) ^ A) ≤ 1 / 2 := by
-    have e : -(c / 2) * Real.log (Real.log (N : ℝ)) ^ A
-        = -(c / 2 * Real.log (Real.log (N : ℝ)) ^ A) := by ring
-    rw [e, Real.exp_neg, one_div]
+  have hEhalf : exp (-(c / 2) * log (log (N : ℝ)) ^ A) ≤ 1 / 2 := by
+    have e : -(c / 2) * log (log (N : ℝ)) ^ A
+        = -(c / 2 * log (log (N : ℝ)) ^ A) := by ring
+    rw [e, exp_neg, one_div]
     exact inv_anti₀ (by norm_num) hE2
-  have hsplit : Real.exp (-c * Real.log (Real.log (N : ℝ)) ^ A)
-      = Real.exp (-(c / 2) * Real.log (Real.log (N : ℝ)) ^ A)
-        * Real.exp (-(c / 2) * Real.log (Real.log (N : ℝ)) ^ A) := by
-    rw [← Real.exp_add]
+  have hsplit : exp (-c * log (log (N : ℝ)) ^ A)
+      = exp (-(c / 2) * log (log (N : ℝ)) ^ A)
+        * exp (-(c / 2) * log (log (N : ℝ)) ^ A) := by
+    rw [← exp_add]
     congr 1
     ring
-  have hEpos : 0 < Real.exp (-(c / 2) * Real.log (Real.log (N : ℝ)) ^ A) := Real.exp_pos _
+  have hEpos : 0 < exp (-(c / 2) * log (log (N : ℝ)) ^ A) := exp_pos _
   have hNnn : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
   have h2jnn : (0 : ℝ) ≤ (2 : ℝ) ^ j := by positivity
   calc (Erdos142.r k N : ℝ) ≤ (Erdos142.r k (2 ^ j) : ℝ) := hmono
-    _ ≤ (2 : ℝ) ^ j * Real.exp (-c * Real.log (j : ℝ) ^ A) := h1
-    _ ≤ (2 * (N : ℝ)) * Real.exp (-c * Real.log (Real.log (N : ℝ)) ^ A) :=
-        mul_le_mul h2j hexp1 (Real.exp_pos _).le (by positivity)
-    _ = (2 * (N : ℝ)) * (Real.exp (-(c / 2) * Real.log (Real.log (N : ℝ)) ^ A)
-          * Real.exp (-(c / 2) * Real.log (Real.log (N : ℝ)) ^ A)) := by rw [hsplit]
-    _ ≤ (N : ℝ) * Real.exp (-(c / 2) * Real.log (Real.log (N : ℝ)) ^ A) := by
+    _ ≤ (2 : ℝ) ^ j * exp (-c * log (j : ℝ) ^ A) := h1
+    _ ≤ (2 * (N : ℝ)) * exp (-c * log (log (N : ℝ)) ^ A) :=
+        mul_le_mul h2j hexp1 (exp_pos _).le (by positivity)
+    _ = (2 * (N : ℝ)) * (exp (-(c / 2) * log (log (N : ℝ)) ^ A)
+          * exp (-(c / 2) * log (log (N : ℝ)) ^ A)) := by rw [hsplit]
+    _ ≤ (N : ℝ) * exp (-(c / 2) * log (log (N : ℝ)) ^ A) := by
         nlinarith [mul_nonneg hNnn hEpos.le,
           mul_nonneg (mul_nonneg hNnn hEpos.le) (sub_nonneg.mpr hEhalf)]
