@@ -1,8 +1,8 @@
 import OMAStatements.S_mo_372628
-import Mathlib
+open ContinuousLinearMap
 open OMA.S_mo_372628 Filter Topology
 open scoped ContDiff
-private def field (p : V × W) : V →L[ℝ] W := ContinuousLinearMap.pi fun ij => p.1 ij.1 • (ContinuousLinearMap.proj ij.2 : V →L[ℝ] ℝ)
+private def field (p : V × W) : V →L[ℝ] W := pi fun ij => p.1 ij.1 • (proj ij.2 : V →L[ℝ] ℝ)
 private def lin : V × W →ₗ[ℝ] (V →L[ℝ] W) where
   toFun := field
   map_add' p q := by ext v ij; change (p.1 ij.1 + q.1 ij.1) * v ij.2 = _; exact add_mul _ _ _
@@ -11,10 +11,10 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_372628.main) := by
   intro h
   obtain ⟨U,x,z,i,j,_,ho,h0,_,hx,hz,ht⟩ := h field lin.toContinuousLinearMap.contDiff 0
   change (0:P) ∈ U at h0
-  let a := ContinuousLinearMap.fst ℝ ℝ ℝ
-  let b := ContinuousLinearMap.snd ℝ ℝ ℝ
-  let c : W →L[ℝ] ℝ := ContinuousLinearMap.proj (i,j)
-  let d : V →L[ℝ] ℝ := ContinuousLinearMap.proj j
+  let a := fst ℝ ℝ ℝ
+  let b := snd ℝ ℝ ℝ
+  let c : W →L[ℝ] ℝ := proj (i,j)
+  let d : V →L[ℝ] ℝ := proj j
   let f := fun t => c (z t)
   have eqn : fderiv ℝ f =ᶠ[𝓝 (0:P)] fun t => a t • b := by
     filter_upwards [ho.mem_nhds h0] with t htU
@@ -26,7 +26,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_372628.main) := by
     rw [(d.hasFDerivAt.comp t dx).fderiv, b.fderiv] at J
     change fderiv ℝ (c ∘ z) t = _
     rw [(c.hasFDerivAt.comp t dz).fderiv]
-    apply ContinuousLinearMap.ext
+    apply ext
     intro v
     change c (fderiv ℝ z t v) = t.1 * b v
     rw [(ht t htU).2.2]
