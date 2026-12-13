@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_187652
-import Mathlib
+open MvPolynomial
 
 open OMA.S_mo_187652
 
@@ -16,8 +16,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_187652.main := by
     obtain ⟨i, hi⟩ := h x hx
     rw [map_sum]
     simp only [map_mul]
-    have hpos : 0 < ∑ k, MvPolynomial.eval x (f k) * MvPolynomial.eval x (f k) := by
+    have hpos : 0 < ∑ k, eval x (f k) * eval x (f k) := by
       apply lt_of_lt_of_le (mul_self_pos.mpr hi)
-      exact Finset.single_le_sum (f := fun k => MvPolynomial.eval x (f k) * MvPolynomial.eval x (f k))
+      exact Finset.single_le_sum (f := fun k => eval x (f k) * eval x (f k))
         (fun k _ => mul_self_nonneg _) (Finset.mem_univ i)
     exact hpos.ne'
