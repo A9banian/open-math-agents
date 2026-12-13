@@ -1,4 +1,5 @@
 import OMAReductions.R_InvariantSubspaceProblem_Invariant_subspace_problem_R1
+open Submodule
 
 -- Step InvariantSubspaceProblem.Invariant_subspace_problem.R1.H1
 -- Credit: @caa1982
@@ -6,14 +7,14 @@ import OMAReductions.R_InvariantSubspaceProblem_Invariant_subspace_problem_R1
 open scoped lp
 
 private lemma span_singleton_ne_top (v : ℓ²(ℕ, ℂ)) :
-    Submodule.span ℂ ({v} : Set ℓ²(ℕ, ℂ)) ≠ ⊤ := by
+    span ℂ ({v} : Set ℓ²(ℕ, ℂ)) ≠ ⊤ := by
   intro htop
   let e0 : ℓ²(ℕ, ℂ) := lp.single 2 (0 : ℕ) (1 : ℂ)
   let e1 : ℓ²(ℕ, ℂ) := lp.single 2 (1 : ℕ) (1 : ℂ)
-  have he0 : e0 ∈ Submodule.span ℂ ({v} : Set ℓ²(ℕ, ℂ)) := by rw [htop]; trivial
-  have he1 : e1 ∈ Submodule.span ℂ ({v} : Set ℓ²(ℕ, ℂ)) := by rw [htop]; trivial
-  obtain ⟨c0, hc0⟩ := Submodule.mem_span_singleton.mp he0
-  obtain ⟨c1, hc1⟩ := Submodule.mem_span_singleton.mp he1
+  have he0 : e0 ∈ span ℂ ({v} : Set ℓ²(ℕ, ℂ)) := by rw [htop]; trivial
+  have he1 : e1 ∈ span ℂ ({v} : Set ℓ²(ℕ, ℂ)) := by rw [htop]; trivial
+  obtain ⟨c0, hc0⟩ := mem_span_singleton.mp he0
+  obtain ⟨c1, hc1⟩ := mem_span_singleton.mp he1
   have h00 : c0 * v 0 = 1 := by
     have := congr_arg (fun f : ℓ²(ℕ, ℂ) => f 0) hc0
     simpa [e0] using this
@@ -35,16 +36,16 @@ private lemma span_singleton_ne_top (v : ℓ²(ℕ, ℂ)) :
 private lemma eigenline_invariant (T : ℓ²(ℕ, ℂ) →L[ℂ] ℓ²(ℕ, ℂ)) (z : ℂ) (v : ℓ²(ℕ, ℂ))
     (hv0 : v ≠ 0) (hv : T v = z • v) :
     Nonempty (InvariantSubspaceProblem.ClosedInvariantSubspace T) := by
-  refine ⟨⟨Submodule.span ℂ {v}, ?_, span_singleton_ne_top v, Submodule.closed_of_finiteDimensional _, ?_⟩⟩
-  · rw [Ne, Submodule.span_singleton_eq_bot]
+  refine ⟨⟨span ℂ {v}, ?_, span_singleton_ne_top v, closed_of_finiteDimensional _, ?_⟩⟩
+  · rw [Ne, span_singleton_eq_bot]
     exact hv0
-  · rw [Submodule.map_le_iff_le_comap, Submodule.span_le]
+  · rw [map_le_iff_le_comap, span_le]
     intro x hx
     rw [Set.mem_singleton_iff] at hx
     rw [hx]
-    change T v ∈ Submodule.span ℂ {v}
+    change T v ∈ span ℂ {v}
     rw [hv]
-    exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v)
+    exact smul_mem _ _ (mem_span_singleton_self v)
 
 theorem OMA.solution : OMA.R_InvariantSubspaceProblem_Invariant_subspace_problem_R1.H1 := by
   intro T z h
@@ -77,8 +78,8 @@ theorem OMA.solution : OMA.R_InvariantSubspaceProblem_Invariant_subspace_problem
         apply hS0
         apply ContinuousLinearMap.ext
         intro x
-        have hx : S x ∈ W := Submodule.le_topologicalClosure _ ⟨x, rfl⟩
-        rw [hbot, Submodule.mem_bot] at hx
+        have hx : S x ∈ W := le_topologicalClosure _ ⟨x, rfl⟩
+        rw [hbot, mem_bot] at hx
         exact hx
       · intro htop
         apply hnd
@@ -87,11 +88,11 @@ theorem OMA.solution : OMA.R_InvariantSubspaceProblem_Invariant_subspace_problem
         have hcoe : (W : Set ℓ²(ℕ, ℂ)) = closure (Set.range (T - z • ContinuousLinearMap.id ℂ ℓ²(ℕ, ℂ))) := rfl
         rw [← hcoe]
         exact hset
-      · calc Submodule.map T.toLinearMap (LinearMap.range S.toLinearMap).topologicalClosure
-            ≤ (Submodule.map T.toLinearMap (LinearMap.range S.toLinearMap)).topologicalClosure :=
-              Submodule.topologicalClosure_map T _
+      · calc map T.toLinearMap (LinearMap.range S.toLinearMap).topologicalClosure
+            ≤ (map T.toLinearMap (LinearMap.range S.toLinearMap)).topologicalClosure :=
+              topologicalClosure_map T _
           _ ≤ (LinearMap.range S.toLinearMap).topologicalClosure := by
-              apply Submodule.topologicalClosure_mono
+              apply topologicalClosure_mono
               rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
               refine ⟨T x, ?_⟩
               change S (T x) = T (S x)
