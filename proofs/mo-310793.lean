@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_310793
+open MvPolynomial
 
 /-!
 # Counterexample to higher homology vanishing of LSym^k(m) (MathOverflow 310793)
@@ -25,13 +26,13 @@ abbrev koszulRank : ℕ → ℕ
 
 abbrev koszulP (i : ℕ) : Type := Fin (koszulRank i) → R
 
-noncomputable def x (i : Fin 3) : R := MvPolynomial.X i
+noncomputable def x (i : Fin 3) : R := X i
 
 lemma x_mem (i : Fin 3) : x i ∈ maxIdeal ℚ 3 :=
   Ideal.subset_span ⟨i, rfl⟩
 
 lemma x_ne_zero (i : Fin 3) : x i ≠ 0 :=
-  MvPolynomial.X_ne_zero i
+  X_ne_zero i
 
 noncomputable def d0Fun (v : Fin 3 → R) : Fin 3 → R
   | 0 => v 1 * x 2 - v 2 * x 1
@@ -88,26 +89,26 @@ lemma koszulAug_surj : Function.Surjective koszulAug := by
   simp [koszulAug, Fin.sum_univ_three, x]
 
 private lemma div_x0_of_coeff0 (p : R)
-    (hp : (MvPolynomial.finSuccEquiv ℚ 2 p).coeff 0 = 0) :
+    (hp : (finSuccEquiv ℚ 2 p).coeff 0 = 0) :
     ∃ q : R, p = q * x 0 := by
-  let e := MvPolynomial.finSuccEquiv ℚ 2
+  let e := finSuccEquiv ℚ 2
   have h1 : Polynomial.X * (e p).divX + Polynomial.C ((e p).coeff 0) = e p :=
     Polynomial.X_mul_divX_add (e p)
   rw [hp, map_zero, add_zero] at h1
   refine ⟨e.symm (e p).divX, ?_⟩
   apply e.injective
-  rw [map_mul, e.apply_symm_apply, show e (x 0) = Polynomial.X from MvPolynomial.finSuccEquiv_X_zero]
+  rw [map_mul, e.apply_symm_apply, show e (x 0) = Polynomial.X from finSuccEquiv_X_zero]
   rw [mul_comm, h1]
 
 private lemma div_x0_of_mul (a b : R) (h : a * x 1 = b * x 0) :
     ∃ q : R, a = q * x 0 := by
-  let e := MvPolynomial.finSuccEquiv ℚ 2
+  let e := finSuccEquiv ℚ 2
   have he := congrArg (fun t => (e t).coeff 0) h
-  have hx0 : e (x 0) = Polynomial.X := MvPolynomial.finSuccEquiv_X_zero
-  have hx1 : e (x 1) = Polynomial.C (MvPolynomial.X 0) :=
-    MvPolynomial.finSuccEquiv_X_succ (j := 0)
+  have hx0 : e (x 0) = Polynomial.X := finSuccEquiv_X_zero
+  have hx1 : e (x 1) = Polynomial.C (X 0) :=
+    finSuccEquiv_X_succ (j := 0)
   simp only [map_mul, hx0, hx1, Polynomial.coeff_mul_C, Polynomial.coeff_mul_X_zero] at he
-  have h0 : (e a).coeff 0 = 0 := mul_right_cancel₀ (MvPolynomial.X_ne_zero 0) he
+  have h0 : (e a).coeff 0 = 0 := mul_right_cancel₀ (X_ne_zero 0) he
   exact div_x0_of_coeff0 a h0
 
 lemma koszul_exact_succ_zero (v : koszulP 1) :
@@ -143,42 +144,42 @@ lemma koszul_exact_zero (u : koszulP 0) :
   constructor
   · intro hu
     have hsum : u 0 * x 0 + u 1 * x 1 + u 2 * x 2 = 0 := congrArg Subtype.val hu
-    let e := MvPolynomial.finSuccEquiv ℚ 2
-    let e1 := MvPolynomial.finSuccEquiv ℚ 1
-    have hx0 : e (x 0) = Polynomial.X := MvPolynomial.finSuccEquiv_X_zero
-    have hx1 : e (x 1) = Polynomial.C (MvPolynomial.X 0) :=
-    MvPolynomial.finSuccEquiv_X_succ (j := 0)
-    have hx2 : e (x 2) = Polynomial.C (MvPolynomial.X 1) :=
-      MvPolynomial.finSuccEquiv_X_succ (j := 1)
+    let e := finSuccEquiv ℚ 2
+    let e1 := finSuccEquiv ℚ 1
+    have hx0 : e (x 0) = Polynomial.X := finSuccEquiv_X_zero
+    have hx1 : e (x 1) = Polynomial.C (X 0) :=
+    finSuccEquiv_X_succ (j := 0)
+    have hx2 : e (x 2) = Polynomial.C (X 1) :=
+      finSuccEquiv_X_succ (j := 1)
     have hc0 := congrArg (fun t => (e t).coeff 0) hsum
     simp only [map_add, map_mul, Polynomial.coeff_add,
       hx0, hx1, hx2, Polynomial.coeff_mul_X_zero, Polynomial.coeff_mul_C, zero_add] at hc0
     have hc1 := congrArg (fun t => (e1 t).coeff 0) hc0
-    have hy0 : e1 (MvPolynomial.X 0) = Polynomial.X := MvPolynomial.finSuccEquiv_X_zero
-    have hy1 : e1 (MvPolynomial.X 1) = Polynomial.C (MvPolynomial.X 0) :=
-      MvPolynomial.finSuccEquiv_X_succ (j := 0)
+    have hy0 : e1 (X 0) = Polynomial.X := finSuccEquiv_X_zero
+    have hy1 : e1 (X 1) = Polynomial.C (X 0) :=
+      finSuccEquiv_X_succ (j := 0)
     simp only [map_add, map_mul, map_zero, Polynomial.coeff_add, Polynomial.coeff_zero,
       hy0, hy1, Polynomial.coeff_mul_X_zero, Polynomial.coeff_mul_C, zero_add] at hc1
     have hc1z : (e1 ((e (u 2)).coeff 0)).coeff 0 = 0 :=
-      mul_right_cancel₀ (MvPolynomial.X_ne_zero 0) hc1
+      mul_right_cancel₀ (X_ne_zero 0) hc1
     have hdiv1 : Polynomial.X * (e1 ((e (u 2)).coeff 0)).divX +
         Polynomial.C ((e1 ((e (u 2)).coeff 0)).coeff 0) = e1 ((e (u 2)).coeff 0) :=
       Polynomial.X_mul_divX_add _
     rw [hc1z, map_zero, add_zero] at hdiv1
     let a : MvPolynomial (Fin 2) ℚ := e1.symm (e1 ((e (u 2)).coeff 0)).divX
-    have ha2 : (e (u 2)).coeff 0 = a * MvPolynomial.X 0 := by
+    have ha2 : (e (u 2)).coeff 0 = a * X 0 := by
       apply e1.injective
       rw [map_mul, e1.apply_symm_apply, hy0, mul_comm, hdiv1]
-    have ha1 : (e (u 1)).coeff 0 = -(a * MvPolynomial.X 1) := by
-      have hmul : ((e (u 1)).coeff 0 + a * MvPolynomial.X 1) * MvPolynomial.X 0 = 0 := by
-        calc ((e (u 1)).coeff 0 + a * MvPolynomial.X 1) * MvPolynomial.X 0
-            = (e (u 1)).coeff 0 * MvPolynomial.X 0 + (a * MvPolynomial.X 0) * MvPolynomial.X 1 := by
+    have ha1 : (e (u 1)).coeff 0 = -(a * X 1) := by
+      have hmul : ((e (u 1)).coeff 0 + a * X 1) * X 0 = 0 := by
+        calc ((e (u 1)).coeff 0 + a * X 1) * X 0
+            = (e (u 1)).coeff 0 * X 0 + (a * X 0) * X 1 := by
               ring
-          _ = (e (u 1)).coeff 0 * MvPolynomial.X 0 + (e (u 2)).coeff 0 * MvPolynomial.X 1 := by
+          _ = (e (u 1)).coeff 0 * X 0 + (e (u 2)).coeff 0 * X 1 := by
               rw [ha2]
           _ = 0 := hc0
-      have hsum0 : (e (u 1)).coeff 0 + a * MvPolynomial.X 1 = 0 :=
-        mul_eq_zero.mp hmul |>.resolve_right (MvPolynomial.X_ne_zero 0)
+      have hsum0 : (e (u 1)).coeff 0 + a * X 1 = 0 :=
+        mul_eq_zero.mp hmul |>.resolve_right (X_ne_zero 0)
       exact eq_neg_of_add_eq_zero_left hsum0
     let v0 : R := e.symm (Polynomial.C a)
     have hv0_1 : (e (u 1 + v0 * x 2)).coeff 0 = 0 := by
@@ -304,7 +305,7 @@ lemma proj00_S10 : proj00 S10 = 1 := by
   simp [S10, Fin.sum_univ_three, proj00, basis, map_add, TensorProduct.lift.tmul]
 
 lemma constantCoeff_proj00_d1 (t : koszulP 2 ⊗[R] koszulP 0) :
-    MvPolynomial.constantCoeff (proj00 (TensorProduct.map d1 LinearMap.id t)) = 0 := by
+    constantCoeff (proj00 (TensorProduct.map d1 LinearMap.id t)) = 0 := by
   induction t using TensorProduct.induction_on with
   | zero => simp
   | tmul w u =>
@@ -316,7 +317,7 @@ lemma constantCoeff_proj00_d1 (t : koszulP 2 ⊗[R] koszulP 0) :
   | add a b ha hb => simp [map_add, ha, hb]
 
 lemma constantCoeff_proj00_d0 (t : koszulP 1 ⊗[R] koszulP 1) :
-    MvPolynomial.constantCoeff (proj00 (TensorProduct.map LinearMap.id d0 t)) = 0 := by
+    constantCoeff (proj00 (TensorProduct.map LinearMap.id d0 t)) = 0 := by
   induction t using TensorProduct.induction_on with
   | zero => simp
   | tmul u v =>
@@ -332,7 +333,7 @@ lemma S_not_boundary :
       tensorD2 koszulRes w ≠ S := by
   intro w hw
   have h1 : (tensorD2 koszulRes w).1 = S10 := congrArg Prod.fst hw
-  have hc := congrArg (fun t => MvPolynomial.constantCoeff (proj00 t)) h1
+  have hc := congrArg (fun t => constantCoeff (proj00 t)) h1
   simp only [tensorD2, LinearMap.coe_mk, AddHom.coe_mk, koszulRes, koszulD] at hc
   rw [map_sub, map_sub, constantCoeff_proj00_d1, constantCoeff_proj00_d0, sub_zero, proj00_S10, map_one] at hc
   exact zero_ne_one hc
