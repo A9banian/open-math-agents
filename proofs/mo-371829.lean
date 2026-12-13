@@ -1,12 +1,12 @@
 import OMAStatements.S_mo_371829
-import Mathlib
+open ContinuousLinearMap
 namespace OMA.S_mo_371829
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {n : ℕ}
-private noncomputable def pr (p : Fin n × Fin n) : Mat n E →L[ℂ] E := ContinuousLinearMap.proj p
-private noncomputable def inc (p : Fin n × Fin n) : E →L[ℂ] Mat n E := ContinuousLinearMap.single ℂ (fun _ => E) p
-private noncomputable def back (x : Mat n (B E)) : B (Mat n E) := ∑ p, (x p).comp ((ContinuousLinearMap.compL ℂ E (Mat n E) ℂ).flip (inc p))
+private noncomputable def pr (p : Fin n × Fin n) : Mat n E →L[ℂ] E := proj p
+private noncomputable def inc (p : Fin n × Fin n) : E →L[ℂ] Mat n E := single ℂ (fun _ => E) p
+private noncomputable def back (x : Mat n (B E)) : B (Mat n E) := ∑ p, (x p).comp ((compL ℂ E (Mat n E) ℂ).flip (inc p))
 private theorem ent_apply (p : Fin n × Fin n) (x : B (Mat n E)) (f : D E) : entry p x f = x (f.comp (pr p)) := rfl
-private theorem back_apply (x : Mat n (B E)) (f : D (Mat n E)) : back x f = ∑ p, x p (f.comp (inc p)) := by simp [back, ContinuousLinearMap.sum_apply, ContinuousLinearMap.compL_apply]
+private theorem back_apply (x : Mat n (B E)) (f : D (Mat n E)) : back x f = ∑ p, x p (f.comp (inc p)) := by simp [back, sum_apply, compL_apply]
 private theorem ent_ev (a : Mat n E) (p) : entry p (ev a) = ev (a p) := by ext f; rfl
 private noncomputable def iso : B (Mat n E) ≃ₗ[ℂ] Mat n (B E) where
   toFun x p := entry p x
@@ -14,10 +14,10 @@ private noncomputable def iso : B (Mat n E) ≃ₗ[ℂ] Mat n (B E) where
   left_inv x := by
     ext f
     rw [back_apply]
-    simp only [ent_apply, ← ContinuousLinearMap.comp_assoc, ← map_sum]
+    simp only [ent_apply, ← comp_assoc, ← map_sum]
     congr 1
     ext a
-    simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.comp_apply, ← map_sum]
+    simp only [sum_apply, comp_apply, ← map_sum]
     congr 1
     ext q
     simp [inc, pr, Pi.single_apply]
@@ -47,7 +47,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_371829.main := by
   have h (u v : B (Mat n A)) (p : Fin n × Fin n) : e (L u v) p = ∑ k, K (e u (k,p.1)) (e v (k,p.2)) := by
     ext f
     change entry p (L u v) f = _
-    rw [ent_apply, ContinuousLinearMap.sum_apply]
+    rw [ent_apply, sum_apply]
     change L u v (f.comp (pr p)) = ∑ k, K (entry (k,p.1) u) (entry (k,p.2) v) f
     have rightExt (x : B (Mat n A)) (hb : ∀ b, L x (ev b) (f.comp (pr p)) = ∑ k, K (entry (k,p.1) x) (entry (k,p.2) (ev b)) f) : L x v (f.comp (pr p)) = ∑ k, K (entry (k,p.1) x) (entry (k,p.2) v) f := by
       apply normal_eq (hL.right x _) _ hb
