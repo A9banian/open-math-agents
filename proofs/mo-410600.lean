@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_410600
+open Complex
 
 /-!
 # mo-410600: `∏ (1 + x^3/n^3) = 1 / (Γ(1+x) Γ(1+ωx) Γ(1+ω²x))`
@@ -9,7 +10,7 @@ Source: https://mathoverflow.net/questions/410600 (the factorisation
 `1 + x^3/n^3 = (1 + x/n)(1 + ωx/n)(1 + ω²x/n)` is in the question itself, by Orges Leka).
 
 Proof. With `ω = exp(2πi/3)` we have `ω^3 = 1` and `1 + ω + ω^2 = 0`, so each factor splits as
-above. Euler's limit formula (`Complex.GammaSeq_tendsto_Gamma` in Mathlib) at `s = 1 + z` reads
+above. Euler's limit formula (`GammaSeq_tendsto_Gamma` in Mathlib) at `s = 1 + z` reads
 `GammaSeq (1+z) n = n^z * (n/(n+1)) / ∏_{m=1}^{n+1} (1 + z/m)`. Multiplying the three instances
 `z = x, ωx, ω²x`, the powers of `n` cancel because `x + ωx + ω²x = 0`, so the partial product
 `P (n+1)` equals `(n/(n+1))^3` over the product of the three `GammaSeq`s. If the Gamma product is
@@ -21,20 +22,20 @@ open Filter Topology
 
 namespace OMA.P410600
 
-lemma w_cube : Complex.exp (2 * Real.pi * Complex.I / 3) ^ 3 = 1 := by
-  rw [← Complex.exp_nat_mul]
-  have h : ((3 : ℕ) : ℂ) * (2 * Real.pi * Complex.I / 3) = 2 * Real.pi * Complex.I := by
+lemma w_cube : exp (2 * Real.pi * I / 3) ^ 3 = 1 := by
+  rw [← exp_nat_mul]
+  have h : ((3 : ℕ) : ℂ) * (2 * Real.pi * I / 3) = 2 * Real.pi * I := by
     push_cast; ring
-  rw [h, Complex.exp_two_pi_mul_I]
+  rw [h, exp_two_pi_mul_I]
 
-lemma w_ne_one : Complex.exp (2 * Real.pi * Complex.I / 3) ≠ 1 := by
+lemma w_ne_one : exp (2 * Real.pi * I / 3) ≠ 1 := by
   intro h
-  rw [Complex.exp_eq_one_iff] at h
+  rw [exp_eq_one_iff] at h
   obtain ⟨n, hn⟩ := h
-  have hpi : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 := Complex.two_pi_I_ne_zero
+  have hpi : (2 * (Real.pi : ℂ) * I) ≠ 0 := two_pi_I_ne_zero
   have h3 : ((3 * n : ℤ) : ℂ) = 1 := by
     push_cast
-    have h4 : (2 * (Real.pi : ℂ) * Complex.I) * (3 * n) = (2 * (Real.pi : ℂ) * Complex.I) * 1 := by
+    have h4 : (2 * (Real.pi : ℂ) * I) * (3 * n) = (2 * (Real.pi : ℂ) * I) * 1 := by
       linear_combination (-3 : ℂ) * hn
     exact mul_left_cancel₀ hpi h4
   have h5 : (3 * n : ℤ) = 1 := by exact_mod_cast h3
@@ -70,12 +71,12 @@ lemma alg1 (a n f Q : ℂ) (hf : f ≠ 0) (hn : n + 1 ≠ 0) :
   · field_simp
 
 lemma gammaSeq_one_add (z : ℂ) (n : ℕ) (hn : n ≠ 0) :
-    Complex.GammaSeq (1 + z) n =
+    GammaSeq (1 + z) n =
       (n : ℂ) ^ z * ((n : ℂ) / ((n : ℂ) + 1)) / ∏ m ∈ Finset.Icc 1 (n + 1), (1 + z / (m : ℂ)) := by
   have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn
   have hf : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
   have hn1 : ((n : ℂ) + 1) ≠ 0 := Nat.cast_add_one_ne_zero n
-  rw [Complex.GammaSeq, prod_shift z (n + 1), Complex.cpow_add _ _ hn', Complex.cpow_one,
+  rw [GammaSeq, prod_shift z (n + 1), cpow_add _ _ hn', cpow_one,
     Nat.factorial_succ]
   push_cast
   exact alg1 _ _ _ _ hf hn1
@@ -90,8 +91,8 @@ lemma alg2 (a b d c Qa Qb Qc : ℂ) (h : a * b * d = 1) (hc : c ≠ 0) :
 
 lemma key (x w : ℂ) (h3 : w ^ 3 = 1) (hs : 1 + w + w ^ 2 = 0) (n : ℕ) (hn : n ≠ 0) :
     ∏ m ∈ Finset.Icc 1 (n + 1), (1 + x ^ 3 / (m : ℂ) ^ 3) =
-      (Complex.GammaSeq (1 + x) n * Complex.GammaSeq (1 + w * x) n *
-        Complex.GammaSeq (1 + w ^ 2 * x) n)⁻¹ * ((n : ℂ) / ((n : ℂ) + 1)) ^ 3 := by
+      (GammaSeq (1 + x) n * GammaSeq (1 + w * x) n *
+        GammaSeq (1 + w ^ 2 * x) n)⁻¹ * ((n : ℂ) / ((n : ℂ) + 1)) ^ 3 := by
   have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn
   have hn1 : ((n : ℂ) + 1) ≠ 0 := Nat.cast_add_one_ne_zero n
   have hP : ∏ m ∈ Finset.Icc 1 (n + 1), (1 + x ^ 3 / (m : ℂ) ^ 3) =
@@ -101,17 +102,17 @@ lemma key (x w : ℂ) (h3 : w ^ 3 = 1) (hs : 1 + w + w ^ 2 = 0) (n : ℕ) (hn : 
     rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl (fun m _ => (factor x w m h3 hs).symm)
   have hpow : (n : ℂ) ^ x * (n : ℂ) ^ (w * x) * (n : ℂ) ^ (w ^ 2 * x) = 1 := by
-    rw [← Complex.cpow_add _ _ hn', ← Complex.cpow_add _ _ hn']
+    rw [← cpow_add _ _ hn', ← cpow_add _ _ hn']
     have h0 : x + w * x + w ^ 2 * x = 0 := by linear_combination x * hs
-    rw [h0, Complex.cpow_zero]
+    rw [h0, cpow_zero]
   rw [hP, gammaSeq_one_add x n hn, gammaSeq_one_add (w * x) n hn,
     gammaSeq_one_add (w ^ 2 * x) n hn]
   exact alg2 _ _ _ _ _ _ _ hpow (div_ne_zero hn' hn1)
 
-lemma gamma_zero (s : ℂ) (h : Complex.Gamma s = 0) : ∃ m : ℕ, s = -(m : ℂ) := by
+lemma gamma_zero (s : ℂ) (h : Gamma s = 0) : ∃ m : ℕ, s = -(m : ℂ) := by
   by_contra hc
   push_neg at hc
-  exact Complex.Gamma_ne_zero hc h
+  exact Gamma_ne_zero hc h
 
 lemma vanish (x u : ℂ) (m : ℕ) (hu : 1 + u = -(m : ℂ)) (hx : u ^ 3 = x ^ 3) (N : ℕ)
     (hN : m + 1 ≤ N) : ∏ n ∈ Finset.Icc 1 N, (1 + x ^ 3 / (n : ℂ) ^ 3) = 0 := by
@@ -126,10 +127,10 @@ lemma vanish (x u : ℂ) (m : ℕ) (hu : 1 + u = -(m : ℂ)) (hx : u ^ 3 = x ^ 3
 
 theorem aux (x w : ℂ) (h3 : w ^ 3 = 1) (hs : 1 + w + w ^ 2 = 0) :
     Tendsto (fun N : ℕ => ∏ n ∈ Finset.Icc 1 N, (1 + x ^ 3 / (n : ℂ) ^ 3)) atTop
-      (𝓝 (Complex.Gamma (1 + x) * Complex.Gamma (1 + w * x) *
-        Complex.Gamma (1 + w ^ 2 * x))⁻¹) := by
-  by_cases hG : Complex.Gamma (1 + x) * Complex.Gamma (1 + w * x) *
-      Complex.Gamma (1 + w ^ 2 * x) = 0
+      (𝓝 (Gamma (1 + x) * Gamma (1 + w * x) *
+        Gamma (1 + w ^ 2 * x))⁻¹) := by
+  by_cases hG : Gamma (1 + x) * Gamma (1 + w * x) *
+      Gamma (1 + w ^ 2 * x) = 0
   · rw [hG, inv_zero]
     have hex : ∃ u : ℂ, ∃ m : ℕ, 1 + u = -(m : ℂ) ∧ u ^ 3 = x ^ 3 := by
       rcases mul_eq_zero.mp hG with h | h
@@ -144,9 +145,9 @@ theorem aux (x w : ℂ) (h3 : w ^ 3 = 1) (hs : 1 + w + w ^ 2 = 0) :
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop (m + 1)] with N hN
     exact (vanish x u m hu hx N hN).symm
-  · have hT := ((Complex.GammaSeq_tendsto_Gamma (1 + x)).mul
-      (Complex.GammaSeq_tendsto_Gamma (1 + w * x))).mul
-      (Complex.GammaSeq_tendsto_Gamma (1 + w ^ 2 * x))
+  · have hT := ((GammaSeq_tendsto_Gamma (1 + x)).mul
+      (GammaSeq_tendsto_Gamma (1 + w * x))).mul
+      (GammaSeq_tendsto_Gamma (1 + w ^ 2 * x))
     have hinv := hT.inv₀ hG
     have hc : Tendsto (fun n : ℕ => ((n : ℂ) / ((n : ℂ) + 1)) ^ 3) atTop (𝓝 ((1 : ℂ) ^ 3)) :=
       (tendsto_natCast_div_add_atTop (1 : ℂ)).pow 3
