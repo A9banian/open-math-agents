@@ -1,17 +1,17 @@
 import OMAStatements.S_mo_281072
-import Mathlib
+open MvPolynomial
 
 open OMA.S_mo_281072
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_281072.main) := by
   classical
   intro h
-  let f : Chart ℝ 2 →ₐ[ℝ] ℝ := MvPolynomial.aeval (fun _ => 0)
-  let g : Chart ℝ 2 →ₐ[ℝ] ℂ := MvPolynomial.aeval (fun j => if j = 0 then Complex.I else 0)
-  have hf : Function.Surjective f := fun r => ⟨MvPolynomial.C r, MvPolynomial.aeval_C _ _⟩
+  let f : Chart ℝ 2 →ₐ[ℝ] ℝ := aeval (fun _ => 0)
+  let g : Chart ℝ 2 →ₐ[ℝ] ℂ := aeval (fun j => if j = 0 then Complex.I else 0)
+  have hf : Function.Surjective f := fun r => ⟨C r, aeval_C _ _⟩
   have hg : Function.Surjective g := by
     intro z
-    refine ⟨MvPolynomial.C z.re + MvPolynomial.C z.im * MvPolynomial.X 0, ?_⟩
+    refine ⟨C z.re + C z.im * X 0, ?_⟩
     simpa [g] using Complex.re_add_im z
   have hm := RingHom.ker_isMaximal_of_surjective f hf
   have hn := RingHom.ker_isMaximal_of_surjective g hg
