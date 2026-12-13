@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_172483
+open Finset
 
 /-!
 Proof of MathOverflow 172483: infinitely many rationals `0 < x < 1` are simply normal to
@@ -158,41 +159,41 @@ private lemma base2_periodic (k n : ℕ) :
   omega
 
 private lemma base2_block_count (k : ℕ) (d : Fin 2) :
-    ((Finset.range (2 * (9 * 3 ^ k))).filter
+    ((range (2 * (9 * 3 ^ k))).filter
       (fun r => digit ((1 : ℚ) / ((19 * 3 ^ (k + 1) : ℕ) : ℚ)) 2 r = d.val)).card = 9 * 3 ^ k := by
   let L := 9 * 3 ^ k
   let g := fun r => digit ((1 : ℚ) / ((19 * 3 ^ (k + 1) : ℕ) : ℚ)) 2 r
-  have hsplit : Finset.range (2 * L) = Finset.range L ∪ Finset.Ico L (2 * L) := by
+  have hsplit : range (2 * L) = range L ∪ Ico L (2 * L) := by
     ext x
-    simp [Finset.mem_range, Finset.mem_Ico]
+    simp [mem_range, mem_Ico]
     omega
-  have hdisj : Disjoint (Finset.range L) (Finset.Ico L (2 * L)) := by
-    rw [Finset.disjoint_left]
+  have hdisj : Disjoint (range L) (Ico L (2 * L)) := by
+    rw [disjoint_left]
     intro x hx hy
-    simp only [Finset.mem_range, Finset.mem_Ico] at hx hy
+    simp only [mem_range, mem_Ico] at hx hy
     omega
-  rw [hsplit, Finset.filter_union,
-    Finset.card_union_of_disjoint (hdisj.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
-  have hbij : ((Finset.Ico L (2 * L)).filter (fun r => g r = d.val)).card =
-      ((Finset.range L).filter (fun r => g (r + L) = d.val)).card := by
-    refine Finset.card_bij (fun r _ => r - L) ?_ ?_ ?_
+  rw [hsplit, filter_union,
+    card_union_of_disjoint (hdisj.mono (filter_subset _ _) (filter_subset _ _))]
+  have hbij : ((Ico L (2 * L)).filter (fun r => g r = d.val)).card =
+      ((range L).filter (fun r => g (r + L) = d.val)).card := by
+    refine card_bij (fun r _ => r - L) ?_ ?_ ?_
     · intro r hr
-      simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_range] at hr ⊢
+      simp only [mem_filter, mem_Ico, mem_range] at hr ⊢
       refine ⟨by omega, ?_⟩
       simpa [Nat.sub_add_cancel hr.1.1] using hr.2
     · intro r1 hr1 r2 hr2 h
-      simp only [Finset.mem_filter, Finset.mem_Ico] at hr1 hr2
+      simp only [mem_filter, mem_Ico] at hr1 hr2
       omega
     · intro r hr
-      simp only [Finset.mem_filter, Finset.mem_range] at hr
+      simp only [mem_filter, mem_range] at hr
       refine ⟨r + L, ?_, by omega⟩
-      simp only [Finset.mem_filter, Finset.mem_Ico]
+      simp only [mem_filter, mem_Ico]
       exact ⟨⟨by omega, by omega⟩, hr.2⟩
   rw [hbij]
-  have hequiv : (Finset.range L).filter (fun r => g (r + L) = d.val) =
-      (Finset.range L).filter (fun r => ¬ (g r = d.val)) := by
+  have hequiv : (range L).filter (fun r => g (r + L) = d.val) =
+      (range L).filter (fun r => ¬ (g r = d.val)) := by
     ext r
-    simp only [Finset.mem_filter, Finset.mem_range]
+    simp only [mem_filter, mem_range]
     constructor
     · rintro ⟨hr, hgr⟩
       refine ⟨hr, ?_⟩
@@ -210,20 +211,20 @@ private lemma base2_block_count (k : ℕ) (d : Fin 2) :
       have hd2 : d.val < 2 := d.isLt
       omega
   rw [hequiv]
-  have hunion : (Finset.range L).filter (fun r => g r = d.val) ∪
-      (Finset.range L).filter (fun r => ¬ (g r = d.val)) = Finset.range L := by
+  have hunion : (range L).filter (fun r => g r = d.val) ∪
+      (range L).filter (fun r => ¬ (g r = d.val)) = range L := by
     ext r
-    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_range]
+    simp only [mem_union, mem_filter, mem_range]
     tauto
-  have hdisj2 : Disjoint ((Finset.range L).filter (fun r => g r = d.val))
-      ((Finset.range L).filter (fun r => ¬ (g r = d.val))) := by
-    rw [Finset.disjoint_left]
+  have hdisj2 : Disjoint ((range L).filter (fun r => g r = d.val))
+      ((range L).filter (fun r => ¬ (g r = d.val))) := by
+    rw [disjoint_left]
     intro r hr1 hr2
-    simp only [Finset.mem_filter] at hr1 hr2
+    simp only [mem_filter] at hr1 hr2
     exact hr2.2 hr1.2
-  change ((Finset.range L).filter (fun r => g r = d.val)).card +
-      ((Finset.range L).filter (fun r => ¬ (g r = d.val))).card = L
-  rw [← Finset.card_union_of_disjoint hdisj2, hunion, Finset.card_range]
+  change ((range L).filter (fun r => g r = d.val)).card +
+      ((range L).filter (fun r => ¬ (g r = d.val))).card = L
+  rw [← card_union_of_disjoint hdisj2, hunion, card_range]
 
 private lemma base3_shift (k m : ℕ) :
     digit ((1 : ℚ) / ((19 * 3 ^ (k + 1) : ℕ) : ℚ)) 3 (k + 1 + m) = (3 ^ (m + 1) / 19) % 3 := by
@@ -242,14 +243,14 @@ private lemma base3_19_periodic (m : ℕ) :
   rw [hsplit, Nat.add_mul_div_left _ _ (by decide : 0 < 19), Nat.add_mul_mod_self_left]
 
 private lemma base3_19_counts (d : Fin 3) :
-    ((Finset.range 18).filter (fun r => (3 ^ (r + 1) / 19) % 3 = d.val)).card = 6 := by
+    ((range 18).filter (fun r => (3 ^ (r + 1) / 19) % 3 = d.val)).card = 6 := by
   fin_cases d <;> decide
 
 private lemma tendsto_freq_of_eventually_periodic (g : ℕ → ℕ) (P N₀ d C : ℕ) (hP : 0 < P)
     (hper : ∀ n, N₀ ≤ n → g (n + P) = g n)
-    (hcnt : ((Finset.range P).filter (fun r => g (N₀ + r) = d)).card = C) :
+    (hcnt : ((range P).filter (fun r => g (N₀ + r) = d)).card = C) :
     Filter.Tendsto
-      (fun N : ℕ => (((Finset.range N).filter (fun n => g n = d)).card : ℝ) / (N : ℝ))
+      (fun N : ℕ => (((range N).filter (fun n => g n = d)).card : ℝ) / (N : ℝ))
       Filter.atTop (nhds ((C : ℝ) / (P : ℝ))) := by
   have hper_mul : ∀ Q r : ℕ, g (N₀ + Q * P + r) = g (N₀ + r) := by
     intro Q r
@@ -258,45 +259,45 @@ private lemma tendsto_freq_of_eventually_periodic (g : ℕ → ℕ) (P N₀ d C 
     | succ Q ih =>
       rw [show N₀ + (Q + 1) * P + r = (N₀ + Q * P + r) + P by ring]
       rw [hper _ (by omega), ih]
-  have hico_card : ∀ Q : ℕ, ((Finset.Ico N₀ (N₀ + Q * P)).filter (fun n => g n = d)).card = Q * C := by
+  have hico_card : ∀ Q : ℕ, ((Ico N₀ (N₀ + Q * P)).filter (fun n => g n = d)).card = Q * C := by
     intro Q
     induction Q with
     | zero => simp
     | succ Q ih =>
-      have hsplit : Finset.Ico N₀ (N₀ + (Q + 1) * P) =
-          Finset.Ico N₀ (N₀ + Q * P) ∪ Finset.Ico (N₀ + Q * P) (N₀ + (Q + 1) * P) := by
-        rw [Finset.Ico_union_Ico_eq_Ico (by omega) (by rw [Nat.add_mul]; omega)]
-      have hdisj : Disjoint (Finset.Ico N₀ (N₀ + Q * P)) (Finset.Ico (N₀ + Q * P) (N₀ + (Q + 1) * P)) := by
-        rw [Finset.disjoint_left]
+      have hsplit : Ico N₀ (N₀ + (Q + 1) * P) =
+          Ico N₀ (N₀ + Q * P) ∪ Ico (N₀ + Q * P) (N₀ + (Q + 1) * P) := by
+        rw [Ico_union_Ico_eq_Ico (by omega) (by rw [Nat.add_mul]; omega)]
+      have hdisj : Disjoint (Ico N₀ (N₀ + Q * P)) (Ico (N₀ + Q * P) (N₀ + (Q + 1) * P)) := by
+        rw [disjoint_left]
         intro x hx hy
-        simp only [Finset.mem_Ico] at hx hy
+        simp only [mem_Ico] at hx hy
         omega
-      rw [hsplit, Finset.filter_union,
-        Finset.card_union_of_disjoint
-          (hdisj.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _)), ih]
-      have hblock : ((Finset.Ico (N₀ + Q * P) (N₀ + (Q + 1) * P)).filter (fun n => g n = d)).card = C := by
+      rw [hsplit, filter_union,
+        card_union_of_disjoint
+          (hdisj.mono (filter_subset _ _) (filter_subset _ _)), ih]
+      have hblock : ((Ico (N₀ + Q * P) (N₀ + (Q + 1) * P)).filter (fun n => g n = d)).card = C := by
         rw [← hcnt]
-        refine Finset.card_bij (fun n _ => n - (N₀ + Q * P)) ?_ ?_ ?_
+        refine card_bij (fun n _ => n - (N₀ + Q * P)) ?_ ?_ ?_
         · intro n hn
-          simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_range] at hn ⊢
+          simp only [mem_filter, mem_Ico, mem_range] at hn ⊢
           refine ⟨by rw [Nat.add_mul] at hn; omega, ?_⟩
           have heq : n = N₀ + Q * P + (n - (N₀ + Q * P)) := by omega
           rw [heq, hper_mul] at hn
           exact hn.2
         · intro n1 hn1 n2 hn2 heq
-          simp only [Finset.mem_filter, Finset.mem_Ico] at hn1 hn2
+          simp only [mem_filter, mem_Ico] at hn1 hn2
           omega
         · intro r hr
-          simp only [Finset.mem_filter, Finset.mem_range] at hr
+          simp only [mem_filter, mem_range] at hr
           refine ⟨N₀ + Q * P + r, ?_, by omega⟩
-          simp only [Finset.mem_filter, Finset.mem_Ico]
+          simp only [mem_filter, mem_Ico]
           refine ⟨⟨by omega, by rw [Nat.add_mul]; omega⟩, ?_⟩
           rw [hper_mul]
           exact hr.2
       rw [hblock, Nat.add_mul, Nat.one_mul]
   have hC_le_P : C ≤ P := by
     rw [← hcnt]
-    exact (Finset.card_filter_le _ _).trans (by rw [Finset.card_range])
+    exact (card_filter_le _ _).trans (by rw [card_range])
   rw [Metric.tendsto_atTop]
   intro ε hε
   refine ⟨max (N₀ + 1) (Nat.ceil (((N₀ + P : ℕ) : ℝ) / ε) + 1), ?_⟩
@@ -312,40 +313,40 @@ private lemma tendsto_freq_of_eventually_periodic (g : ℕ → ℕ) (P N₀ d C 
     rw [Nat.mul_comm] at hdiv
     change Q * P + R = N - N₀ at hdiv
     omega
-  have hpart1 : Finset.range N = Finset.range N₀ ∪ Finset.Ico N₀ N := by
+  have hpart1 : range N = range N₀ ∪ Ico N₀ N := by
     ext x
-    simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Ico]
+    simp only [mem_union, mem_range, mem_Ico]
     omega
-  have hdisj1 : Disjoint (Finset.range N₀) (Finset.Ico N₀ N) := by
-    rw [Finset.disjoint_left]
+  have hdisj1 : Disjoint (range N₀) (Ico N₀ N) := by
+    rw [disjoint_left]
     intro x hx hy
-    simp only [Finset.mem_range, Finset.mem_Ico] at hx hy
+    simp only [mem_range, mem_Ico] at hx hy
     omega
-  have hpart2 : Finset.Ico N₀ N = Finset.Ico N₀ (N₀ + Q * P) ∪ Finset.Ico (N₀ + Q * P) N := by
-    rw [Finset.Ico_union_Ico_eq_Ico (by omega) (by omega)]
-  have hdisj2 : Disjoint (Finset.Ico N₀ (N₀ + Q * P)) (Finset.Ico (N₀ + Q * P) N) := by
-    rw [Finset.disjoint_left]
+  have hpart2 : Ico N₀ N = Ico N₀ (N₀ + Q * P) ∪ Ico (N₀ + Q * P) N := by
+    rw [Ico_union_Ico_eq_Ico (by omega) (by omega)]
+  have hdisj2 : Disjoint (Ico N₀ (N₀ + Q * P)) (Ico (N₀ + Q * P) N) := by
+    rw [disjoint_left]
     intro x hx hy
-    simp only [Finset.mem_Ico] at hx hy
+    simp only [mem_Ico] at hx hy
     omega
-  let cnt := ((Finset.range N).filter (fun n => g n = d)).card
+  let cnt := ((range N).filter (fun n => g n = d)).card
   have hcnt_eq : cnt =
-      ((Finset.range N₀).filter (fun n => g n = d)).card +
-        (((Finset.Ico N₀ (N₀ + Q * P)).filter (fun n => g n = d)).card +
-          ((Finset.Ico (N₀ + Q * P) N).filter (fun n => g n = d)).card) := by
+      ((range N₀).filter (fun n => g n = d)).card +
+        (((Ico N₀ (N₀ + Q * P)).filter (fun n => g n = d)).card +
+          ((Ico (N₀ + Q * P) N).filter (fun n => g n = d)).card) := by
     dsimp [cnt]
-    rw [hpart1, Finset.filter_union,
-      Finset.card_union_of_disjoint
-        (hdisj1.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _)),
-      hpart2, Finset.filter_union,
-      Finset.card_union_of_disjoint
-        (hdisj2.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
-  have h0_le : ((Finset.range N₀).filter (fun n => g n = d)).card ≤ N₀ :=
-    (Finset.card_filter_le _ _).trans (by rw [Finset.card_range])
-  have hR_le : ((Finset.Ico (N₀ + Q * P) N).filter (fun n => g n = d)).card ≤ P := by
+    rw [hpart1, filter_union,
+      card_union_of_disjoint
+        (hdisj1.mono (filter_subset _ _) (filter_subset _ _)),
+      hpart2, filter_union,
+      card_union_of_disjoint
+        (hdisj2.mono (filter_subset _ _) (filter_subset _ _))]
+  have h0_le : ((range N₀).filter (fun n => g n = d)).card ≤ N₀ :=
+    (card_filter_le _ _).trans (by rw [card_range])
+  have hR_le : ((Ico (N₀ + Q * P) N).filter (fun n => g n = d)).card ≤ P := by
     calc
-      ((Finset.Ico (N₀ + Q * P) N).filter (fun n => g n = d)).card ≤ (Finset.Ico (N₀ + Q * P) N).card :=
-        Finset.card_filter_le _ _
+      ((Ico (N₀ + Q * P) N).filter (fun n => g n = d)).card ≤ (Ico (N₀ + Q * P) N).card :=
+        card_filter_le _ _
       _ = N - (N₀ + Q * P) := Nat.card_Ico _ _
       _ ≤ P := by omega
   have hlow : Q * C ≤ cnt := by
