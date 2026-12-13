@@ -1,5 +1,5 @@
 import OMAStatements.S_oeis_a116186
-import Mathlib
+open Complex
 
 lemma key (n : ℕ) (g : Fin n → ℂ) (s : Finset ℂ)
     (hs : AlgebraicIndependent ℚ (fun x : s => (x : ℂ)))
@@ -44,21 +44,21 @@ lemma up {n : ℕ} (g : Fin n → ℂ) {x : ℂ} (hx : IsAlgebraic ℚ x) :
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a116186.main := by
   intro hS hα
-  obtain ⟨t, ht⟩ : ∃ t : ℝ, Complex.exp (-((Real.pi : ℂ) / 2)) = t :=
-    ⟨Real.exp (-(Real.pi / 2)), by simp [Complex.ofReal_exp]⟩
-  have hII : Complex.I ^ Complex.I = (t : ℂ) := by
-    rw [Complex.cpow_def_of_ne_zero Complex.I_ne_zero, Complex.log_I, mul_assoc,
-      Complex.I_mul_I, mul_neg_one, ht]
-  rw [hII, Complex.cpow_def_of_ne_zero Complex.I_ne_zero, Complex.log_I] at hα
-  have hI : IsAlgebraic ℚ Complex.I :=
+  obtain ⟨t, ht⟩ : ∃ t : ℝ, exp (-((Real.pi : ℂ) / 2)) = t :=
+    ⟨Real.exp (-(Real.pi / 2)), by simp [ofReal_exp]⟩
+  have hII : I ^ I = (t : ℂ) := by
+    rw [cpow_def_of_ne_zero I_ne_zero, log_I, mul_assoc,
+      I_mul_I, mul_neg_one, ht]
+  rw [hII, cpow_def_of_ne_zero I_ne_zero, log_I] at hα
+  have hI : IsAlgebraic ℚ I :=
     ⟨Polynomial.X ^ 2 + Polynomial.C 1, Polynomial.X_pow_add_C_ne_zero two_pos 1, by simp⟩
   have hirr : ∀ r : ℚ, (t : ℂ) ≠ r := by
     intro r hr
-    have li : LinearIndependent ℚ ![(Real.pi : ℂ), (Real.pi : ℂ) * Complex.I] := by
+    have li : LinearIndependent ℚ ![(Real.pi : ℂ), (Real.pi : ℂ) * I] := by
       refine Fintype.linearIndependent_iff.2 fun c hc => ?_
       rw [Fin.sum_univ_two] at hc
-      have h1 := congrArg Complex.re hc
-      have h2 := congrArg Complex.im hc
+      have h1 := congrArg re hc
+      have h2 := congrArg im hc
       simp [Rat.smul_def, Real.pi_ne_zero] at h1 h2
       intro i
       fin_cases i <;> assumption
@@ -69,29 +69,29 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a116186.main := by
         (Algebra.adjoin ℚ (Set.range ![(Real.pi : ℂ)])) ℂ
       show x ∈ B
       have hp : (Real.pi : ℂ) ∈ B := gen ![(Real.pi : ℂ)] 0
-      have hI' : Complex.I ∈ B := up ![(Real.pi : ℂ)] hI
-      have he' : Complex.exp (Real.pi : ℂ) = algebraMap ℚ ℂ ((r ^ 2)⁻¹) := by
-        rw [map_inv₀, map_pow, eq_ratCast, ← hr, ← ht, ← Complex.exp_nat_mul,
-          ← Complex.exp_neg]
+      have hI' : I ∈ B := up ![(Real.pi : ℂ)] hI
+      have he' : exp (Real.pi : ℂ) = algebraMap ℚ ℂ ((r ^ 2)⁻¹) := by
+        rw [map_inv₀, map_pow, eq_ratCast, ← hr, ← ht, ← exp_nat_mul,
+          ← exp_neg]
         congr 1
         push_cast
         ring
-      have he : Complex.exp (Real.pi : ℂ) ∈ B := by
+      have he : exp (Real.pi : ℂ) ∈ B := by
         rw [he']
         exact up ![(Real.pi : ℂ)] (isAlgebraic_algebraMap _)
-      have hm : Complex.exp ((Real.pi : ℂ) * Complex.I) ∈ B := by
-        rw [Complex.exp_pi_mul_I]
+      have hm : exp ((Real.pi : ℂ) * I) ∈ B := by
+        rw [exp_pi_mul_I]
         exact neg_mem (one_mem _)
       rcases Finset.mem_union.1 (hs hx) with h | h <;>
         obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 h <;> fin_cases i
       exacts [hp, mul_mem hp hI', he, hm]
     omega
-  have li : LinearIndependent ℚ ![(Real.pi : ℂ) * Complex.I, -((Real.pi : ℂ) / 2),
-      (Real.pi : ℂ) / 2 * Complex.I * (t : ℂ)] := by
+  have li : LinearIndependent ℚ ![(Real.pi : ℂ) * I, -((Real.pi : ℂ) / 2),
+      (Real.pi : ℂ) / 2 * I * (t : ℂ)] := by
     refine Fintype.linearIndependent_iff.2 fun c hc => ?_
     rw [Fin.sum_univ_three] at hc
-    have h1 := congrArg Complex.re hc
-    have h2 := congrArg Complex.im hc
+    have h1 := congrArg re hc
+    have h2 := congrArg im hc
     simp [Rat.smul_def, Real.pi_ne_zero] at h1 h2
     have h2' : Real.pi * ((c 0 : ℝ) + (c 2 : ℝ) * t / 2) = 0 := by linear_combination h2
     have hc2 : c 2 = 0 := by
@@ -115,20 +115,20 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a116186.main := by
     show x ∈ B
     have hp : (Real.pi : ℂ) ∈ B := gen ![(Real.pi : ℂ), (t : ℂ)] 0
     have ht' : (t : ℂ) ∈ B := gen ![(Real.pi : ℂ), (t : ℂ)] 1
-    have hI' : Complex.I ∈ B := up ![(Real.pi : ℂ), (t : ℂ)] hI
+    have hI' : I ∈ B := up ![(Real.pi : ℂ), (t : ℂ)] hI
     have h2 : (2 : ℂ)⁻¹ ∈ B := by
       have h := isAlgebraic_algebraMap (R := ℚ) (A := ℂ) 2⁻¹
       rw [map_inv₀, map_ofNat] at h
       exact up ![(Real.pi : ℂ), (t : ℂ)] h
-    have hα' : Complex.exp ((Real.pi : ℂ) / 2 * Complex.I * (t : ℂ)) ∈ B :=
+    have hα' : exp ((Real.pi : ℂ) / 2 * I * (t : ℂ)) ∈ B :=
       up ![(Real.pi : ℂ), (t : ℂ)] hα
     have hpd : (Real.pi : ℂ) / 2 ∈ B := by
       rw [div_eq_mul_inv]
       exact mul_mem hp h2
-    have hm : Complex.exp ((Real.pi : ℂ) * Complex.I) ∈ B := by
-      rw [Complex.exp_pi_mul_I]
+    have hm : exp ((Real.pi : ℂ) * I) ∈ B := by
+      rw [exp_pi_mul_I]
       exact neg_mem (one_mem _)
-    have he : Complex.exp (-((Real.pi : ℂ) / 2)) ∈ B := by
+    have he : exp (-((Real.pi : ℂ) / 2)) ∈ B := by
       rw [ht]
       exact ht'
     rcases Finset.mem_union.1 (hs hx) with h | h <;>
