@@ -1,5 +1,5 @@
 import OMAStatements.S_oeis_a266883
-import Mathlib
+open Polynomial
 
 /-!
 # OEIS A266883: the coefficient of q^d in Sum_{n>=1} q^n Prod_{k>=2n-1} (1 - q^k) is 1 for d = m(4m+1)+1 and 0 otherwise
@@ -35,7 +35,7 @@ product at sufficiently low degrees.
 
 The finite reciprocal sum telescopes under multiplication by successive odd
 factors. This identifies its Euler-product multiple with the odd plus-product.
-Taking even coefficients, using Polynomial.expand, recovers exactly the tail
+Taking even coefficients, using expand, recovers exactly the tail
 sum in expansionCoeff. In the centered sum, an even exponent forces k = -2*m,
 and the remaining exponent is m * (4*m + 1) + 1. The exponents are distinct.
 
@@ -173,18 +173,18 @@ lemma finite_q_binomial (q a b : Polynomial ℤ) (n : ℕ) :
       _ = _ := by ring
 
 noncomputable def tail (a n : ℕ) : Polynomial ℤ :=
-  ∏ k ∈ Finset.Icc a n, (1 - (Polynomial.X : Polynomial ℤ) ^ k)
+  ∏ k ∈ Finset.Icc a n, (1 - (X : Polynomial ℤ) ^ k)
 
 lemma tail_succ (a n : ℕ) (h : a ≤ n + 1) :
-    tail a (n + 1) = tail a n * (1 - (Polynomial.X : Polynomial ℤ) ^ (n + 1)) := by
+    tail a (n + 1) = tail a n * (1 - (X : Polynomial ℤ) ^ (n + 1)) := by
   exact Finset.prod_Icc_succ_top h _
 
 lemma tail_empty (a n : ℕ) (h : n < a) : tail a n = 1 := by
   simp [tail, Finset.Icc_eq_empty_of_lt h]
 
 lemma coeff_mul_one_sub_high (p : Polynomial ℤ) {d k : ℕ} (h : d < k) :
-    (p * (1 - (Polynomial.X : Polynomial ℤ) ^ k)).coeff d = p.coeff d := by
-  simp [mul_sub, Polynomial.coeff_mul_X_pow', Nat.not_le.mpr h]
+    (p * (1 - (X : Polynomial ℤ) ^ k)).coeff d = p.coeff d := by
+  simp [mul_sub, coeff_mul_X_pow', Nat.not_le.mpr h]
 
 lemma coeff_mul_tail (p : Polynomial ℤ) (d a n : ℕ) (h : d ≤ n) :
     (p * tail a n).coeff d = (p * tail a d).coeff d := by
@@ -196,22 +196,22 @@ lemma coeff_mul_tail (p : Polynomial ℤ) (d a n : ℕ) (h : d ≤ n) :
     · rw [tail_empty a (n + 1) (by omega), tail_empty a d (by omega)]
 
 lemma coeff_truncated_sum (d n : ℕ) (h : d ≤ n) :
-    (∑ r ∈ Finset.Icc 1 n, (Polynomial.X : Polynomial ℤ) ^ r *
+    (∑ r ∈ Finset.Icc 1 n, (X : Polynomial ℤ) ^ r *
       tail (2 * r - 1) n).coeff d = expansionCoeff d := by
   unfold expansionCoeff
-  change (∑ r ∈ Finset.Icc 1 n, (Polynomial.X : Polynomial ℤ) ^ r *
+  change (∑ r ∈ Finset.Icc 1 n, (X : Polynomial ℤ) ^ r *
       tail (2 * r - 1) n).coeff d =
-    (∑ r ∈ Finset.Icc 1 d, (Polynomial.X : Polynomial ℤ) ^ r * tail (2 * r - 1) d).coeff d
-  simp only [Polynomial.finsetSum_coeff]
+    (∑ r ∈ Finset.Icc 1 d, (X : Polynomial ℤ) ^ r * tail (2 * r - 1) d).coeff d
+  simp only [finsetSum_coeff]
   calc
-    _ = ∑ r ∈ Finset.Icc 1 d, ((Polynomial.X : Polynomial ℤ) ^ r * tail (2 * r - 1) n).coeff d := by
+    _ = ∑ r ∈ Finset.Icc 1 d, ((X : Polynomial ℤ) ^ r * tail (2 * r - 1) n).coeff d := by
       symm
       apply Finset.sum_subset (Finset.Icc_subset_Icc (by rfl) h)
       intro r hr hrd
       have hd : d < r := by
         simp only [Finset.mem_Icc] at hr hrd
         omega
-      simp [Polynomial.coeff_X_pow_mul', Nat.not_le.mpr hd]
+      simp [coeff_X_pow_mul', Nat.not_le.mpr hd]
     _ = _ := by
       apply Finset.sum_congr rfl
       intro r hr
@@ -337,17 +337,17 @@ lemma center_product (x : Polynomial ℤ) (n : ℕ) :
   ring
 
 lemma finite_centered_identity (n : ℕ) :
-    ((∏ j ∈ Finset.range n, (1 + (Polynomial.X : Polynomial ℤ) ^ (4 * j + 1))) *
-      ∏ j ∈ Finset.range n, (1 + (Polynomial.X : Polynomial ℤ) ^ (4 * j + 3))) =
+    ((∏ j ∈ Finset.range n, (1 + (X : Polynomial ℤ) ^ (4 * j + 1))) *
+      ∏ j ∈ Finset.range n, (1 + (X : Polynomial ℤ) ^ (4 * j + 3))) =
     ∑ r ∈ Finset.range (2 * n + 1),
-      (Polynomial.X : Polynomial ℤ) ^ centerExponent n r *
-        gaussian ((Polynomial.X : Polynomial ℤ) ^ 4) (2 * n) r := by
-  apply mul_left_cancel₀ (pow_ne_zero (centerShift n) Polynomial.X_ne_zero)
+      (X : Polynomial ℤ) ^ centerExponent n r *
+        gaussian ((X : Polynomial ℤ) ^ 4) (2 * n) r := by
+  apply mul_left_cancel₀ (pow_ne_zero (centerShift n) X_ne_zero)
   rw [← center_product]
   have ht : (∏ j ∈ Finset.range (2 * n),
-      ((Polynomial.X : Polynomial ℤ) ^ (4 * n) + (Polynomial.X : Polynomial ℤ) ^ (4 * j + 1))) =
+      ((X : Polynomial ℤ) ^ (4 * n) + (X : Polynomial ℤ) ^ (4 * j + 1))) =
     ∏ j ∈ Finset.range (2 * n),
-      ((Polynomial.X : Polynomial ℤ) ^ (4 * n) + Polynomial.X * (Polynomial.X ^ 4) ^ j) := by
+      ((X : Polynomial ℤ) ^ (4 * n) + X * (X ^ 4) ^ j) := by
     apply Finset.prod_congr rfl
     intro j hj
     ring_nf
@@ -375,12 +375,12 @@ lemma CoeffEq.trans {d : ℕ} {p q r : Polynomial ℤ}
 lemma CoeffEq.add {d : ℕ} {p q r s : Polynomial ℤ}
     (h : CoeffEq d p q) (h' : CoeffEq d r s) : CoeffEq d (p + r) (q + s) := by
   intro k hk
-  simp only [Polynomial.coeff_add, h k hk, h' k hk]
+  simp only [coeff_add, h k hk, h' k hk]
 
 lemma CoeffEq.mul {d : ℕ} {p q r s : Polynomial ℤ}
     (h : CoeffEq d p q) (h' : CoeffEq d r s) : CoeffEq d (p * r) (q * s) := by
   intro k hk
-  simp only [Polynomial.coeff_mul]
+  simp only [coeff_mul]
   apply Finset.sum_congr rfl
   rintro ⟨i, j⟩ hij
   have hij' : i + j = k := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
@@ -389,14 +389,14 @@ lemma CoeffEq.mul {d : ℕ} {p q r s : Polynomial ℤ}
 lemma CoeffEq.sum {ι : Type*} {d : ℕ} (s : Finset ι) (p q : ι → Polynomial ℤ)
     (h : ∀ i ∈ s, CoeffEq d (p i) (q i)) : CoeffEq d (∑ i ∈ s, p i) (∑ i ∈ s, q i) := by
   intro k hk
-  simp only [Polynomial.finsetSum_coeff]
+  simp only [finsetSum_coeff]
   apply Finset.sum_congr rfl
   intro i hi
   exact h i hi k hk
 
 lemma coeff_mul_range (p q : Polynomial ℤ) (k : ℕ) :
     (p * q).coeff k = ∑ i ∈ Finset.range (k + 1), p.coeff i * q.coeff (k - i) := by
-  rw [Polynomial.coeff_mul, Finset.Nat.antidiagonal_eq_map]
+  rw [coeff_mul, Finset.Nat.antidiagonal_eq_map]
   simp only [Finset.sum_map]
   rfl
 
@@ -416,21 +416,21 @@ lemma CoeffEq.cancel {d : ℕ} {p q f : Polynomial ℤ}
     simpa only [hs, Nat.sub_self, hf, mul_one, add_left_cancel_iff] using he
 
 lemma high_power_mul (d k : ℕ) (h : d < k) (p : Polynomial ℤ) :
-    CoeffEq d ((Polynomial.X : Polynomial ℤ) ^ k * p) 0 := by
+    CoeffEq d ((X : Polynomial ℤ) ^ k * p) 0 := by
   intro i hi
-  simp [Polynomial.coeff_X_pow_mul', show ¬ k ≤ i by omega]
+  simp [coeff_X_pow_mul', show ¬ k ≤ i by omega]
 
 lemma euler_coeff_zero (s n : ℕ) (hs : 0 < s) :
-    (euler ((Polynomial.X : Polynomial ℤ) ^ s) n).coeff 0 = 1 := by
+    (euler ((X : Polynomial ℤ) ^ s) n).coeff 0 = 1 := by
   induction n with
   | zero => simp [euler_zero]
   | succ n ih =>
-    rw [euler_succ, Polynomial.mul_coeff_zero, ih]
-    simp [← pow_mul, Polynomial.coeff_X_pow, Nat.ne_of_gt hs]
+    rw [euler_succ, mul_coeff_zero, ih]
+    simp [← pow_mul, coeff_X_pow, Nat.ne_of_gt hs]
 
 lemma euler_stable (s d m n : ℕ) (hs : 0 < s) (hd : d ≤ m) (hm : m ≤ n) :
-    CoeffEq d (euler ((Polynomial.X : Polynomial ℤ) ^ s) n)
-      (euler ((Polynomial.X : Polynomial ℤ) ^ s) m) := by
+    CoeffEq d (euler ((X : Polynomial ℤ) ^ s) n)
+      (euler ((X : Polynomial ℤ) ^ s) m) := by
   induction n, hm using Nat.le_induction with
   | base => exact CoeffEq.refl _ _
   | succ n hn ih =>
@@ -439,18 +439,18 @@ lemma euler_stable (s d m n : ℕ) (hs : 0 < s) (hd : d ≤ m) (hm : m ≤ n) :
     exact ih k hk
 
 noncomputable def inverseEuler (s d m : ℕ) : Polynomial ℤ :=
-  gaussian ((Polynomial.X : Polynomial ℤ) ^ s) (d + m) m
+  gaussian ((X : Polynomial ℤ) ^ s) (d + m) m
 
 lemma inverseEuler_spec (s d m : ℕ) (hs : 0 < s) :
-    CoeffEq d (inverseEuler s d m * euler ((Polynomial.X : Polynomial ℤ) ^ s) m) 1 := by
-  apply CoeffEq.cancel (f := euler ((Polynomial.X : Polynomial ℤ) ^ s) d)
+    CoeffEq d (inverseEuler s d m * euler ((X : Polynomial ℤ) ^ s) m) 1 := by
+  apply CoeffEq.cancel (f := euler ((X : Polynomial ℤ) ^ s) d)
     (euler_coeff_zero s d hs)
-  have he := gaussian_euler ((Polynomial.X : Polynomial ℤ) ^ s) (show m ≤ d + m by omega)
+  have he := gaussian_euler ((X : Polynomial ℤ) ^ s) (show m ≤ d + m by omega)
   rw [show d + m - m = d by omega] at he
   intro k hk
-  change (gaussian ((Polynomial.X : Polynomial ℤ) ^ s) (d + m) m *
-      euler ((Polynomial.X : Polynomial ℤ) ^ s) m *
-      euler ((Polynomial.X : Polynomial ℤ) ^ s) d).coeff k = _
+  change (gaussian ((X : Polynomial ℤ) ^ s) (d + m) m *
+      euler ((X : Polynomial ℤ) ^ s) m *
+      euler ((X : Polynomial ℤ) ^ s) d).coeff k = _
   rw [he, one_mul]
   exact euler_stable s d d (d + m) hs le_rfl (by omega) k hk
 
@@ -459,14 +459,14 @@ lemma inverseEuler_zero (s d : ℕ) : inverseEuler s d 0 = 1 := by
 
 lemma inverseEuler_step (s d m : ℕ) (hs : 0 < s) :
     CoeffEq d (inverseEuler s d (m + 1) *
-      (1 - (Polynomial.X : Polynomial ℤ) ^ (s * (m + 1)))) (inverseEuler s d m) := by
-  apply CoeffEq.cancel (f := euler ((Polynomial.X : Polynomial ℤ) ^ s) m)
+      (1 - (X : Polynomial ℤ) ^ (s * (m + 1)))) (inverseEuler s d m) := by
+  apply CoeffEq.cancel (f := euler ((X : Polynomial ℤ) ^ s) m)
     (euler_coeff_zero s m hs)
   have h1 := inverseEuler_spec s d (m + 1) hs
   have h2 := inverseEuler_spec s d m hs
-  have he : inverseEuler s d (m + 1) * (1 - (Polynomial.X : Polynomial ℤ) ^ (s * (m + 1))) *
-      euler ((Polynomial.X : Polynomial ℤ) ^ s) m =
-    inverseEuler s d (m + 1) * euler ((Polynomial.X : Polynomial ℤ) ^ s) (m + 1) := by
+  have he : inverseEuler s d (m + 1) * (1 - (X : Polynomial ℤ) ^ (s * (m + 1))) *
+      euler ((X : Polynomial ℤ) ^ s) m =
+    inverseEuler s d (m + 1) * euler ((X : Polynomial ℤ) ^ s) (m + 1) := by
     rw [euler_succ, ← pow_mul]
     ring
   rw [he]
@@ -474,11 +474,11 @@ lemma inverseEuler_step (s d m : ℕ) (hs : 0 < s) :
 
 lemma gaussian_stable (s d n r : ℕ) (hs : 0 < s) (hr : r ≤ n)
     (hdr : d ≤ r) (hdnr : d ≤ n - r) :
-    CoeffEq d (gaussian ((Polynomial.X : Polynomial ℤ) ^ s) n r *
-      euler ((Polynomial.X : Polynomial ℤ) ^ s) d) 1 := by
-  apply CoeffEq.cancel (f := euler ((Polynomial.X : Polynomial ℤ) ^ s) d)
+    CoeffEq d (gaussian ((X : Polynomial ℤ) ^ s) n r *
+      euler ((X : Polynomial ℤ) ^ s) d) 1 := by
+  apply CoeffEq.cancel (f := euler ((X : Polynomial ℤ) ^ s) d)
     (euler_coeff_zero s d hs)
-  have hl := ((CoeffEq.refl d (gaussian ((Polynomial.X : Polynomial ℤ) ^ s) n r)).mul
+  have hl := ((CoeffEq.refl d (gaussian ((X : Polynomial ℤ) ^ s) n r)).mul
     (euler_stable s d d r hs le_rfl hdr)).mul (euler_stable s d d (n - r) hs le_rfl hdnr)
   intro k hk
   rw [← hl k hk, gaussian_euler _ hr, one_mul]
@@ -486,7 +486,7 @@ lemma gaussian_stable (s d n r : ℕ) (hs : 0 < s) (hr : r ≤ n)
 
 
 noncomputable def reciprocalTerm (d j m : ℕ) : Polynomial ℤ :=
-  (Polynomial.X : Polynomial ℤ) ^ ((2 * j + 1) * m) * inverseEuler 2 d m
+  (X : Polynomial ℤ) ^ ((2 * j + 1) * m) * inverseEuler 2 d m
 
 noncomputable def reciprocalSum (d l j : ℕ) : Polynomial ℤ :=
   ∑ m ∈ Finset.range l, reciprocalTerm d j m
@@ -496,8 +496,8 @@ lemma reciprocalTerm_zero (d j : ℕ) : reciprocalTerm d j 0 = 1 := by
 
 lemma reciprocalTerm_step (d j m : ℕ) :
     CoeffEq d (reciprocalTerm d j (m + 1) - reciprocalTerm d (j + 1) (m + 1))
-      ((Polynomial.X : Polynomial ℤ) ^ (2 * j + 1) * reciprocalTerm d j m) := by
-  have h := (CoeffEq.refl d ((Polynomial.X : Polynomial ℤ) ^ ((2 * j + 1) * (m + 1)))).mul
+      ((X : Polynomial ℤ) ^ (2 * j + 1) * reciprocalTerm d j m) := by
+  have h := (CoeffEq.refl d ((X : Polynomial ℤ) ^ ((2 * j + 1) * (m + 1)))).mul
     (inverseEuler_step 2 d m (by omega))
   convert h using 1 <;> unfold reciprocalTerm <;> ring_nf
 
@@ -513,34 +513,34 @@ lemma reciprocalSum_shift (d l j : ℕ) (hl : d < l) :
   simpa using (CoeffEq.refl d (reciprocalSum d l j)).add hz
 
 lemma reciprocalSum_step (d l j : ℕ) (hl : d < l) :
-    CoeffEq d ((1 - (Polynomial.X : Polynomial ℤ) ^ (2 * j + 1)) * reciprocalSum d l j)
+    CoeffEq d ((1 - (X : Polynomial ℤ) ^ (2 * j + 1)) * reciprocalSum d l j)
       (reciprocalSum d l (j + 1)) := by
   have ht : CoeffEq d
       ((∑ m ∈ Finset.range l, reciprocalTerm d j (m + 1)) -
         ∑ m ∈ Finset.range l, reciprocalTerm d (j + 1) (m + 1))
-      ((Polynomial.X : Polynomial ℤ) ^ (2 * j + 1) * reciprocalSum d l j) := by
+      ((X : Polynomial ℤ) ^ (2 * j + 1) * reciprocalSum d l j) := by
     simpa only [Finset.sum_sub_distrib, ← Finset.mul_sum, reciprocalSum] using
       CoeffEq.sum (Finset.range l) _ _ (fun m _ => reciprocalTerm_step d j m)
   intro k hk
   have ha := reciprocalSum_shift d l j hl k hk
   have hb := reciprocalSum_shift d l (j + 1) hl k hk
   have hc := ht k hk
-  simp only [Polynomial.coeff_add, Polynomial.coeff_sub] at ha hb hc
-  rw [sub_mul, one_mul, Polynomial.coeff_sub]
+  simp only [coeff_add, coeff_sub] at ha hb hc
+  rw [sub_mul, one_mul, coeff_sub]
   omega
 
 noncomputable def oddMinus (n : ℕ) : Polynomial ℤ :=
-  ∏ j ∈ Finset.range n, (1 - (Polynomial.X : Polynomial ℤ) ^ (2 * j + 1))
+  ∏ j ∈ Finset.range n, (1 - (X : Polynomial ℤ) ^ (2 * j + 1))
 
 noncomputable def oddPlus (n : ℕ) : Polynomial ℤ :=
-  ∏ j ∈ Finset.range n, (1 + (Polynomial.X : Polynomial ℤ) ^ (2 * j + 1))
+  ∏ j ∈ Finset.range n, (1 + (X : Polynomial ℤ) ^ (2 * j + 1))
 
 lemma oddMinus_succ (n : ℕ) : oddMinus (n + 1) =
-    oddMinus n * (1 - (Polynomial.X : Polynomial ℤ) ^ (2 * n + 1)) := by
+    oddMinus n * (1 - (X : Polynomial ℤ) ^ (2 * n + 1)) := by
   exact Finset.prod_range_succ _ _
 
 lemma oddPlus_succ (n : ℕ) : oddPlus (n + 1) =
-    oddPlus n * (1 + (Polynomial.X : Polynomial ℤ) ^ (2 * n + 1)) := by
+    oddPlus n * (1 + (X : Polynomial ℤ) ^ (2 * n + 1)) := by
   exact Finset.prod_range_succ _ _
 
 lemma reciprocalSum_product (d l n : ℕ) (hl : d < l) :
@@ -548,7 +548,7 @@ lemma reciprocalSum_product (d l n : ℕ) (hl : d < l) :
   induction n with
   | zero => simpa [oddMinus] using CoeffEq.refl d (reciprocalSum d l 0)
   | succ n ih =>
-    have h := (CoeffEq.refl d (1 - (Polynomial.X : Polynomial ℤ) ^ (2 * n + 1))).mul ih
+    have h := (CoeffEq.refl d (1 - (X : Polynomial ℤ) ^ (2 * n + 1))).mul ih
     have ht := h.trans (reciprocalSum_step d l n hl)
     convert ht using 1
     rw [oddMinus_succ]
@@ -561,15 +561,15 @@ lemma reciprocalSum_high (d l j : ℕ) (hl : 0 < l) (hj : d < 2 * j + 1) :
   rw [Finset.sum_range_succ', reciprocalTerm_zero]
   have hz : CoeffEq d (∑ m ∈ Finset.range l, reciprocalTerm d j (m + 1)) 0 := by
     intro k hk
-    rw [Polynomial.finsetSum_coeff, Polynomial.coeff_zero]
+    rw [finsetSum_coeff, coeff_zero]
     apply Finset.sum_eq_zero
     intro m hm
     exact high_power_mul d ((2 * j + 1) * (m + 1)) (by nlinarith) _ k hk
   simpa using hz.add (CoeffEq.refl d 1)
 
 lemma euler_odd_factorization (n : ℕ) :
-    euler ((Polynomial.X : Polynomial ℤ) ^ 2) (2 * n) =
-      euler ((Polynomial.X : Polynomial ℤ) ^ 4) n * oddMinus n * oddPlus n := by
+    euler ((X : Polynomial ℤ) ^ 2) (2 * n) =
+      euler ((X : Polynomial ℤ) ^ 4) n * oddMinus n * oddPlus n := by
   induction n with
   | zero => simp [euler_zero, oddMinus, oddPlus]
   | succ n ih =>
@@ -578,10 +578,10 @@ lemma euler_odd_factorization (n : ℕ) :
     ring_nf
 
 lemma reciprocalSum_to_product (d l n : ℕ) (hl : d < l) (hn : d < 2 * n + 1) :
-    CoeffEq d (euler ((Polynomial.X : Polynomial ℤ) ^ 2) (2 * n) * reciprocalSum d l 0)
-      (euler ((Polynomial.X : Polynomial ℤ) ^ 4) n * oddPlus n) := by
+    CoeffEq d (euler ((X : Polynomial ℤ) ^ 2) (2 * n) * reciprocalSum d l 0)
+      (euler ((X : Polynomial ℤ) ^ 4) n * oddPlus n) := by
   have h := (reciprocalSum_product d l n hl).trans (reciprocalSum_high d l n (by omega) hn)
-  have ht := (CoeffEq.refl d (euler ((Polynomial.X : Polynomial ℤ) ^ 4) n * oddPlus n)).mul h
+  have ht := (CoeffEq.refl d (euler ((X : Polynomial ℤ) ^ 4) n * oddPlus n)).mul h
   convert ht using 1
   · rw [euler_odd_factorization]
     ring
@@ -589,8 +589,8 @@ lemma reciprocalSum_to_product (d l n : ℕ) (hl : d < l) (hn : d < 2 * n + 1) :
 
 
 lemma oddPlus_pair (n : ℕ) : oddPlus (2 * n) =
-    (∏ j ∈ Finset.range n, (1 + (Polynomial.X : Polynomial ℤ) ^ (4 * j + 1))) *
-      ∏ j ∈ Finset.range n, (1 + (Polynomial.X : Polynomial ℤ) ^ (4 * j + 3)) := by
+    (∏ j ∈ Finset.range n, (1 + (X : Polynomial ℤ) ^ (4 * j + 1))) *
+      ∏ j ∈ Finset.range n, (1 + (X : Polynomial ℤ) ^ (4 * j + 3)) := by
   induction n with
   | zero => simp [oddPlus]
   | succ n ih =>
@@ -618,31 +618,31 @@ lemma centerExponent_injective (n : ℕ) : Function.Injective (centerExponent n)
   rcases mul_eq_zero.mp hf with h' | h' <;> omega
 
 lemma centered_stable (d n b : ℕ) (hn : 2 * d ≤ n) (hb : d ≤ b) :
-    CoeffEq d (euler ((Polynomial.X : Polynomial ℤ) ^ 4) b * oddPlus (2 * n))
-      (∑ r ∈ Finset.range (2 * n + 1), (Polynomial.X : Polynomial ℤ) ^ centerExponent n r) := by
+    CoeffEq d (euler ((X : Polynomial ℤ) ^ 4) b * oddPlus (2 * n))
+      (∑ r ∈ Finset.range (2 * n + 1), (X : Polynomial ℤ) ^ centerExponent n r) := by
   intro k hk
   rw [oddPlus_pair, finite_centered_identity, Finset.mul_sum,
-    Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
+    finsetSum_coeff, finsetSum_coeff]
   apply Finset.sum_congr rfl
   intro r hr
   have hrn : r ≤ 2 * n := by simpa using hr
-  have he : euler ((Polynomial.X : Polynomial ℤ) ^ 4) b *
-      ((Polynomial.X : Polynomial ℤ) ^ centerExponent n r *
-        gaussian ((Polynomial.X : Polynomial ℤ) ^ 4) (2 * n) r) =
-      (Polynomial.X : Polynomial ℤ) ^ centerExponent n r *
-        (gaussian ((Polynomial.X : Polynomial ℤ) ^ 4) (2 * n) r *
-          euler ((Polynomial.X : Polynomial ℤ) ^ 4) b) := by ring
+  have he : euler ((X : Polynomial ℤ) ^ 4) b *
+      ((X : Polynomial ℤ) ^ centerExponent n r *
+        gaussian ((X : Polynomial ℤ) ^ 4) (2 * n) r) =
+      (X : Polynomial ℤ) ^ centerExponent n r *
+        (gaussian ((X : Polynomial ℤ) ^ 4) (2 * n) r *
+          euler ((X : Polynomial ℤ) ^ 4) b) := by ring
   rw [he]
   by_cases heq : centerExponent n r ≤ k
   · have hbounds := centerExponent_bounds n r d (heq.trans hk)
     have hdr : d ≤ r := by omega
     have hdnr : d ≤ 2 * n - r := by omega
-    have hg := ((CoeffEq.refl d (gaussian ((Polynomial.X : Polynomial ℤ) ^ 4) (2 * n) r)).mul
+    have hg := ((CoeffEq.refl d (gaussian ((X : Polynomial ℤ) ^ 4) (2 * n) r)).mul
       (euler_stable 4 d d b (by omega) le_rfl hb)).trans
       (gaussian_stable 4 d (2 * n) r (by omega) hrn hdr hdnr)
-    have ht := (CoeffEq.refl d ((Polynomial.X : Polynomial ℤ) ^ centerExponent n r)).mul hg
+    have ht := (CoeffEq.refl d ((X : Polynomial ℤ) ^ centerExponent n r)).mul hg
     simpa using ht k hk
-  · simp [Polynomial.coeff_X_pow_mul', heq, Polynomial.coeff_X_pow,
+  · simp [coeff_X_pow_mul', heq, coeff_X_pow,
       show k ≠ centerExponent n r by omega]
 
 lemma support_to_center (d n : ℕ) (hn : 2 * d ≤ n)
@@ -676,10 +676,10 @@ lemma center_to_support (d n r : ℕ) (h : 2 + centerExponent n r = 2 * d) :
   exact ⟨m, by nlinarith⟩
 
 lemma theta_coeff_support (d n : ℕ) (hn : 2 * d ≤ n) :
-    ((Polynomial.X : Polynomial ℤ) ^ 2 *
-      ∑ r ∈ Finset.range (2 * n + 1), (Polynomial.X : Polynomial ℤ) ^ centerExponent n r).coeff
+    ((X : Polynomial ℤ) ^ 2 *
+      ∑ r ∈ Finset.range (2 * n + 1), (X : Polynomial ℤ) ^ centerExponent n r).coeff
         (2 * d) = supportCoeff d := by
-  rw [Finset.mul_sum, Polynomial.finsetSum_coeff]
+  rw [Finset.mul_sum, finsetSum_coeff]
   simp only [← pow_add]
   by_cases hs : ∃ m : ℤ, exponent m = d
   · rw [supportCoeff_of_mem d hs]
@@ -692,13 +692,13 @@ lemma theta_coeff_support (d n : ℕ) (hn : 2 * d ≤ n) :
         apply hsr
         apply centerExponent_injective n
         omega
-      simp [Polynomial.coeff_X_pow, hne]
+      simp [coeff_X_pow, hne]
     · exact fun hnot => (hnot hr).elim
   · rw [supportCoeff_of_not_mem d hs]
     apply Finset.sum_eq_zero
     intro r hr
     have hne : 2 * d ≠ 2 + centerExponent n r := fun he => hs (center_to_support d n r he.symm)
-    simp [Polynomial.coeff_X_pow, hne]
+    simp [coeff_X_pow, hne]
 
 
 noncomputable def qtail (q : Polynomial ℤ) (a n : ℕ) : Polynomial ℤ :=
@@ -718,29 +718,29 @@ lemma euler_tail_factor (q : Polynomial ℤ) (m n : ℕ) (h : m ≤ n) :
   | succ n hn ih =>
     rw [euler_succ, ih, qtail_succ q (m + 1) n (by omega), mul_assoc]
 
-lemma expand_tail (a n : ℕ) : Polynomial.expand ℤ 2 (tail a n) =
-    qtail ((Polynomial.X : Polynomial ℤ) ^ 2) a n := by
+lemma expand_tail (a n : ℕ) : expand ℤ 2 (tail a n) =
+    qtail ((X : Polynomial ℤ) ^ 2) a n := by
   simp [tail, qtail, map_prod, map_sub, map_pow]
 
 lemma inverseEuler_tail (s d m n : ℕ) (hs : 0 < s) (hm : m ≤ n) :
-    CoeffEq d (euler ((Polynomial.X : Polynomial ℤ) ^ s) n * inverseEuler s d m)
-      (qtail ((Polynomial.X : Polynomial ℤ) ^ s) (m + 1) n) := by
+    CoeffEq d (euler ((X : Polynomial ℤ) ^ s) n * inverseEuler s d m)
+      (qtail ((X : Polynomial ℤ) ^ s) (m + 1) n) := by
   have h := (inverseEuler_spec s d m hs).mul
-    (CoeffEq.refl d (qtail ((Polynomial.X : Polynomial ℤ) ^ s) (m + 1) n))
+    (CoeffEq.refl d (qtail ((X : Polynomial ℤ) ^ s) (m + 1) n))
   convert h using 1
   · rw [euler_tail_factor _ m n hm]
     ring
   · ring
 
 lemma reciprocalSum_tail (d l : ℕ) :
-    CoeffEq d (euler ((Polynomial.X : Polynomial ℤ) ^ 2) l * reciprocalSum d l 0)
-      (∑ m ∈ Finset.range l, (Polynomial.X : Polynomial ℤ) ^ m *
-        qtail ((Polynomial.X : Polynomial ℤ) ^ 2) (m + 1) l) := by
+    CoeffEq d (euler ((X : Polynomial ℤ) ^ 2) l * reciprocalSum d l 0)
+      (∑ m ∈ Finset.range l, (X : Polynomial ℤ) ^ m *
+        qtail ((X : Polynomial ℤ) ^ 2) (m + 1) l) := by
   unfold reciprocalSum
   rw [Finset.mul_sum]
   apply CoeffEq.sum
   intro m hm
-  have h := (CoeffEq.refl d ((Polynomial.X : Polynomial ℤ) ^ m)).mul
+  have h := (CoeffEq.refl d ((X : Polynomial ℤ) ^ m)).mul
     (inverseEuler_tail 2 d m l (by omega) (by simpa using (Finset.mem_range.mp hm).le))
   convert h using 1
   unfold reciprocalTerm
@@ -748,16 +748,16 @@ lemma reciprocalSum_tail (d l : ℕ) :
   ring
 
 lemma coeff_truncated_sum_bounds (d m n : ℕ) (hd : d ≤ m) (hm : m ≤ n) :
-    (∑ r ∈ Finset.Icc 1 m, (Polynomial.X : Polynomial ℤ) ^ r *
+    (∑ r ∈ Finset.Icc 1 m, (X : Polynomial ℤ) ^ r *
       tail (2 * r - 1) n).coeff d = expansionCoeff d := by
   rw [← coeff_truncated_sum d n (hd.trans hm)]
-  simp only [Polynomial.finsetSum_coeff]
+  simp only [finsetSum_coeff]
   apply Finset.sum_subset (Finset.Icc_subset_Icc (by rfl) hm)
   intro r hr hrm
   have hdr : d < r := by
     simp only [Finset.mem_Icc] at hr hrm
     omega
-  simp [Polynomial.coeff_X_pow_mul', Nat.not_le.mpr hdr]
+  simp [coeff_X_pow_mul', Nat.not_le.mpr hdr]
 
 lemma sum_range_pairs (f : ℕ → Polynomial ℤ) (n : ℕ) :
     (∑ m ∈ Finset.range (2 * n), f m) =
@@ -776,52 +776,52 @@ lemma sum_range_shift (f : ℕ → Polynomial ℤ) (n : ℕ) :
   | succ n ih => rw [Finset.sum_range_succ, Finset.sum_Icc_succ_top (by omega), ih]
 
 lemma even_tail_coeff (d n r : ℕ) :
-    ((Polynomial.X : Polynomial ℤ) ^ 2 * ((Polynomial.X : Polynomial ℤ) ^ (2 * r) *
-      qtail ((Polynomial.X : Polynomial ℤ) ^ 2) (2 * r + 1) (2 * n))).coeff (2 * d) =
-    ((Polynomial.X : Polynomial ℤ) ^ (r + 1) * tail (2 * r + 1) (2 * n)).coeff d := by
-  have he : (Polynomial.X : Polynomial ℤ) ^ 2 * ((Polynomial.X : Polynomial ℤ) ^ (2 * r) *
-      qtail ((Polynomial.X : Polynomial ℤ) ^ 2) (2 * r + 1) (2 * n)) =
-    Polynomial.expand ℤ 2 ((Polynomial.X : Polynomial ℤ) ^ (r + 1) * tail (2 * r + 1) (2 * n)) := by
-    rw [map_mul, map_pow, Polynomial.expand_X, expand_tail]
+    ((X : Polynomial ℤ) ^ 2 * ((X : Polynomial ℤ) ^ (2 * r) *
+      qtail ((X : Polynomial ℤ) ^ 2) (2 * r + 1) (2 * n))).coeff (2 * d) =
+    ((X : Polynomial ℤ) ^ (r + 1) * tail (2 * r + 1) (2 * n)).coeff d := by
+  have he : (X : Polynomial ℤ) ^ 2 * ((X : Polynomial ℤ) ^ (2 * r) *
+      qtail ((X : Polynomial ℤ) ^ 2) (2 * r + 1) (2 * n)) =
+    expand ℤ 2 ((X : Polynomial ℤ) ^ (r + 1) * tail (2 * r + 1) (2 * n)) := by
+    rw [map_mul, map_pow, expand_X, expand_tail]
     ring_nf
-  rw [he, Polynomial.coeff_expand_mul' (by omega)]
+  rw [he, coeff_expand_mul' (by omega)]
 
 lemma odd_tail_coeff (d n r : ℕ) :
-    ((Polynomial.X : Polynomial ℤ) ^ 2 * ((Polynomial.X : Polynomial ℤ) ^ (2 * r + 1) *
-      qtail ((Polynomial.X : Polynomial ℤ) ^ 2) (2 * r + 2) (2 * n))).coeff (2 * d) = 0 := by
-  have he : (Polynomial.X : Polynomial ℤ) ^ 2 * ((Polynomial.X : Polynomial ℤ) ^ (2 * r + 1) *
-      qtail ((Polynomial.X : Polynomial ℤ) ^ 2) (2 * r + 2) (2 * n)) =
-    (Polynomial.X : Polynomial ℤ) ^ 1 * Polynomial.expand ℤ 2
-      ((Polynomial.X : Polynomial ℤ) ^ (r + 1) * tail (2 * r + 2) (2 * n)) := by
-    rw [map_mul, map_pow, Polynomial.expand_X, expand_tail]
+    ((X : Polynomial ℤ) ^ 2 * ((X : Polynomial ℤ) ^ (2 * r + 1) *
+      qtail ((X : Polynomial ℤ) ^ 2) (2 * r + 2) (2 * n))).coeff (2 * d) = 0 := by
+  have he : (X : Polynomial ℤ) ^ 2 * ((X : Polynomial ℤ) ^ (2 * r + 1) *
+      qtail ((X : Polynomial ℤ) ^ 2) (2 * r + 2) (2 * n)) =
+    (X : Polynomial ℤ) ^ 1 * expand ℤ 2
+      ((X : Polynomial ℤ) ^ (r + 1) * tail (2 * r + 2) (2 * n)) := by
+    rw [map_mul, map_pow, expand_X, expand_tail]
     ring_nf
-  rw [he, Polynomial.coeff_X_pow_mul']
+  rw [he, coeff_X_pow_mul']
   split_ifs with hd
-  · rw [Polynomial.coeff_expand (by omega)]
+  · rw [coeff_expand (by omega)]
     simp [show ¬ 2 ∣ 2 * d - 1 by omega]
   · rfl
 
 lemma tail_sum_coeff (d n : ℕ) (hd : d ≤ n) :
-    ((Polynomial.X : Polynomial ℤ) ^ 2 *
-      ∑ m ∈ Finset.range (2 * n), (Polynomial.X : Polynomial ℤ) ^ m *
-        qtail ((Polynomial.X : Polynomial ℤ) ^ 2) (m + 1) (2 * n)).coeff (2 * d) =
+    ((X : Polynomial ℤ) ^ 2 *
+      ∑ m ∈ Finset.range (2 * n), (X : Polynomial ℤ) ^ m *
+        qtail ((X : Polynomial ℤ) ^ 2) (m + 1) (2 * n)).coeff (2 * d) =
     expansionCoeff d := by
-  rw [sum_range_pairs, Finset.mul_sum, Polynomial.finsetSum_coeff]
-  simp only [mul_add, Polynomial.coeff_add]
+  rw [sum_range_pairs, Finset.mul_sum, finsetSum_coeff]
+  simp only [mul_add, coeff_add]
   simp_rw [show ∀ r : ℕ, 2 * r + 1 + 1 = 2 * r + 2 by omega]
   simp_rw [even_tail_coeff, odd_tail_coeff, add_zero]
   rw [← coeff_truncated_sum_bounds d n (2 * n) hd (by omega)]
-  rw [← sum_range_shift, Polynomial.finsetSum_coeff]
+  rw [← sum_range_shift, finsetSum_coeff]
   apply Finset.sum_congr rfl
   intro r hr
   rw [show 2 * (r + 1) - 1 = 2 * r + 1 by omega]
 
 lemma product_coeff_expansion (d n : ℕ) (hd : d < n) :
-    ((Polynomial.X : Polynomial ℤ) ^ 2 *
-      (euler ((Polynomial.X : Polynomial ℤ) ^ 4) n * oddPlus n)).coeff (2 * d) = expansionCoeff d := by
+    ((X : Polynomial ℤ) ^ 2 *
+      (euler ((X : Polynomial ℤ) ^ 4) n * oddPlus n)).coeff (2 * d) = expansionCoeff d := by
   have hp := reciprocalSum_to_product (2 * d) (2 * n) n (by omega) (by omega)
   have ht := reciprocalSum_tail (2 * d) (2 * n)
-  have he := (CoeffEq.refl (2 * d) ((Polynomial.X : Polynomial ℤ) ^ 2)).mul (hp.symm.trans ht)
+  have he := (CoeffEq.refl (2 * d) ((X : Polynomial ℤ) ^ 2)).mul (hp.symm.trans ht)
   rw [he (2 * d) le_rfl]
   exact tail_sum_coeff d n (by omega)
 
@@ -829,7 +829,7 @@ lemma expansion_eq_support (d : ℕ) : expansionCoeff d = supportCoeff d := by
   let n := 4 * d + 1
   have hp := product_coeff_expansion d (2 * n) (by dsimp [n]; omega)
   have hs := centered_stable (2 * d) n (2 * n) (by dsimp [n]; omega) (by dsimp [n]; omega)
-  have he := (CoeffEq.refl (2 * d) ((Polynomial.X : Polynomial ℤ) ^ 2)).mul hs
+  have he := (CoeffEq.refl (2 * d) ((X : Polynomial ℤ) ^ 2)).mul hs
   rw [← hp, he (2 * d) le_rfl]
   exact theta_coeff_support d n (by dsimp [n]; omega)
 
