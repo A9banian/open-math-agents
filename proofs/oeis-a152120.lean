@@ -1,5 +1,5 @@
 import OMAStatements.S_oeis_a152120
-import Mathlib
+open Complex
 
 /-!
 # A152120: Barker's recurrence and generating function
@@ -20,9 +20,9 @@ namespace OMA.A152120Proof
 open OMA.S_oeis_a152120
 
 theorem prod_roots (N : ℕ) (hN : 0 < N) (x y : ℂ) :
-    ∏ k ∈ range N, (x + Complex.exp (2 * Real.pi * Complex.I / N) ^ k * y) = x ^ N - (-y) ^ N := by
-  set ω := Complex.exp (2 * Real.pi * Complex.I / N) with hω
-  have hprim : IsPrimitiveRoot ω N := Complex.isPrimitiveRoot_exp N (by omega)
+    ∏ k ∈ range N, (x + exp (2 * Real.pi * I / N) ^ k * y) = x ^ N - (-y) ^ N := by
+  set ω := exp (2 * Real.pi * I / N) with hω
+  have hprim : IsPrimitiveRoot ω N := isPrimitiveRoot_exp N (by omega)
   classical
   rw [hprim.pow_sub_pow_eq_prod_sub_mul x (-y) hN]
   have himg : (range N).image (fun k => ω ^ k) = Polynomial.nthRootsFinset N (1 : ℂ) := by
@@ -65,27 +65,27 @@ theorem pair_even {M : Type*} [CommMonoid M] (f : ℕ → M) (m : ℕ) :
   ac_rfl
 
 theorem cos_pair (N a : ℕ) (hN : 0 < N) (ha : a ≤ N) (u v : ℝ) :
-    ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / N) ^ a * v) *
-      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / N) ^ (N - a) * v) =
+    ((u : ℂ) + exp (2 * Real.pi * I / N) ^ a * v) *
+      ((u : ℂ) + exp (2 * Real.pi * I / N) ^ (N - a) * v) =
       ((u ^ 2 + v ^ 2 + 2 * u * v * Real.cos (2 * (a * Real.pi / N)) : ℝ) : ℂ) := by
   have hN' : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
-  have e1 : Complex.exp (2 * Real.pi * Complex.I / N) ^ a =
-      Complex.exp (((2 * (a * Real.pi / N) : ℝ) : ℂ) * Complex.I) := by
-    rw [← Complex.exp_nat_mul]; congr 1; push_cast; field_simp
-  have e2 : Complex.exp (2 * Real.pi * Complex.I / N) ^ (N - a) =
-      Complex.exp (-(((2 * (a * Real.pi / N) : ℝ) : ℂ)) * Complex.I) := by
-    rw [← Complex.exp_nat_mul]
-    rw [show -(((2 * (a * Real.pi / N) : ℝ) : ℂ)) * Complex.I =
-      ((N - a : ℕ) : ℂ) * (2 * Real.pi * Complex.I / N) + ((-1 : ℤ) : ℂ) * (2 * Real.pi * Complex.I) by
+  have e1 : exp (2 * Real.pi * I / N) ^ a =
+      exp (((2 * (a * Real.pi / N) : ℝ) : ℂ) * I) := by
+    rw [← exp_nat_mul]; congr 1; push_cast; field_simp
+  have e2 : exp (2 * Real.pi * I / N) ^ (N - a) =
+      exp (-(((2 * (a * Real.pi / N) : ℝ) : ℂ)) * I) := by
+    rw [← exp_nat_mul]
+    rw [show -(((2 * (a * Real.pi / N) : ℝ) : ℂ)) * I =
+      ((N - a : ℕ) : ℂ) * (2 * Real.pi * I / N) + ((-1 : ℤ) : ℂ) * (2 * Real.pi * I) by
         push_cast [Nat.cast_sub ha]; field_simp; ring]
-    rw [Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+    rw [exp_add, exp_int_mul_two_pi_mul_I, mul_one]
   rw [e1, e2]
   set θ : ℝ := 2 * (a * Real.pi / N)
-  rw [Complex.exp_mul_I, Complex.exp_mul_I, Complex.cos_neg, Complex.sin_neg]
+  rw [exp_mul_I, exp_mul_I, cos_neg, sin_neg]
   push_cast
   ring_nf
-  rw [Complex.I_sq]
-  linear_combination (v : ℂ) ^ 2 * Complex.cos_sq_add_sin_sq (θ : ℂ)
+  rw [I_sq]
+  linear_combination (v : ℂ) ^ 2 * cos_sq_add_sin_sq (θ : ℂ)
 
 noncomputable def u : ℝ := Real.sqrt 5 + Real.sqrt 2
 noncomputable def v : ℝ := Real.sqrt 5 - Real.sqrt 2
@@ -123,8 +123,8 @@ theorem v4 : v ^ 4 = 14 * v ^ 2 - 9 := by
 
 /-- The paired factor. -/
 theorem pair_factor (N j : ℕ) (hN : 0 < N) (hj : j + 1 ≤ N) :
-    ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / N) ^ (j + 1) * v) *
-      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / N) ^ (N - (j + 1)) * v) =
+    ((u : ℂ) + exp (2 * Real.pi * I / N) ^ (j + 1) * v) *
+      ((u : ℂ) + exp (2 * Real.pi * I / N) ^ (N - (j + 1)) * v) =
       ((4 * factor N (j + 1) : ℝ) : ℂ) := by
   rw [cos_pair N (j + 1) hN hj u v]
   congr 1
@@ -140,8 +140,8 @@ theorem key_odd (m : ℕ) :
   have h := prod_roots (2 * m + 1) hN u v
   rw [pair_odd, Odd.neg_pow (by exact ⟨m, rfl⟩), sub_neg_eq_add] at h
   have h' : ∀ j ∈ range m,
-      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 1 : ℕ) : ℂ)) ^ (j + 1) * v) *
-      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 1 : ℕ) : ℂ)) ^ (2 * m - j) * v) =
+      ((u : ℂ) + exp (2 * Real.pi * I / ((2 * m + 1 : ℕ) : ℂ)) ^ (j + 1) * v) *
+      ((u : ℂ) + exp (2 * Real.pi * I / ((2 * m + 1 : ℕ) : ℂ)) ^ (2 * m - j) * v) =
       ((4 * factor (2 * m + 1) (j + 1) : ℝ) : ℂ) := by
     intro j hj
     have := mem_range.mp hj
@@ -151,7 +151,7 @@ theorem key_odd (m : ℕ) :
   have h'' : ((u ^ (2 * m + 1) + v ^ (2 * m + 1) : ℝ) : ℂ) =
       (((u + v) * ∏ j ∈ range m, (4 * factor (2 * m + 1) (j + 1)) : ℝ) : ℂ) := by
     push_cast at h ⊢; exact h.symm
-  have := Complex.ofReal_injective h''
+  have := ofReal_injective h''
   rw [this, prod_mul_distrib, prod_const, card_range]
 
 theorem key_even (m : ℕ) :
@@ -161,23 +161,23 @@ theorem key_even (m : ℕ) :
   have h := prod_roots (2 * m + 2) hN u v
   rw [pair_even, Even.neg_pow (by exact ⟨m + 1, by ring⟩)] at h
   have h' : ∀ j ∈ range m,
-      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 2 : ℕ) : ℂ)) ^ (j + 1) * v) *
-      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 2 : ℕ) : ℂ)) ^ (2 * m + 1 - j) * v) =
+      ((u : ℂ) + exp (2 * Real.pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (j + 1) * v) *
+      ((u : ℂ) + exp (2 * Real.pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (2 * m + 1 - j) * v) =
       ((4 * factor (2 * m + 2) (j + 1) : ℝ) : ℂ) := by
     intro j hj
     have := mem_range.mp hj
     rw [show 2 * m + 1 - j = 2 * m + 2 - (j + 1) by omega]
     exact pair_factor _ _ hN (by omega)
-  have hmid : Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 2 : ℕ) : ℂ)) ^ (m + 1) = -1 := by
-    rw [← Complex.exp_nat_mul]
-    rw [show ((m + 1 : ℕ) : ℂ) * (2 * Real.pi * Complex.I / ((2 * m + 2 : ℕ) : ℂ)) =
-      Real.pi * Complex.I by push_cast; field_simp]
-    exact Complex.exp_pi_mul_I
+  have hmid : exp (2 * Real.pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (m + 1) = -1 := by
+    rw [← exp_nat_mul]
+    rw [show ((m + 1 : ℕ) : ℂ) * (2 * Real.pi * I / ((2 * m + 2 : ℕ) : ℂ)) =
+      Real.pi * I by push_cast; field_simp]
+    exact exp_pi_mul_I
   rw [prod_congr rfl h', pow_zero, one_mul, hmid] at h
   have h'' : ((u ^ (2 * m + 2) - v ^ (2 * m + 2) : ℝ) : ℂ) =
       (((u + v) * (u - v) * ∏ j ∈ range m, (4 * factor (2 * m + 2) (j + 1)) : ℝ) : ℂ) := by
     push_cast at h ⊢; rw [← h]; ring
-  have := Complex.ofReal_injective h''
+  have := ofReal_injective h''
   rw [this, prod_mul_distrib, prod_const, card_range]
 
 theorem a_odd (m : ℕ) : a (2 * m + 1) = 2 * (u ^ (2 * m + 1) + v ^ (2 * m + 1)) / (u + v) := by
