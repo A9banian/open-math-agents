@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_384379
-import Mathlib
+open Finset
+open Function
 
 /-!
 Proof of OMA.S_mo_384379.main (Brauer's Lemma, 1969):
@@ -28,7 +29,7 @@ private def stepFn {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
     simpa [mul_assoc] using hmul⟩
 
 private lemma stepFn_injective {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
-    (g : G) {n : G} (hn : n ∈ N) : Function.Injective (stepFn N g hn) := by
+    (g : G) {n : G} (hn : n ∈ N) : Injective (stepFn N g hn) := by
   intro a b hab
   have hval : g⁻¹ * a.1 * (g * n) = g⁻¹ * b.1 * (g * n) := congrArg Subtype.val hab
   exact Subtype.ext (mul_left_cancel (mul_right_cancel hval))
@@ -38,7 +39,7 @@ private lemma stepFn_iterate_val {G : Type*} [Group G] (N : Subgroup G) [N.Norma
     ∀ k : ℕ, ((stepFn N g hn)^[k] a).1 = (g ^ k)⁻¹ * a.1 * (g * n) ^ k
   | 0 => by simp
   | k + 1 => by
-    rw [Function.iterate_succ_apply']
+    rw [iterate_succ_apply']
     change g⁻¹ * ((stepFn N g hn)^[k] a).1 * (g * n) = (g ^ (k + 1))⁻¹ * a.1 * (g * n) ^ (k + 1)
     rw [stepFn_iterate_val N g hn a k]
     have hinv : (g ^ (k + 1))⁻¹ = g⁻¹ * (g ^ k)⁻¹ := by
@@ -61,9 +62,9 @@ private lemma stepFn_iterate_eq_self_iff {G : Type*} [Group G] (N : Subgroup G) 
       _ = a.1 := by group
 
 private lemma dvd_card_of_invariant_subset {α : Type*} [DecidableEq α]
-    (f : α → α) (hf : Function.Injective f) (m : ℕ) (hm : 0 < m)
+    (f : α → α) (hf : Injective f) (m : ℕ) (hm : 0 < m)
     (X Y : Finset α) (hYX : Y ⊆ X)
-    (hX_per : ∀ a ∈ X, Function.minimalPeriod f a = m)
+    (hX_per : ∀ a ∈ X, minimalPeriod f a = m)
     (hYT : ∀ a ∈ Y, f a ∈ Y) :
     m ∣ Y.card := by
   have haux : ∀ k : ℕ, ∀ Z : Finset α, Z.card ≤ k →
@@ -80,59 +81,59 @@ private lemma dvd_card_of_invariant_subset {α : Type*} [DecidableEq α]
       by_cases hZne : Z.Nonempty
       · obtain ⟨a, haZ⟩ := hZne
         have haX : a ∈ X := hZX haZ
-        have hper : Function.minimalPeriod f a = m := hX_per a haX
-        let orb : Finset α := (Finset.range m).image (fun j => f^[j] a)
-        have hinj : Set.InjOn (fun j => f^[j] a) (Finset.range m : Set ℕ) := by
+        have hper : minimalPeriod f a = m := hX_per a haX
+        let orb : Finset α := (range m).image (fun j => f^[j] a)
+        have hinj : Set.InjOn (fun j => f^[j] a) (range m : Set ℕ) := by
           intro i hi j hj hij
-          simp only [Finset.coe_range, Set.mem_Iio] at hi hj
-          exact Function.iterate_injOn_Iio_minimalPeriod (hper.symm ▸ hi) (hper.symm ▸ hj) hij
+          simp only [coe_range, Set.mem_Iio] at hi hj
+          exact iterate_injOn_Iio_minimalPeriod (hper.symm ▸ hi) (hper.symm ▸ hj) hij
         have horb_card : orb.card = m := by
-          rw [Finset.card_image_of_injOn hinj, Finset.card_range]
+          rw [card_image_of_injOn hinj, card_range]
         have horb_sub : orb ⊆ Z := by
           intro b hb
-          obtain ⟨j, hj', rfl⟩ := Finset.mem_image.1 hb
+          obtain ⟨j, hj', rfl⟩ := mem_image.1 hb
           clear hb hj'
           induction j with
           | zero => simpa using haZ
           | succ j ihj =>
-            rw [Function.iterate_succ_apply']
+            rw [iterate_succ_apply']
             exact hZT _ ihj
         have hclosed_diff : ∀ b ∈ Z \ orb, f b ∈ Z \ orb := by
           intro b hb
-          rw [Finset.mem_sdiff] at hb ⊢
+          rw [mem_sdiff] at hb ⊢
           refine ⟨hZT b hb.1, fun hfb => hb.2 ?_⟩
-          obtain ⟨j, hj, hfeq⟩ := Finset.mem_image.1 hfb
-          rw [Finset.mem_range] at hj
+          obtain ⟨j, hj, hfeq⟩ := mem_image.1 hfb
+          rw [mem_range] at hj
           cases j with
           | zero =>
             have hper_pt : f^[m] a = a := by
               rw [← hper]
-              exact Function.isPeriodicPt_minimalPeriod f a
+              exact isPeriodicPt_minimalPeriod f a
             have hm1 : (m - 1).succ = m := Nat.succ_pred_eq_of_pos hm
             have hstep : f b = f (f^[m - 1] a) := by
-              rw [← Function.iterate_succ_apply' f (m - 1) a, hm1, hper_pt]
+              rw [← iterate_succ_apply' f (m - 1) a, hm1, hper_pt]
               simpa using hfeq.symm
             have hba : b = f^[m - 1] a := hf hstep
             rw [hba]
-            exact Finset.mem_image.2 ⟨m - 1, Finset.mem_range.2 (Nat.sub_lt hm zero_lt_one), rfl⟩
+            exact mem_image.2 ⟨m - 1, mem_range.2 (Nat.sub_lt hm zero_lt_one), rfl⟩
           | succ j =>
             have hstep : f b = f (f^[j] a) := by
-              rw [← Function.iterate_succ_apply' f j a]
+              rw [← iterate_succ_apply' f j a]
               exact hfeq.symm
             have hbj : b = f^[j] a := hf hstep
             rw [hbj]
-            exact Finset.mem_image.2 ⟨j, Finset.mem_range.2 (lt_of_le_of_lt (Nat.le_succ j) hj), rfl⟩
-        have hsplit : (Z \ orb).card + orb.card = Z.card := Finset.card_sdiff_add_card_eq_card horb_sub
+            exact mem_image.2 ⟨j, mem_range.2 (lt_of_le_of_lt (Nat.le_succ j) hj), rfl⟩
+        have hsplit : (Z \ orb).card + orb.card = Z.card := card_sdiff_add_card_eq_card horb_sub
         have hlt : (Z \ orb).card ≤ k := by
           have : (Z \ orb).card + m ≤ k + 1 := by
             rw [← horb_card, hsplit]
             exact hk
           omega
         have hdvd : m ∣ (Z \ orb).card :=
-          ih (Z \ orb) hlt (Finset.Subset.trans Finset.sdiff_subset hZX) hclosed_diff
+          ih (Z \ orb) hlt (Subset.trans sdiff_subset hZX) hclosed_diff
         rw [← hsplit, horb_card]
         exact dvd_add hdvd (dvd_refl m)
-      · rw [Finset.not_nonempty_iff_eq_empty] at hZne
+      · rw [not_nonempty_iff_eq_empty] at hZne
         subst hZne
         simp
   exact haux Y.card Y le_rfl hYX hYT
@@ -143,38 +144,38 @@ theorem main_proof : ∀ (G : Type*) [Group G] (N : Subgroup G) [N.Normal] [Fini
   intro G _ N _ _ g n hn
   let _ : Fintype N := Fintype.ofFinite N
   let T : N → N := stepFn N g hn
-  have hT_inj : Function.Injective T := stepFn_injective N g hn
-  have hper_pos : ∀ a : N, 0 < Function.minimalPeriod T a :=
-    fun a => Function.minimalPeriod_pos_of_mem_periodicPts (hT_inj.mem_periodicPts a)
-  let S : Finset ℕ := Finset.univ.image (fun a : N => Function.minimalPeriod T a)
-  have hS_ne : S.Nonempty := ⟨Function.minimalPeriod T 1, Finset.mem_image_of_mem _ (Finset.mem_univ 1)⟩
+  have hT_inj : Injective T := stepFn_injective N g hn
+  have hper_pos : ∀ a : N, 0 < minimalPeriod T a :=
+    fun a => minimalPeriod_pos_of_mem_periodicPts (hT_inj.mem_periodicPts a)
+  let S : Finset ℕ := univ.image (fun a : N => minimalPeriod T a)
+  have hS_ne : S.Nonempty := ⟨minimalPeriod T 1, mem_image_of_mem _ (mem_univ 1)⟩
   set m : ℕ := S.min' hS_ne
-  obtain ⟨a₀, _, ha₀_eq⟩ := Finset.mem_image.1 (S.min'_mem hS_ne)
-  have ha₀ : Function.minimalPeriod T a₀ = m := ha₀_eq
+  obtain ⟨a₀, _, ha₀_eq⟩ := mem_image.1 (S.min'_mem hS_ne)
+  have ha₀ : minimalPeriod T a₀ = m := ha₀_eq
   have hm_pos : 0 < m := by
     rw [← ha₀]
     exact hper_pos a₀
-  have hm_le : ∀ a : N, m ≤ Function.minimalPeriod T a := fun a =>
-    Finset.min'_le S _ (Finset.mem_image_of_mem _ (Finset.mem_univ a))
-  let X : Finset N := Finset.univ.filter (fun a : N => T^[m] a = a)
+  have hm_le : ∀ a : N, m ≤ minimalPeriod T a := fun a =>
+    min'_le S _ (mem_image_of_mem _ (mem_univ a))
+  let X : Finset N := univ.filter (fun a : N => T^[m] a = a)
   have ha₀X : a₀ ∈ X := by
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ a₀, ?_⟩
+    rw [mem_filter]
+    refine ⟨mem_univ a₀, ?_⟩
     rw [← ha₀]
-    exact Function.isPeriodicPt_minimalPeriod T a₀
-  have hX_per : ∀ a ∈ X, Function.minimalPeriod T a = m := by
+    exact isPeriodicPt_minimalPeriod T a₀
+  have hX_per : ∀ a ∈ X, minimalPeriod T a = m := by
     intro a ha
-    rw [Finset.mem_filter] at ha
-    have hdvd : Function.minimalPeriod T a ∣ m :=
-      Function.isPeriodicPt_iff_minimalPeriod_dvd.1 ha.2
+    rw [mem_filter] at ha
+    have hdvd : minimalPeriod T a ∣ m :=
+      isPeriodicPt_iff_minimalPeriod_dvd.1 ha.2
     exact Nat.le_antisymm (Nat.le_of_dvd hm_pos hdvd) (hm_le a)
   have hX_closed : ∀ a ∈ X, T a ∈ X := by
     intro a ha
-    rw [Finset.mem_filter] at ha ⊢
-    refine ⟨Finset.mem_univ _, ?_⟩
-    rw [← Function.iterate_succ_apply T m a, Function.iterate_succ_apply' T m a, ha.2]
+    rw [mem_filter] at ha ⊢
+    refine ⟨mem_univ _, ?_⟩
+    rw [← iterate_succ_apply T m a, iterate_succ_apply' T m a, ha.2]
   have hm_dvd_X : m ∣ X.card :=
-    dvd_card_of_invariant_subset T hT_inj m hm_pos X X Finset.Subset.rfl hX_per hX_closed
+    dvd_card_of_invariant_subset T hT_inj m hm_pos X X Subset.rfl hX_per hX_closed
   let K : Subgroup N :=
     { carrier := {c : N | c.1 * g ^ m = g ^ m * c.1}
       mul_mem' := by
@@ -194,11 +195,11 @@ theorem main_proof : ∀ (G : Type*) [Group G] (N : Subgroup G) [N.Normal] [Fini
           _ = g ^ m * a.1⁻¹ := by group }
   have hmem_X_iff : ∀ a : N, a ∈ X ↔ a * a₀⁻¹ ∈ K := by
     intro a
-    rw [Finset.mem_filter]
-    simp only [Finset.mem_univ, true_and]
+    rw [mem_filter]
+    simp only [mem_univ, true_and]
     have ha₀_conj : a₀.1⁻¹ * g ^ m * a₀.1 = (g * n) ^ m := by
       rw [← stepFn_iterate_eq_self_iff]
-      rw [Finset.mem_filter] at ha₀X
+      rw [mem_filter] at ha₀X
       exact ha₀X.2
     rw [stepFn_iterate_eq_self_iff]
     change a.1⁻¹ * g ^ m * a.1 = (g * n) ^ m ↔ a.1 * a₀.1⁻¹ * g ^ m = g ^ m * (a.1 * a₀.1⁻¹)
@@ -226,7 +227,7 @@ theorem main_proof : ∀ (G : Type*) [Group G] (N : Subgroup G) [N.Normal] [Fini
   have hm_dvd_N : m ∣ Nat.card N := dvd_trans hm_dvd_X (hX_eq_K ▸ hK_dvd_N)
   have hper_N : T^[Nat.card N] a₀ = a₀ := by
     rw [← ha₀] at hm_dvd_N
-    exact Function.isPeriodicPt_iff_minimalPeriod_dvd.2 hm_dvd_N
+    exact isPeriodicPt_iff_minimalPeriod_dvd.2 hm_dvd_N
   rw [stepFn_iterate_eq_self_iff] at hper_N
   rw [isConj_iff]
   refine ⟨a₀.1, ?_⟩
