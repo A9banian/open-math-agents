@@ -1,4 +1,5 @@
 import OMAReductions.R_Arxiv_0805_3777_isGenericRank_cube_R1
+open MvPolynomial
 
 /-! # The generic rank lower bound for cubic tensors
 
@@ -13,38 +14,38 @@ open scoped Topology
 namespace TensorRankDimension
 
 lemma interior_polynomial_zero_locus {J : Type} (P : MvPolynomial J ℂ) (hP : P ≠ 0) :
-    interior {y : J → ℂ | MvPolynomial.eval y P = 0} = ∅ := by
+    interior {y : J → ℂ | eval y P = 0} = ∅ := by
   apply Set.eq_empty_iff_forall_notMem.mpr
   intro a ha
   have hn := mem_interior_iff_mem_nhds.mp ha
   rw [nhds_pi, Filter.mem_pi] at hn
   obtain ⟨I, _, box, hin, hsub⟩ := hn
   apply hP
-  apply MvPolynomial.funext_set box (fun j => infinite_of_mem_nhds (a j) (hin j))
+  apply funext_set box (fun j => infinite_of_mem_nhds (a j) (hin j))
   intro y hy
   have hyI : y ∈ I.pi box := fun j _ => hy j (Set.mem_univ _)
-  have hzero : MvPolynomial.eval y P = 0 := hsub hyI
+  have hzero : eval y P = 0 := hsub hyI
   simpa only [map_zero] using hzero
 
 lemma eval_substitution {I J : Type} (F : J → MvPolynomial I ℂ) (x : I → ℂ)
     (P : MvPolynomial J ℂ) :
-    MvPolynomial.eval x (MvPolynomial.aeval F P) =
-      MvPolynomial.eval (fun j => MvPolynomial.eval x (F j)) P := by
-  have he : (MvPolynomial.aeval x).comp (MvPolynomial.aeval F) =
-      MvPolynomial.aeval (fun j => MvPolynomial.eval x (F j)) := by
+    eval x (aeval F P) =
+      eval (fun j => eval x (F j)) P := by
+  have he : (aeval x).comp (aeval F) =
+      aeval (fun j => eval x (F j)) := by
     ext j
-    simp [MvPolynomial.aeval_eq_eval]
+    simp [aeval_eq_eval]
   exact DFunLike.congr_fun he P
 
 lemma vanishing_on_polynomial_image {I J : Type} [Fintype I] [Fintype J]
     (hd : Fintype.card I < Fintype.card J) (F : J → MvPolynomial I ℂ) :
     ∃ P : MvPolynomial J ℂ, P ≠ 0 ∧
-      ∀ x : I → ℂ, MvPolynomial.eval (fun j => MvPolynomial.eval x (F j)) P = 0 := by
+      ∀ x : I → ℂ, eval (fun j => eval x (F j)) P = 0 := by
   classical
   have hn : ¬ AlgebraicIndependent ℂ F := by
     intro h
     have hc := h.cardinalMk_le_trdeg
-    rw [MvPolynomial.trdeg_of_isDomain] at hc
+    rw [trdeg_of_isDomain] at hc
     have : Fintype.card J ≤ Fintype.card I := by simpa [Cardinal.mk_fintype] using hc
     omega
   rw [algebraicIndependent_iff] at hn
@@ -60,13 +61,13 @@ lemma generic_chart_relation {I J K : Type} [Fintype I] [Fintype J]
     (hd : Fintype.card I < Fintype.card J) (chart : J → MvPolynomial I ℂ)
     (full : J → MvPolynomial K ℂ)
     (hnormal : ∀ x : K → ℂ, (∀ i, x i ≠ 0) →
-      ∃ y : I → ℂ, ∀ j, MvPolynomial.eval x (full j) = MvPolynomial.eval y (chart j)) :
+      ∃ y : I → ℂ, ∀ j, eval x (full j) = eval y (chart j)) :
     ∃ P : MvPolynomial J ℂ, P ≠ 0 ∧
-      ∀ x : K → ℂ, MvPolynomial.eval (fun j => MvPolynomial.eval x (full j)) P = 0 := by
+      ∀ x : K → ℂ, eval (fun j => eval x (full j)) P = 0 := by
   classical
   obtain ⟨P, hP, hvanish⟩ := vanishing_on_polynomial_image hd chart
-  have hpoly : MvPolynomial.aeval full P = 0 := by
-    apply MvPolynomial.funext_set (fun _ : K => ({0}ᶜ : Set ℂ))
+  have hpoly : aeval full P = 0 := by
+    apply funext_set (fun _ : K => ({0}ᶜ : Set ℂ))
       (fun _ => (Set.finite_singleton (0 : ℂ)).infinite_compl)
     intro x hx
     have hx0 (i : K) : x i ≠ 0 := hx i (Set.mem_univ _)
@@ -177,20 +178,20 @@ abbrev ChartIndex (m r : ℕ) := Fin r × (Fin m ⊕ (Fin m ⊕ Fin (m + 1)))
 noncomputable def raw_coordinate (m r : ℕ) (q : HolorIndex [m + 1, m + 1, m + 1]) :
     MvPolynomial (RawIndex m r) ℂ :=
   let v := cube_index_equiv (m + 1) q
-  ∑ t : Fin r, MvPolynomial.X (t, 0, v.1) * MvPolynomial.X (t, 1, v.2.1) *
-    MvPolynomial.X (t, 2, v.2.2)
+  ∑ t : Fin r, X (t, 0, v.1) * X (t, 1, v.2.1) *
+    X (t, 2, v.2.2)
 
 noncomputable def chart_coordinate (m r : ℕ) (q : HolorIndex [m + 1, m + 1, m + 1]) :
     MvPolynomial (ChartIndex m r) ℂ :=
   let v := cube_index_equiv (m + 1) q
-  ∑ t : Fin r, Fin.cases 1 (fun i => MvPolynomial.X (t, Sum.inl i)) v.1 *
-    Fin.cases 1 (fun j => MvPolynomial.X (t, Sum.inr (Sum.inl j))) v.2.1 *
-    MvPolynomial.X (t, Sum.inr (Sum.inr v.2.2))
+  ∑ t : Fin r, Fin.cases 1 (fun i => X (t, Sum.inl i)) v.1 *
+    Fin.cases 1 (fun j => X (t, Sum.inr (Sum.inl j))) v.2.1 *
+    X (t, Sum.inr (Sum.inr v.2.2))
 
 /-- The two scaling constants are absorbed in the third vector. -/
 lemma normalize_coordinates (m r : ℕ) (x : RawIndex m r → ℂ) (hx : ∀ i, x i ≠ 0) :
     ∃ y : ChartIndex m r → ℂ, ∀ q,
-      MvPolynomial.eval x (raw_coordinate m r q) = MvPolynomial.eval y (chart_coordinate m r q) := by
+      eval x (raw_coordinate m r q) = eval y (chart_coordinate m r q) := by
   classical
   let y : ChartIndex m r → ℂ := fun (t, s) => match s with
     | .inl i => x (t, 0, i.succ) / x (t, 0, 0)
@@ -198,17 +199,17 @@ lemma normalize_coordinates (m r : ℕ) (x : RawIndex m r → ℂ) (hx : ∀ i, 
     | .inr (.inr l) => x (t, 2, l) * x (t, 0, 0) * x (t, 1, 0)
   refine ⟨y, ?_⟩
   intro q
-  simp only [raw_coordinate, chart_coordinate, map_sum, map_mul, MvPolynomial.eval_X]
+  simp only [raw_coordinate, chart_coordinate, map_sum, map_mul, eval_X]
   apply Finset.sum_congr rfl
   intro t _
   have ha (i : Fin (m + 1)) :
-      MvPolynomial.eval y (Fin.cases 1 (fun i : Fin m => MvPolynomial.X (t, Sum.inl i)) i) =
+      eval y (Fin.cases 1 (fun i : Fin m => X (t, Sum.inl i)) i) =
         x (t, 0, i) / x (t, 0, 0) := by
     refine Fin.cases ?_ (fun j => ?_) i
     · simp [hx]
     · simp [y]
   have hb (i : Fin (m + 1)) :
-      MvPolynomial.eval y (Fin.cases 1 (fun j : Fin m => MvPolynomial.X (t, Sum.inr (Sum.inl j))) i) =
+      eval y (Fin.cases 1 (fun j : Fin m => X (t, Sum.inr (Sum.inl j))) i) =
         x (t, 1, i) / x (t, 1, 0) := by
     refine Fin.cases ?_ (fun j => ?_) i
     · simp [hx]
@@ -219,7 +220,7 @@ lemma normalize_coordinates (m r : ℕ) (x : RawIndex m r → ℂ) (hx : ∀ i, 
 
 
 lemma raw_representation (m r : ℕ) (T : Holor ℂ [m+1, m+1, m+1]) (hr : T.cprank ≤ r) :
-    ∃ x : RawIndex m r → ℂ, ∀ q, MvPolynomial.eval x (raw_coordinate m r q) = T q := by
+    ∃ x : RawIndex m r → ℂ, ∀ q, eval x (raw_coordinate m r q) = T q := by
   classical
   obtain ⟨u, hu, hT⟩ := finite_sum_of_simple (decomposition_of_rank_bound T r hr)
   choose a b c habc using fun t => simple_cube_coordinates (hu t)
@@ -264,13 +265,13 @@ theorem OMA.solution : OMA.R_Arxiv_0805_3777_isGenericRank_cube_R1.H1 := by
       rwa [hi, hj]
     obtain ⟨P, hP, hzero⟩ := generic_chart_relation hsize (chart_coordinate m r)
       (raw_coordinate m r) (normalize_coordinates m r)
-    let Z := {T : Holor ℂ [m+1,m+1,m+1] | MvPolynomial.eval T P = 0}
-    have hclosed : IsClosed Z := isClosed_eq (MvPolynomial.continuous_eval P) continuous_const
+    let Z := {T : Holor ℂ [m+1,m+1,m+1] | eval T P = 0}
+    have hclosed : IsClosed Z := isClosed_eq (continuous_eval P) continuous_const
     have hsub : {T : Holor ℂ [m+1,m+1,m+1] | T.cprank ≤ r} ⊆ Z := by
       intro T hT
       obtain ⟨x, hx⟩ := raw_representation m r T hT
-      have he : (fun j => MvPolynomial.eval x (raw_coordinate m r j)) = T := funext hx
-      change MvPolynomial.eval T P = 0
+      have he : (fun j => eval x (raw_coordinate m r j)) = T := funext hx
+      change eval T P = 0
       simpa only [he] using hzero x
     have hempty : interior Z = ∅ := interior_polynomial_zero_locus P hP
     apply Set.subset_empty_iff.mp
