@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_62390
-import Mathlib
+open Complex
 
 open OMA.S_mo_62390
 
@@ -13,8 +13,8 @@ private theorem pairing_pos (A : Mat 2) (hA : A ≠ 0) : 0 < (pairing A A).re :=
       2 * ((A 0 0).re ^ 2 + (A 0 0).im ^ 2 + (A 1 1).re ^ 2 + (A 1 1).im ^ 2) +
       4 * ((A 0 1).re ^ 2 + (A 0 1).im ^ 2 + (A 1 0).re ^ 2 + (A 1 0).im ^ 2) +
       ((A 0 0).re - (A 1 1).re) ^ 2 + ((A 0 0).im - (A 1 1).im) ^ 2 := by
-    norm_num [pairing, Complex.star_def, Complex.sub_re, Complex.add_re, Complex.add_im,
-      Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im]
+    norm_num [pairing, star_def, sub_re, add_re, add_im,
+      mul_re, mul_im, conj_re, conj_im]
     ring
   by_contra! hn
   rw [hformula] at hn
@@ -40,7 +40,7 @@ private theorem pairing_pos (A : Mat 2) (hA : A ≠ 0) : 0 < (pairing A A).re :=
   have h11i : (A 1 1).im = 0 := hparts _ (by nlinarith)
   apply hA
   funext i j
-  fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
+  fin_cases i <;> fin_cases j <;> apply ext <;>
     assumption
 
 private def form : HermitianForm 2 where
@@ -70,20 +70,20 @@ private theorem pairing_ne_zero (P Q : Mat 2)
   have hQ10 : Q 1 0 = -P 1 0 := by linear_combination h10
   have hQ11 : Q 1 1 = 1 - P 1 1 := by linear_combination h11
   have hP11 : P 1 1 = 1 - P 0 0 := by linear_combination hP
-  have hdetRe := congrArg Complex.re hdet
+  have hdetRe := congrArg re hdet
   rw [hP11] at hdetRe
-  norm_num [Complex.mul_re, Complex.sub_re, Complex.sub_im] at hdetRe
+  norm_num [mul_re, sub_re, sub_im] at hdetRe
   have hformula : (pairing P Q).re =
       -1 - 4 * (((P 0 1).re - (P 1 0).re) ^ 2 +
         ((P 0 1).im + (P 1 0).im) ^ 2 + 4 * (P 0 0).im ^ 2) := by
     unfold pairing
     rw [hP, hQ, hQ00, hQ01, hQ10, hQ11, hP11]
-    norm_num [Complex.star_def, Complex.conj_re, Complex.conj_im,
-      Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im,
-      Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im]
+    norm_num [star_def, conj_re, conj_im,
+      mul_re, mul_im, neg_re, neg_im,
+      add_re, add_im, sub_re, sub_im]
     linear_combination 8 * hdetRe
   intro hzero
-  rw [hzero, Complex.zero_re] at hformula
+  rw [hzero, zero_re] at hformula
   nlinarith [sq_nonneg ((P 0 1).re - (P 1 0).re),
     sq_nonneg ((P 0 1).im + (P 1 0).im), sq_nonneg (P 0 0).im]
 
