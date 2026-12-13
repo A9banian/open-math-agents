@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a034836
+open Finset
 
 -- Problem: A034836, the number of ways to write n = x * y * z with 1 <= x <= y <= z.
 -- Upstream: statements/oeis-a034836.lean (declaration OMA.S_oeis_a034836.main)
@@ -20,11 +21,11 @@ open OMA.S_oeis_a034836
 
 /-- Ordered factorizations of `n` into three factors. -/
 def O (n : ℕ) : Finset (ℕ × ℕ × ℕ) :=
-  (Finset.Icc 1 n ×ˢ Finset.Icc 1 n ×ˢ Finset.Icc 1 n).filter (fun t => t.1 * t.2.1 * t.2.2 = n)
+  (Icc 1 n ×ˢ Icc 1 n ×ˢ Icc 1 n).filter (fun t => t.1 * t.2.1 * t.2.2 = n)
 
 /-- Sorted factorizations: the set counted by `a`. -/
 def U (n : ℕ) : Finset (ℕ × ℕ × ℕ) :=
-  (Finset.Icc 1 n ×ˢ Finset.Icc 1 n ×ˢ Finset.Icc 1 n).filter
+  (Icc 1 n ×ˢ Icc 1 n ×ˢ Icc 1 n).filter
     (fun t => t.1 ≤ t.2.1 ∧ t.2.1 ≤ t.2.2 ∧ t.1 * t.2.1 * t.2.2 = n)
 
 lemma a_eq (n : ℕ) : a n = (U n).card := rfl
@@ -40,7 +41,7 @@ lemma bounds {n x y z : ℕ} (hn : 1 ≤ n) (h : x * y * z = n) :
   · exact Nat.le_of_dvd hn ⟨x * y, by rw [← h] <;> ring⟩
 
 lemma mem_O {n : ℕ} (hn : 1 ≤ n) {x y z : ℕ} : (x, y, z) ∈ O n ↔ x * y * z = n := by
-  simp only [O, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
+  simp only [O, mem_filter, mem_product, mem_Icc]
   constructor
   · exact fun h => h.2
   · intro h
@@ -48,20 +49,20 @@ lemma mem_O {n : ℕ} (hn : 1 ≤ n) {x y z : ℕ} : (x, y, z) ∈ O n ↔ x * y
 
 lemma mem_U {n : ℕ} (hn : 1 ≤ n) {x y z : ℕ} :
     (x, y, z) ∈ U n ↔ x ≤ y ∧ y ≤ z ∧ x * y * z = n := by
-  simp only [U, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
+  simp only [U, mem_filter, mem_product, mem_Icc]
   constructor
   · exact fun h => h.2
   · intro h
     exact ⟨bounds hn h.2.2, h⟩
 
 /-- `x` with `x^2 ∣ n`. -/
-def Qs (n : ℕ) : Finset ℕ := (Finset.Icc 1 n).filter (fun x => x * x ∣ n)
+def Qs (n : ℕ) : Finset ℕ := (Icc 1 n).filter (fun x => x * x ∣ n)
 
 /-- `x` with `x^3 = n`. -/
-def Ks (n : ℕ) : Finset ℕ := (Finset.Icc 1 n).filter (fun x => x * x * x = n)
+def Ks (n : ℕ) : Finset ℕ := (Icc 1 n).filter (fun x => x * x * x = n)
 
 lemma mem_Qs {n : ℕ} (hn : 1 ≤ n) {x : ℕ} : x ∈ Qs n ↔ 1 ≤ x ∧ x * x ∣ n := by
-  simp only [Qs, Finset.mem_filter, Finset.mem_Icc]
+  simp only [Qs, mem_filter, mem_Icc]
   constructor
   · rintro ⟨⟨h1, -⟩, h2⟩
     exact ⟨h1, h2⟩
@@ -71,7 +72,7 @@ lemma mem_Qs {n : ℕ} (hn : 1 ≤ n) {x : ℕ} : x ∈ Qs n ↔ 1 ≤ x ∧ x *
     nlinarith
 
 lemma mem_Ks {n : ℕ} (hn : 1 ≤ n) {x : ℕ} : x ∈ Ks n ↔ x * x * x = n := by
-  simp only [Ks, Finset.mem_filter, Finset.mem_Icc]
+  simp only [Ks, mem_filter, mem_Icc]
   constructor
   · exact fun h => h.2
   · intro h
@@ -102,32 +103,32 @@ def perm (t : ℕ × ℕ × ℕ) (k : ℕ) : ℕ × ℕ × ℕ :=
 
 lemma perm_mem {n : ℕ} (hn : 1 ≤ n) {a b c : ℕ} (ht : (a, b, c) ∈ L n) {k : ℕ} (hk : k < 6) :
     perm (a, b, c) k ∈ D n := by
-  simp only [L, Finset.mem_filter, mem_O hn] at ht
+  simp only [L, mem_filter, mem_O hn] at ht
   obtain ⟨h, hab, hbc⟩ := ht
-  interval_cases k <;> simp only [perm, D, Finset.mem_filter, mem_O hn] <;>
+  interval_cases k <;> simp only [perm, D, mem_filter, mem_O hn] <;>
     exact ⟨by rw [← h] <;> ring, by omega, by omega, by omega⟩
 
 lemma perm_injOn {n : ℕ} (hn : 1 ≤ n) :
-    Set.InjOn (fun p : (ℕ × ℕ × ℕ) × ℕ => perm p.1 p.2) ((L n) ×ˢ Finset.range 6 : Finset _) := by
+    Set.InjOn (fun p : (ℕ × ℕ × ℕ) × ℕ => perm p.1 p.2) ((L n) ×ˢ range 6 : Finset _) := by
   rintro ⟨⟨a, b, c⟩, k⟩ h1 ⟨⟨a', b', c'⟩, k'⟩ h2 heq
-  simp only [Finset.coe_product, Set.mem_prod, Finset.mem_coe, L, Finset.mem_filter,
-    Finset.mem_range, mem_O hn] at h1 h2
+  simp only [coe_product, Set.mem_prod, mem_coe, L, mem_filter,
+    mem_range, mem_O hn] at h1 h2
   obtain ⟨⟨-, hab, hbc⟩, hk⟩ := h1
   obtain ⟨⟨-, hab', hbc'⟩, hk'⟩ := h2
   change perm (a, b, c) k = perm (a', b', c') k' at heq
   interval_cases k <;> interval_cases k' <;> simp only [perm, Prod.mk.injEq, and_true] at heq ⊢ <;> omega
 
 lemma D_sub {n : ℕ} (hn : 1 ≤ n) :
-    D n ⊆ ((L n) ×ˢ Finset.range 6).image (fun p => perm p.1 p.2) := by
+    D n ⊆ ((L n) ×ˢ range 6).image (fun p => perm p.1 p.2) := by
   rintro ⟨x, y, z⟩ ht
-  simp only [D, Finset.mem_filter, mem_O hn] at ht
+  simp only [D, mem_filter, mem_O hn] at ht
   obtain ⟨h, h1, h2, h3⟩ := ht
-  rw [Finset.mem_image]
+  rw [mem_image]
   have mk : ∀ (u : ℕ × ℕ × ℕ) (k : ℕ), u ∈ L n → k < 6 → perm u k = (x, y, z) →
-      ∃ p ∈ (L n) ×ˢ Finset.range 6, perm p.1 p.2 = (x, y, z) :=
-    fun u k hu hk he => ⟨(u, k), Finset.mem_product.mpr ⟨hu, Finset.mem_range.mpr hk⟩, he⟩
+      ∃ p ∈ (L n) ×ˢ range 6, perm p.1 p.2 = (x, y, z) :=
+    fun u k hu hk he => ⟨(u, k), mem_product.mpr ⟨hu, mem_range.mpr hk⟩, he⟩
   have memL : ∀ a b c, a < b → b < c → a * b * c = n → (a, b, c) ∈ L n := fun a b c hab hbc habc => by
-    simp only [L, Finset.mem_filter, mem_O hn]
+    simp only [L, mem_filter, mem_O hn]
     exact ⟨habc, hab, hbc⟩
   rcases lt_or_gt_of_ne h1 with h1 | h1 <;> rcases lt_or_gt_of_ne h2 with h2 | h2 <;>
     rcases lt_or_gt_of_ne h3 with h3 | h3
@@ -141,13 +142,13 @@ lemma D_sub {n : ℕ} (hn : 1 ≤ n) :
   · exact mk (z, y, x) 5 (memL z y x h2 h1 (by rw [← h] <;> ring)) (by norm_num) rfl
 
 lemma card_D {n : ℕ} (hn : 1 ≤ n) : (D n).card = 6 * (L n).card := by
-  have : D n = ((L n) ×ˢ Finset.range 6).image (fun p => perm p.1 p.2) := by
-    apply Finset.Subset.antisymm (D_sub hn)
+  have : D n = ((L n) ×ˢ range 6).image (fun p => perm p.1 p.2) := by
+    apply Subset.antisymm (D_sub hn)
     intro t ht
-    obtain ⟨⟨⟨a, b, c⟩, k⟩, hp, rfl⟩ := Finset.mem_image.mp ht
-    obtain ⟨hp1, hp2⟩ := Finset.mem_product.mp hp
-    exact perm_mem hn hp1 (Finset.mem_range.mp hp2)
-  rw [this, Finset.card_image_of_injOn (perm_injOn hn), Finset.card_product, Finset.card_range]
+    obtain ⟨⟨⟨a, b, c⟩, k⟩, hp, rfl⟩ := mem_image.mp ht
+    obtain ⟨hp1, hp2⟩ := mem_product.mp hp
+    exact perm_mem hn hp1 (mem_range.mp hp2)
+  rw [this, card_image_of_injOn (perm_injOn hn), card_product, card_range]
   ring
 
 /-! ### Repeated entries: inclusion-exclusion -/
@@ -158,71 +159,71 @@ def E13 (n : ℕ) : Finset (ℕ × ℕ × ℕ) := (O n).filter (fun t => t.1 = t
 def Eall (n : ℕ) : Finset (ℕ × ℕ × ℕ) := (O n).filter (fun t => t.1 = t.2.1 ∧ t.2.1 = t.2.2)
 
 lemma card_E12 {n : ℕ} (hn : 1 ≤ n) : (E12 n).card = (Qs n).card := by
-  apply Finset.card_nbij' (fun t => t.1) (fun x => (x, x, n / (x * x)))
+  apply card_nbij' (fun t => t.1) (fun x => (x, x, n / (x * x)))
   · rintro ⟨x, y, z⟩ ht
-    simp only [Finset.mem_coe, E12, Finset.mem_filter, mem_O hn] at ht
+    simp only [mem_coe, E12, mem_filter, mem_O hn] at ht
     obtain ⟨h, rfl⟩ := ht
     exact (mem_Qs hn).mpr ⟨(bounds hn h).1.1, ⟨z, h.symm⟩⟩
   · intro x hx
     obtain ⟨h1, h2⟩ := (mem_Qs hn).mp hx
-    simp only [Finset.mem_coe, E12, Finset.mem_filter, mem_O hn]
+    simp only [mem_coe, E12, mem_filter, mem_O hn]
     exact ⟨sq_mul_div h2, trivial⟩
   · rintro ⟨x, y, z⟩ ht
-    simp only [Finset.mem_coe, E12, Finset.mem_filter, mem_O hn] at ht
+    simp only [mem_coe, E12, mem_filter, mem_O hn] at ht
     obtain ⟨h, rfl⟩ := ht
     simp only [div_sq (bounds hn h).1.1 h]
   · intro x _
     rfl
 
 lemma card_E23 {n : ℕ} (hn : 1 ≤ n) : (E23 n).card = (Qs n).card := by
-  apply Finset.card_nbij' (fun t => t.2.1) (fun y => (n / (y * y), y, y))
+  apply card_nbij' (fun t => t.2.1) (fun y => (n / (y * y), y, y))
   · rintro ⟨x, y, z⟩ ht
-    simp only [Finset.mem_coe, E23, Finset.mem_filter, mem_O hn] at ht
+    simp only [mem_coe, E23, mem_filter, mem_O hn] at ht
     obtain ⟨h, rfl⟩ := ht
     exact (mem_Qs hn).mpr ⟨(bounds hn h).2.1.1, ⟨x, by rw [← h] <;> ring⟩⟩
   · intro y hy
     obtain ⟨h1, h2⟩ := (mem_Qs hn).mp hy
-    simp only [Finset.mem_coe, E23, Finset.mem_filter, mem_O hn]
+    simp only [mem_coe, E23, mem_filter, mem_O hn]
     refine ⟨?_, trivial⟩
     rw [mul_assoc, mul_comm]
     exact sq_mul_div h2
   · rintro ⟨x, y, z⟩ ht
-    simp only [Finset.mem_coe, E23, Finset.mem_filter, mem_O hn] at ht
+    simp only [mem_coe, E23, mem_filter, mem_O hn] at ht
     obtain ⟨h, rfl⟩ := ht
     simp only [div_sq (bounds hn h).2.1.1 (by rw [← h] <;> ring : y * y * x = n)]
   · intro y _
     rfl
 
 lemma card_E13 {n : ℕ} (hn : 1 ≤ n) : (E13 n).card = (Qs n).card := by
-  apply Finset.card_nbij' (fun t => t.1) (fun x => (x, n / (x * x), x))
+  apply card_nbij' (fun t => t.1) (fun x => (x, n / (x * x), x))
   · rintro ⟨x, y, z⟩ ht
-    simp only [Finset.mem_coe, E13, Finset.mem_filter, mem_O hn] at ht
+    simp only [mem_coe, E13, mem_filter, mem_O hn] at ht
     obtain ⟨h, rfl⟩ := ht
     exact (mem_Qs hn).mpr ⟨(bounds hn h).1.1, ⟨y, by rw [← h] <;> ring⟩⟩
   · intro x hx
     obtain ⟨h1, h2⟩ := (mem_Qs hn).mp hx
-    simp only [Finset.mem_coe, E13, Finset.mem_filter, mem_O hn]
+    simp only [mem_coe, E13, mem_filter, mem_O hn]
     refine ⟨?_, trivial⟩
     calc x * (n / (x * x)) * x = x * x * (n / (x * x)) := by ring
       _ = n := sq_mul_div h2
   · rintro ⟨x, y, z⟩ ht
-    simp only [Finset.mem_coe, E13, Finset.mem_filter, mem_O hn] at ht
+    simp only [mem_coe, E13, mem_filter, mem_O hn] at ht
     obtain ⟨h, rfl⟩ := ht
     simp only [div_sq (bounds hn h).1.1 (by rw [← h] <;> ring : x * x * y = n)]
   · intro x _
     rfl
 
 lemma card_Eall {n : ℕ} (hn : 1 ≤ n) : (Eall n).card = (Ks n).card := by
-  apply Finset.card_nbij' (fun t => t.1) (fun x => (x, x, x))
+  apply card_nbij' (fun t => t.1) (fun x => (x, x, x))
   · rintro ⟨x, y, z⟩ ht
-    simp only [Finset.mem_coe, Eall, Finset.mem_filter, mem_O hn] at ht
+    simp only [mem_coe, Eall, mem_filter, mem_O hn] at ht
     obtain ⟨h, rfl, rfl⟩ := ht
     exact (mem_Ks hn).mpr h
   · intro x hx
-    simp only [Finset.mem_coe, Eall, Finset.mem_filter, mem_O hn]
+    simp only [mem_coe, Eall, mem_filter, mem_O hn]
     exact ⟨(mem_Ks hn).mp hx, trivial, trivial⟩
   · rintro ⟨x, y, z⟩ ht
-    simp only [Finset.mem_coe, Eall, Finset.mem_filter, mem_O hn] at ht
+    simp only [mem_coe, Eall, mem_filter, mem_O hn] at ht
     obtain ⟨-, rfl, rfl⟩ := ht
     rfl
   · intro x _
@@ -234,7 +235,7 @@ lemma card_nondistinct {n : ℕ} (hn : 1 ≤ n) :
   have hN : (O n).filter (fun t => ¬ (t.1 ≠ t.2.1 ∧ t.2.1 ≠ t.2.2 ∧ t.1 ≠ t.2.2)) =
       (E12 n ∪ E23 n) ∪ E13 n := by
     ext ⟨x, y, z⟩
-    simp only [E12, E23, E13, Finset.mem_filter, Finset.mem_union]
+    simp only [E12, E23, E13, mem_filter, mem_union]
     constructor
     · rintro ⟨h, h'⟩
       by_cases h1 : x = y
@@ -245,17 +246,17 @@ lemma card_nondistinct {n : ℕ} (hn : 1 ≤ n) :
     · rintro ((⟨h, h1⟩ | ⟨h, h1⟩) | ⟨h, h1⟩) <;> exact ⟨h, by omega⟩
   have h12 : E12 n ∩ E23 n = Eall n := by
     ext ⟨x, y, z⟩
-    simp only [E12, E23, Eall, Finset.mem_filter, Finset.mem_inter]
+    simp only [E12, E23, Eall, mem_filter, mem_inter]
     tauto
   have h123 : (E12 n ∪ E23 n) ∩ E13 n = Eall n := by
     ext ⟨x, y, z⟩
-    simp only [E12, E23, E13, Eall, Finset.mem_filter, Finset.mem_inter, Finset.mem_union]
+    simp only [E12, E23, E13, Eall, mem_filter, mem_inter, mem_union]
     constructor
     · rintro ⟨(⟨h, h1⟩ | ⟨h, h1⟩), -, h2⟩ <;> exact ⟨h, by omega, by omega⟩
     · rintro ⟨h, h1, h2⟩
       exact ⟨Or.inl ⟨h, h1⟩, h, by omega⟩
-  have u1 := Finset.card_union_add_card_inter (E12 n) (E23 n)
-  have u2 := Finset.card_union_add_card_inter (E12 n ∪ E23 n) (E13 n)
+  have u1 := card_union_add_card_inter (E12 n) (E23 n)
+  have u2 := card_union_add_card_inter (E12 n ∪ E23 n) (E13 n)
   rw [h12, card_Eall hn, card_E12 hn, card_E23 hn] at u1
   rw [h123, card_Eall hn, card_E13 hn] at u2
   rw [hN]
@@ -263,7 +264,7 @@ lemma card_nondistinct {n : ℕ} (hn : 1 ≤ n) :
 
 lemma card_O_eq {n : ℕ} (hn : 1 ≤ n) :
     (O n).card + 2 * (Ks n).card = 6 * (L n).card + 3 * (Qs n).card := by
-  have := Finset.card_filter_add_card_filter_not (s := O n)
+  have := card_filter_add_card_filter_not (s := O n)
     (p := fun t => t.1 ≠ t.2.1 ∧ t.2.1 ≠ t.2.2 ∧ t.1 ≠ t.2.2)
   have hD : (O n).filter (fun t => t.1 ≠ t.2.1 ∧ t.2.1 ≠ t.2.2 ∧ t.1 ≠ t.2.2) = D n := rfl
   rw [hD, card_D hn] at this
@@ -273,21 +274,21 @@ lemma card_O_eq {n : ℕ} (hn : 1 ≤ n) :
 /-! ### Sorted triples -/
 
 lemma card_U_eq {n : ℕ} (hn : 1 ≤ n) : (U n).card = (L n).card + (Qs n).card := by
-  have hsplit := Finset.card_filter_add_card_filter_not (s := U n)
+  have hsplit := card_filter_add_card_filter_not (s := U n)
     (p := fun t => t.1 < t.2.1 ∧ t.2.1 < t.2.2)
   have hL : (U n).filter (fun t => t.1 < t.2.1 ∧ t.2.1 < t.2.2) = L n := by
     ext ⟨x, y, z⟩
-    simp only [L, Finset.mem_filter, mem_U hn, mem_O hn]
+    simp only [L, mem_filter, mem_U hn, mem_O hn]
     constructor
     · rintro ⟨⟨-, -, h⟩, h1, h2⟩
       exact ⟨h, h1, h2⟩
     · rintro ⟨h, h1, h2⟩
       exact ⟨⟨by omega, by omega, h⟩, h1, h2⟩
   have hR : ((U n).filter (fun t => ¬ (t.1 < t.2.1 ∧ t.2.1 < t.2.2))).card = (Qs n).card := by
-    apply Finset.card_nbij' (fun t => if t.1 = t.2.1 then t.1 else t.2.2)
+    apply card_nbij' (fun t => if t.1 = t.2.1 then t.1 else t.2.2)
       (fun x => if x ≤ n / (x * x) then (x, x, n / (x * x)) else (n / (x * x), x, x))
     · rintro ⟨x, y, z⟩ ht
-      simp only [Finset.mem_coe, Finset.mem_filter, mem_U hn] at ht
+      simp only [mem_coe, mem_filter, mem_U hn] at ht
       obtain ⟨⟨hxy, hyz, h⟩, hns⟩ := ht
       have hb := bounds hn h
       by_cases hc : x = y
@@ -304,16 +305,16 @@ lemma card_U_eq {n : ℕ} (hn : 1 ≤ n) : (U n).card = (L n).card + (Qs n).card
       by_cases hc : x ≤ n / (x * x)
       · dsimp only
         rw [if_pos hc]
-        simp only [Finset.mem_coe, Finset.mem_filter, mem_U hn]
+        simp only [mem_coe, mem_filter, mem_U hn]
         exact ⟨⟨le_rfl, hc, hm⟩, by omega⟩
       · dsimp only
         rw [if_neg hc]
-        simp only [Finset.mem_coe, Finset.mem_filter, mem_U hn]
+        simp only [mem_coe, mem_filter, mem_U hn]
         refine ⟨⟨by omega, le_rfl, ?_⟩, by omega⟩
         calc n / (x * x) * x * x = x * x * (n / (x * x)) := by ring
           _ = n := hm
     · rintro ⟨x, y, z⟩ ht
-      simp only [Finset.mem_coe, Finset.mem_filter, mem_U hn] at ht
+      simp only [mem_coe, mem_filter, mem_U hn] at ht
       obtain ⟨⟨hxy, hyz, h⟩, hns⟩ := ht
       have hb := bounds hn h
       by_cases hc : x = y
@@ -351,47 +352,47 @@ open scoped ArithmeticFunction.sigma ArithmeticFunction.zeta
 
 lemma card_O_sigma {n : ℕ} (hn : 1 ≤ n) :
     (O n).card = ∑ d ∈ n.divisors, (d.divisorsAntidiagonal).card := by
-  rw [← Finset.card_sigma]
-  apply Finset.card_nbij' (fun t => (⟨t.1 * t.2.1, (t.1, t.2.1)⟩ : (_ : ℕ) × (ℕ × ℕ)))
+  rw [← card_sigma]
+  apply card_nbij' (fun t => (⟨t.1 * t.2.1, (t.1, t.2.1)⟩ : (_ : ℕ) × (ℕ × ℕ)))
     (fun s => (s.2.1, s.2.2, n / s.1))
   · rintro ⟨x, y, z⟩ ht
-    simp only [Finset.mem_coe, mem_O hn] at ht
-    simp only [Finset.mem_coe, Finset.mem_sigma, Nat.mem_divisors, Nat.mem_divisorsAntidiagonal]
+    simp only [mem_coe, mem_O hn] at ht
+    simp only [mem_coe, mem_sigma, Nat.mem_divisors, Nat.mem_divisorsAntidiagonal]
     have hb := bounds hn ht
     exact ⟨⟨⟨z, ht.symm⟩, by omega⟩, trivial, Nat.mul_ne_zero (by omega) (by omega)⟩
   · rintro ⟨d, x, y⟩ hs
-    simp only [Finset.mem_coe, Finset.mem_sigma, Nat.mem_divisors,
+    simp only [mem_coe, mem_sigma, Nat.mem_divisors,
       Nat.mem_divisorsAntidiagonal] at hs
     obtain ⟨⟨hd, -⟩, hxy, -⟩ := hs
-    simp only [Finset.mem_coe, mem_O hn]
+    simp only [mem_coe, mem_O hn]
     rw [hxy]
     exact Nat.mul_div_cancel' hd
   · rintro ⟨x, y, z⟩ ht
-    simp only [Finset.mem_coe, mem_O hn] at ht
+    simp only [mem_coe, mem_O hn] at ht
     have hb := bounds hn ht
     simp only [Prod.mk.injEq, true_and]
     rw [← ht]
     exact Nat.mul_div_cancel_left z (Nat.mul_pos (by omega) (by omega))
   · rintro ⟨d, x, y⟩ hs
-    simp only [Finset.mem_coe, Finset.mem_sigma, Nat.mem_divisors,
+    simp only [mem_coe, mem_sigma, Nat.mem_divisors,
       Nat.mem_divisorsAntidiagonal] at hs
     obtain ⟨-, hxy, -⟩ := hs
     simp only [hxy]
 
 lemma card_antidiag (d : ℕ) : (d.divisorsAntidiagonal).card = σ 0 d := by
-  rw [sigma_zero_apply, ← Nat.map_div_right_divisors, Finset.card_map]
+  rw [sigma_zero_apply, ← Nat.map_div_right_divisors, card_map]
 
-lemma sum_succ_choose (k : ℕ) : ∑ i ∈ Finset.range (k + 1), (i + 1) = (2 + k).choose 2 := by
+lemma sum_succ_choose (k : ℕ) : ∑ i ∈ range (k + 1), (i + 1) = (2 + k).choose 2 := by
   induction k with
   | zero => rfl
   | succ k ih =>
-    rw [Finset.sum_range_succ, ih, show 2 + (k + 1) = (2 + k) + 1 by ring,
+    rw [sum_range_succ, ih, show 2 + (k + 1) = (2 + k) + 1 by ring,
       Nat.choose_succ_succ, Nat.choose_one_right]
     ring
 
 lemma zeta_sigma_prime_pow {p : ℕ} (hp : p.Prime) (k : ℕ) :
     ((ζ : ArithmeticFunction ℕ) * σ 0) (p ^ k) = (2 + k).choose 2 := by
-  rw [← natCoe_nat ζ, coe_zeta_mul_apply, Nat.divisors_prime_pow hp, Finset.sum_map]
+  rw [← natCoe_nat ζ, coe_zeta_mul_apply, Nat.divisors_prime_pow hp, sum_map]
   simp only [Function.Embedding.coeFn_mk, sigma_zero_apply_prime_pow hp]
   exact sum_succ_choose k
 
@@ -402,7 +403,7 @@ theorem card_O {n : ℕ} (hn : 1 ≤ n) : (O n).card = np n := by
   rw [← coe_zeta_mul_apply, natCoe_nat,
     (isMultiplicative_zeta.mul isMultiplicative_sigma).multiplicative_factorization _ hn0,
     Nat.prod_factorization_eq_prod_primeFactors, np]
-  exact Finset.prod_congr rfl fun p hp =>
+  exact prod_congr rfl fun p hp =>
     zeta_sigma_prime_pow (Nat.prime_of_mem_primeFactors hp) _
 
 /-! ### Square divisors: `nsq` -/
@@ -418,7 +419,7 @@ theorem card_Qs {n : ℕ} (hn : 1 ≤ n) : (Qs n).card = nsq n := by
   have hmf : m.factorization = g := Nat.prod_pow_factorization_eq_self hgp
   have hm0 : m ≠ 0 := by
     rw [hm, Finsupp.prod]
-    exact Finset.prod_ne_zero_iff.mpr fun p hp => pow_ne_zero _ (hgp p hp).ne_zero
+    exact prod_ne_zero_iff.mpr fun p hp => pow_ne_zero _ (hgp p hp).ne_zero
   have hQ : Qs n = m.divisors := by
     ext x
     rw [mem_Qs hn, Nat.mem_divisors]
@@ -448,7 +449,7 @@ theorem card_Qs {n : ℕ} (hn : 1 ≤ n) : (Qs n).card = nsq n := by
   have hfun : ∀ p, g p + 1 = n.factorization p / 2 + 1 := fun p => by
     simp only [hg, Finsupp.mapRange_apply]
   simp only [hfun]
-  apply Finset.prod_subset
+  apply prod_subset
   · intro p hp
     have : p ∈ n.factorization.support := Finsupp.support_mapRange hp
     simpa using this
@@ -462,13 +463,13 @@ theorem card_Qs {n : ℕ} (hn : 1 ≤ n) : (Qs n).card = nsq n := by
 lemma ntp_eq {n : ℕ} : ntp n = if ∀ p ∈ n.primeFactors, n.factorization p % 3 = 0 then 1 else 0 := by
   rw [ntp]
   split_ifs with h
-  · apply Finset.prod_eq_one
+  · apply prod_eq_one
     intro p hp
     have hs : 0 < n.factorization p := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp (by simpa using hp))
     rw [h p hp, Nat.sub_zero, Nat.div_self hs]
   · push_neg at h
     obtain ⟨p, hp, hp3⟩ := h
-    apply Finset.prod_eq_zero hp
+    apply prod_eq_zero hp
     apply Nat.div_eq_of_lt
     have : 0 < n.factorization p % 3 := Nat.pos_of_ne_zero hp3
     omega
@@ -492,7 +493,7 @@ theorem card_Ks {n : ℕ} (hn : 1 ≤ n) : (Ks n).card = ntp n := by
       have hcf : c.factorization = g := Nat.prod_pow_factorization_eq_self hgp
       have hc0 : c ≠ 0 := by
         rw [hc, Finsupp.prod]
-        exact Finset.prod_ne_zero_iff.mpr fun p hp => pow_ne_zero _ (hgp p hp).ne_zero
+        exact prod_ne_zero_iff.mpr fun p hp => pow_ne_zero _ (hgp p hp).ne_zero
       refine ⟨c, ?_⟩
       rw [show c * c * c = c ^ 3 by ring]
       apply Nat.eq_of_factorization_eq (pow_ne_zero 3 hc0) hn0
@@ -508,17 +509,17 @@ theorem card_Ks {n : ℕ} (hn : 1 ≤ n) : (Ks n).card = ntp n := by
         rw [this]
   split_ifs with h
   · obtain ⟨x, hx⟩ := key.mpr h
-    rw [Finset.card_eq_one]
+    rw [card_eq_one]
     refine ⟨x, ?_⟩
     ext y
-    rw [mem_Ks hn, Finset.mem_singleton]
+    rw [mem_Ks hn, mem_singleton]
     constructor
     · intro hy
       have h3 : y ^ 3 = x ^ 3 := by rw [show y ^ 3 = y * y * y by ring, hy, ← hx]; ring
       exact Nat.pow_left_injective (by norm_num) h3
     · rintro rfl
       exact hx
-  · rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+  · rw [card_eq_zero, eq_empty_iff_forall_notMem]
     intro y hy
     exact h (key.mp ⟨y, (mem_Ks hn).mp hy⟩)
 
@@ -530,7 +531,7 @@ theorem main_proof : ∀ n : ℕ, 1 ≤ n →
   intro n hn
   have hb := burnside hn
   have hle : (Ks n).card ≤ (Qs n).card := by
-    apply Finset.card_le_card
+    apply card_le_card
     intro x hx
     have h := (mem_Ks hn).mp hx
     exact (mem_Qs hn).mpr ⟨(bounds hn h).1.1, ⟨x, h.symm⟩⟩
