@@ -1,16 +1,17 @@
 import OMAStatements.S_mo_207068
+open MeasureTheory
 
 namespace OMA.P_mo_207068
 
 private lemma pow_four_integrable_and_integral {h : ℝ → ℝ} (hcont : Continuous h) {c : ℝ}
     (hc : 0 ≤ c)
-    (he : MeasureTheory.eLpNorm h (ENNReal.ofReal 4) MeasureTheory.volume = ENNReal.ofReal c) :
-    MeasureTheory.Integrable (fun x => h x ^ 4) MeasureTheory.volume ∧
+    (he : eLpNorm h (ENNReal.ofReal 4) volume = ENNReal.ofReal c) :
+    Integrable (fun x => h x ^ 4) volume ∧
       ∫ x, h x ^ 4 = c ^ 4 := by
   have hp0 : ENNReal.ofReal 4 ≠ 0 := by norm_num
   have hp_top : ENNReal.ofReal 4 ≠ ⊤ := ENNReal.ofReal_ne_top
   have hp_real : (ENNReal.ofReal 4).toReal = 4 := by norm_num
-  rw [MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp_top, hp_real] at he
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp_top, hp_real] at he
   have hpow4 : ∀ y : ℝ, ‖y‖ₑ ^ (4 : ℝ) = ENNReal.ofReal (y ^ 4) := by
     intro y
     rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg y) (by norm_num)]
@@ -19,7 +20,7 @@ private lemma pow_four_integrable_and_integral {h : ℝ → ℝ} (hcont : Contin
     calc |y| ^ 4 = (|y| ^ 2) ^ 2 := by ring
       _ = (y ^ 2) ^ 2 := by rw [sq_abs]
       _ = y ^ 4 := by ring
-  have he4 : ((∫⁻ x, ‖h x‖ₑ ^ (4 : ℝ) ∂MeasureTheory.volume) ^ (1 / (4 : ℝ))) ^ (4 : ℝ) =
+  have he4 : ((∫⁻ x, ‖h x‖ₑ ^ (4 : ℝ) ∂volume) ^ (1 / (4 : ℝ))) ^ (4 : ℝ) =
       (ENNReal.ofReal c) ^ (4 : ℝ) := congrArg (· ^ (4 : ℝ)) he
   rw [← ENNReal.rpow_mul] at he4
   have hone : (1 / (4 : ℝ)) * 4 = 1 := by norm_num
@@ -34,27 +35,27 @@ private lemma pow_four_integrable_and_integral {h : ℝ → ℝ} (hcont : Contin
     rw [this]
     positivity
   refine ⟨⟨hcont4.aestronglyMeasurable, ?_⟩, ?_⟩
-  · change ∫⁻ x, ‖h x ^ 4‖ₑ ∂MeasureTheory.volume < ⊤
+  · change ∫⁻ x, ‖h x ^ 4‖ₑ ∂volume < ⊤
     have hnorm4 : ∀ x, ‖h x ^ 4‖ₑ = ENNReal.ofReal (h x ^ 4) := fun x => by
       rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg (hnonneg x)]
     simp_rw [hnorm4]
     rw [he4]
     exact ENNReal.ofReal_lt_top
-  · rw [MeasureTheory.integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall hnonneg)
+  · rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall hnonneg)
       hcont4.aestronglyMeasurable, he4, ENNReal.toReal_ofReal (by positivity)]
 
 private lemma exists_small_on_Ioc {g H : ℝ → ℝ} {c d : ℝ} (hcd : c ≤ d)
-    (hH_int : MeasureTheory.IntegrableOn H (Set.Ioc c d) MeasureTheory.volume)
+    (hH_int : IntegrableOn H (Set.Ioc c d) volume)
     (hg_le : ∀ x, |g x| ≤ H x)
     (h_int_lt : ∫ x in Set.Ioc c d, H x < d - c) :
     ∃ x ∈ Set.Ioc c d, |g x| < 1 := by
   by_contra hnb
   push Not at hnb
   have h_le : ∀ x ∈ Set.Ioc c d, (1 : ℝ) ≤ H x := fun x hx => le_trans (hnb x hx) (hg_le x)
-  have h1_int : MeasureTheory.IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Set.Ioc c d)
-      MeasureTheory.volume := continuous_const.integrableOn_Ioc
-  have hmono := MeasureTheory.setIntegral_mono_on h1_int hH_int measurableSet_Ioc h_le
-  rw [MeasureTheory.setIntegral_const, Real.volume_real_Ioc_of_le hcd, smul_eq_mul, mul_one] at hmono
+  have h1_int : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Set.Ioc c d)
+      volume := continuous_const.integrableOn_Ioc
+  have hmono := setIntegral_mono_on h1_int hH_int measurableSet_Ioc h_le
+  rw [setIntegral_const, Real.volume_real_Ioc_of_le hcd, smul_eq_mul, mul_one] at hmono
   linarith
 
 end OMA.P_mo_207068
@@ -77,13 +78,13 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_207068.main) := by
   have hd1 : Differentiable ℝ (deriv f) := by
     simpa [iteratedDeriv_one] using
       hf.differentiable_iteratedDeriv 1 (WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top 1))
-  have hnorm0 : MeasureTheory.eLpNorm f (ENNReal.ofReal 4) MeasureTheory.volume =
+  have hnorm0 : eLpNorm f (ENNReal.ofReal 4) volume =
       ENNReal.ofReal 1 := by
     simpa [a] using hnorms 0
-  have hnorm1 : MeasureTheory.eLpNorm (deriv f) (ENNReal.ofReal 4) MeasureTheory.volume =
+  have hnorm1 : eLpNorm (deriv f) (ENNReal.ofReal 4) volume =
       ENNReal.ofReal 10 := by
     simpa [a, iteratedDeriv_one] using hnorms 1
-  have hnorm2 : MeasureTheory.eLpNorm (deriv (deriv f)) (ENNReal.ofReal 4) MeasureTheory.volume =
+  have hnorm2 : eLpNorm (deriv (deriv f)) (ENNReal.ofReal 4) volume =
       ENNReal.ofReal 1 := by
     simpa [a, iteratedDeriv_succ, iteratedDeriv_one] using hnorms 2
   obtain ⟨hint0, hval0⟩ := pow_four_integrable_and_integral hf0 (by norm_num) hnorm0
@@ -92,7 +93,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_207068.main) := by
   have htend : Filter.Tendsto (fun K : ℝ => ∫ x in (-K)..K, deriv f x ^ 4)
       Filter.atTop (nhds (10 ^ 4)) := by
     simpa [hval1] using
-      MeasureTheory.intervalIntegral_tendsto_integral hint1 Filter.tendsto_neg_atTop_atBot
+      intervalIntegral_tendsto_integral hint1 Filter.tendsto_neg_atTop_atBot
         Filter.tendsto_id
   have hev := Filter.eventually_atTop.mp
     (htend.eventually (Ioi_mem_nhds (by norm_num : (9999 : ℝ) < 10 ^ 4)))
@@ -123,7 +124,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_207068.main) := by
           have : deriv f x ^ 4 = (deriv f x ^ 2) ^ 2 := by ring
           rw [this]
           positivity)
-  have hintH : MeasureTheory.Integrable H MeasureTheory.volume := hint0.add hint1
+  have hintH : Integrable H volume := hint0.add hint1
   have hH_nonneg : ∀ x, 0 ≤ H x := fun x => by
     have h1 : f x ^ 4 = (f x ^ 2) ^ 2 := by ring
     have h2 : deriv f x ^ 4 = (deriv f x ^ 2) ^ 2 := by ring
@@ -132,16 +133,16 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_207068.main) := by
     positivity
   let M : ℝ := (∫ x, H x) + 1
   have hM_nonneg : 0 ≤ M := by
-    have hHint_nonneg : 0 ≤ ∫ x, H x := MeasureTheory.integral_nonneg hH_nonneg
+    have hHint_nonneg : 0 ≤ ∫ x, H x := integral_nonneg hH_nonneg
     linarith
   have h_top_lt : ∫ x in Set.Ioc K (K + M), H x < (K + M) - K := by
-    have hle := MeasureTheory.setIntegral_le_integral (s := Set.Ioc K (K + M)) hintH
+    have hle := setIntegral_le_integral (s := Set.Ioc K (K + M)) hintH
       (Filter.Eventually.of_forall hH_nonneg)
     linarith
   obtain ⟨b, hb_mem, hgb⟩ :=
     exists_small_on_Ioc (by linarith) hintH.integrableOn hg_le h_top_lt
   have h_bot_lt : ∫ x in Set.Ioc (-K - M) (-K), H x < (-K) - (-K - M) := by
-    have hle := MeasureTheory.setIntegral_le_integral (s := Set.Ioc (-K - M) (-K)) hintH
+    have hle := setIntegral_le_integral (s := Set.Ioc (-K - M) (-K)) hintH
       (Filter.Eventually.of_forall hH_nonneg)
     linarith
   obtain ⟨a_pt, ha_mem, hga⟩ :=
@@ -187,13 +188,13 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_207068.main) := by
     rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_of_le hab]
     have hsub : Set.Ioc (-K) K ⊆ Set.Ioc a_pt b := fun x hx =>
       ⟨lt_of_le_of_lt ha_le hx.1, le_trans hx.2 hb_ge⟩
-    have h1n : 0 ≤ᵐ[MeasureTheory.volume.restrict (Set.Ioc a_pt b)] fun x => deriv f x ^ 4 :=
+    have h1n : 0 ≤ᵐ[volume.restrict (Set.Ioc a_pt b)] fun x => deriv f x ^ 4 :=
       Filter.Eventually.of_forall (fun x => by
         change 0 ≤ deriv f x ^ 4
         have : deriv f x ^ 4 = (deriv f x ^ 2) ^ 2 := by ring
         rw [this]
         positivity)
-    have hm := MeasureTheory.setIntegral_mono_set (s := Set.Ioc (-K) K) hint1.integrableOn h1n
+    have hm := setIntegral_mono_set (s := Set.Ioc (-K) K) hint1.integrableOn h1n
       (Filter.Eventually.of_forall hsub)
     rw [← intervalIntegral.integral_of_le (by linarith : -K ≤ K)] at hm
     linarith
@@ -205,16 +206,16 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_207068.main) := by
     rw [intervalIntegral.integral_add (hcont_gp.intervalIntegrable a_pt b)
       (hcont02.intervalIntegrable a_pt b),
       h_ftc, intervalIntegral.integral_const_mul, intervalIntegral.integral_of_le hab]
-    have h02_int : MeasureTheory.Integrable (fun x => f x ^ 4 + deriv (deriv f) x ^ 4)
-        MeasureTheory.volume := hint0.add hint2
+    have h02_int : Integrable (fun x => f x ^ 4 + deriv (deriv f) x ^ 4)
+        volume := hint0.add hint2
     have h02_nonneg : ∀ x, 0 ≤ f x ^ 4 + deriv (deriv f) x ^ 4 := fun x => by
       have h1 : f x ^ 4 = (f x ^ 2) ^ 2 := by ring
       have h2 : deriv (deriv f) x ^ 4 = (deriv (deriv f) x ^ 2) ^ 2 := by ring
       rw [h1, h2]
       positivity
-    have hle_full := MeasureTheory.setIntegral_le_integral (s := Set.Ioc a_pt b) h02_int
+    have hle_full := setIntegral_le_integral (s := Set.Ioc a_pt b) h02_int
       (Filter.Eventually.of_forall h02_nonneg)
-    rw [MeasureTheory.integral_add hint0 hint2, hval0, hval2] at hle_full
+    rw [integral_add hint0 hint2, hval0, hval2] at hle_full
     have hga_abs := abs_lt.mp hga
     have hgb_abs := abs_lt.mp hgb
     linarith
