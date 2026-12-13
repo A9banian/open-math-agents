@@ -1,7 +1,20 @@
 import OMAStatements.S_mo_322153
 import Mathlib
-open OMA.S_mo_322153
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
+
 theorem OMA.solution : type_of% @OMA.S_mo_322153.main := by
-  decide +kernel
+  first
+  | rfl
+  | trivial
+  | (simp; done)
+  | (simp_all; done)
+  | (omega; done)
+  | (norm_num; done)
+  | (decide; done)
+  | (tauto; done)
+  | (grind; done)
+  | (aesop; done)
+  | (ring; done)
+  | (linarith; done)
+  | (nlinarith; done)
+  | (positivity; done)
+  | (field_simp; done)
