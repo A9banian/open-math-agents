@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_221054
+open Complex
 
 namespace OMA.P_mo_221054
 
@@ -6,33 +7,33 @@ open Filter Topology OMA.S_mo_221054
 
 /-- The integrand of an arc integral around the center `c`, as a function of the angle. -/
 noncomputable def G (a ε : ℝ) (c : ℂ) (φ : ℝ) : ℂ :=
-  integrand a (c + ε * Complex.exp (φ * Complex.I)) * (ε * Complex.exp (φ * Complex.I) * Complex.I)
+  integrand a (c + ε * exp (φ * I)) * (ε * exp (φ * I) * I)
 
 lemma integrand_neg (a : ℝ) (z : ℂ) : integrand a (-z) = integrand a z := by
   unfold integrand
-  rw [mul_neg, Complex.tanh_neg, neg_sq]
+  rw [mul_neg, tanh_neg, neg_sq]
   ring
 
 lemma exp_add_pi (φ : ℝ) :
-    Complex.exp (((φ + Real.pi : ℝ) : ℂ) * Complex.I) = -Complex.exp (φ * Complex.I) := by
-  have h : (((φ + Real.pi : ℝ) : ℂ) * Complex.I) = φ * Complex.I + Real.pi * Complex.I := by
+    exp (((φ + Real.pi : ℝ) : ℂ) * I) = -exp (φ * I) := by
+  have h : (((φ + Real.pi : ℝ) : ℂ) * I) = φ * I + Real.pi * I := by
     push_cast; ring
-  rw [h, Complex.exp_add, Complex.exp_pi_mul_I]
+  rw [h, exp_add, exp_pi_mul_I]
   ring
 
 lemma exp_add_two_pi (φ : ℝ) :
-    Complex.exp (((φ + 2 * Real.pi : ℝ) : ℂ) * Complex.I) = Complex.exp (φ * Complex.I) := by
-  have h : (((φ + 2 * Real.pi : ℝ) : ℂ) * Complex.I) =
-      φ * Complex.I + 2 * Real.pi * Complex.I := by
+    exp (((φ + 2 * Real.pi : ℝ) : ℂ) * I) = exp (φ * I) := by
+  have h : (((φ + 2 * Real.pi : ℝ) : ℂ) * I) =
+      φ * I + 2 * Real.pi * I := by
     push_cast; ring
-  rw [h, Complex.exp_add, Complex.exp_two_pi_mul_I]
+  rw [h, exp_add, exp_two_pi_mul_I]
   ring
 
 lemma G_neg (a ε : ℝ) (c : ℂ) (φ : ℝ) : G a ε (-c) φ = -G a ε c (φ + Real.pi) := by
   unfold G
   rw [exp_add_pi]
-  have h2 : -c + (ε : ℂ) * Complex.exp (φ * Complex.I) =
-      -(c + (ε : ℂ) * (-Complex.exp (φ * Complex.I))) := by ring
+  have h2 : -c + (ε : ℂ) * exp (φ * I) =
+      -(c + (ε : ℂ) * (-exp (φ * I))) := by ring
   rw [h2, integrand_neg]
   ring
 
@@ -131,107 +132,107 @@ lemma eventually_good (a : ℝ) (ha : 0 < a) :
   exact ⟨hε.1, lt_of_lt_of_le hε.2 (min_le_right _ _),
     hδ' ε hε.1 (lt_of_lt_of_le hε.2 (min_le_left _ _))⟩
 
-lemma norm_log_le (w : ℂ) : ‖Complex.log w‖ ≤ |Real.log ‖w‖| + Real.pi := by
-  refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
-  rw [Complex.log_re, Complex.log_im]
-  exact add_le_add le_rfl (Complex.abs_arg_le_pi w)
+lemma norm_log_le (w : ℂ) : ‖log w‖ ≤ |Real.log ‖w‖| + Real.pi := by
+  refine (norm_le_abs_re_add_abs_im _).trans ?_
+  rw [log_re, log_im]
+  exact add_le_add le_rfl (abs_arg_le_pi w)
 
 lemma norm_integrand_le (a : ℝ) (z : ℂ) (C₁ C₂ : ℝ)
-    (h1 : ‖z * Complex.tanh (Real.pi * z)‖ ≤ C₁)
+    (h1 : ‖z * tanh (Real.pi * z)‖ ≤ C₁)
     (h2 : |Real.log ‖z ^ 2 + (a : ℂ) ^ 2‖| ≤ C₂) :
     ‖integrand a z‖ ≤ C₁ * (C₂ + Real.pi) := by
-  have h3 : ‖Complex.log (z ^ 2 + (a : ℂ) ^ 2)‖ ≤ C₂ + Real.pi :=
+  have h3 : ‖log (z ^ 2 + (a : ℂ) ^ 2)‖ ≤ C₂ + Real.pi :=
     (norm_log_le _).trans (by linarith)
   unfold integrand
   rw [norm_mul]
   exact mul_le_mul h1 h3 (norm_nonneg _) ((norm_nonneg _).trans h1)
 
 lemma measurable_integrand (a : ℝ) : Measurable (integrand a) := by
-  have htanh : Measurable (fun z : ℂ => Complex.tanh (Real.pi * z)) := by
-    have : (fun z : ℂ => Complex.tanh (Real.pi * z)) =
-        fun z => Complex.sinh (Real.pi * z) / Complex.cosh (Real.pi * z) := by
+  have htanh : Measurable (fun z : ℂ => tanh (Real.pi * z)) := by
+    have : (fun z : ℂ => tanh (Real.pi * z)) =
+        fun z => sinh (Real.pi * z) / cosh (Real.pi * z) := by
       funext z; rfl
     rw [this]
-    exact (Complex.continuous_sinh.comp (continuous_const.mul continuous_id)).measurable.div
-      (Complex.continuous_cosh.comp (continuous_const.mul continuous_id)).measurable
-  have hlog : Measurable (fun z : ℂ => Complex.log (z ^ 2 + (a : ℂ) ^ 2)) :=
-    Complex.measurable_log.comp (by fun_prop)
+    exact (continuous_sinh.comp (continuous_const.mul continuous_id)).measurable.div
+      (continuous_cosh.comp (continuous_const.mul continuous_id)).measurable
+  have hlog : Measurable (fun z : ℂ => log (z ^ 2 + (a : ℂ) ^ 2)) :=
+    measurable_log.comp (by fun_prop)
   exact (measurable_id.mul htanh).mul hlog
 
 lemma cosh_ne_zero_of_mem_sphere (a ε : ℝ) (hpole : ∀ k : ℤ, ε ≠ |a + 1 / 2 + k|) (z : ℂ)
-    (hz : z ∈ Metric.sphere ((a : ℂ) * Complex.I) ε) : Complex.cosh (Real.pi * z) ≠ 0 := by
+    (hz : z ∈ Metric.sphere ((a : ℂ) * I) ε) : cosh (Real.pi * z) ≠ 0 := by
   intro h
-  have h' : Complex.cos (Real.pi * z * Complex.I) = 0 := by
-    rw [Complex.cos_mul_I]; exact h
-  obtain ⟨k, hk⟩ := Complex.cos_eq_zero_iff.1 h'
-  have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
-  have hzk : z = -((2 * k + 1) / 2 : ℂ) * Complex.I := by
+  have h' : cos (Real.pi * z * I) = 0 := by
+    rw [cos_mul_I]; exact h
+  obtain ⟨k, hk⟩ := cos_eq_zero_iff.1 h'
+  have hπ : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
+  have hzk : z = -((2 * k + 1) / 2 : ℂ) * I := by
     apply mul_left_cancel₀ hπ
-    linear_combination (-Complex.I) * hk + (Real.pi * z) * Complex.I_sq
-  have hnorm : ‖z - (a : ℂ) * Complex.I‖ = |a + 1 / 2 + k| := by
-    have : z - (a : ℂ) * Complex.I = (((-(a + 1 / 2 + k) : ℝ)) : ℂ) * Complex.I := by
+    linear_combination (-I) * hk + (Real.pi * z) * I_sq
+  have hnorm : ‖z - (a : ℂ) * I‖ = |a + 1 / 2 + k| := by
+    have : z - (a : ℂ) * I = (((-(a + 1 / 2 + k) : ℝ)) : ℂ) * I := by
       rw [hzk]; push_cast; ring
-    rw [this, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_neg]
+    rw [this, norm_mul, norm_I, mul_one, norm_real, Real.norm_eq_abs, abs_neg]
   rw [mem_sphere_iff_norm] at hz
   exact hpole k (hz.symm.trans hnorm)
 
 lemma w_ne_zero (a ε : ℝ) (hε : 0 < ε) (hεa : ε < a) (z : ℂ)
-    (hz : z ∈ Metric.sphere ((a : ℂ) * Complex.I) ε) : z ^ 2 + (a : ℂ) ^ 2 ≠ 0 := by
+    (hz : z ∈ Metric.sphere ((a : ℂ) * I) ε) : z ^ 2 + (a : ℂ) ^ 2 ≠ 0 := by
   intro h
-  have hfac : (z - a * Complex.I) * (z + a * Complex.I) = 0 := by
-    linear_combination h - (a : ℂ) ^ 2 * Complex.I_sq
+  have hfac : (z - a * I) * (z + a * I) = 0 := by
+    linear_combination h - (a : ℂ) ^ 2 * I_sq
   rw [mem_sphere_iff_norm] at hz
   rcases mul_eq_zero.1 hfac with h1 | h1
   · rw [h1, norm_zero] at hz
     linarith
-  · have hz2 : z - (a : ℂ) * Complex.I = (((-(2 * a) : ℝ)) : ℂ) * Complex.I := by
-      have : z = -((a : ℂ) * Complex.I) := by linear_combination h1
+  · have hz2 : z - (a : ℂ) * I = (((-(2 * a) : ℝ)) : ℂ) * I := by
+      have : z = -((a : ℂ) * I) := by linear_combination h1
       rw [this]; push_cast; ring
-    rw [hz2, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_neg,
+    rw [hz2, norm_mul, norm_I, mul_one, norm_real, Real.norm_eq_abs, abs_neg,
       abs_of_pos (by linarith)] at hz
     linarith
 
 lemma integrable_G (a ε : ℝ) (hε : 0 < ε) (hεa : ε < a)
     (hpole : ∀ k : ℤ, ε ≠ |a + 1 / 2 + k|) (x y : ℝ) :
-    IntervalIntegrable (G a ε ((a : ℂ) * Complex.I)) MeasureTheory.volume x y := by
-  have hS : IsCompact (Metric.sphere ((a : ℂ) * Complex.I) ε) := isCompact_sphere _ _
-  have hP : ContinuousOn (fun z : ℂ => z * Complex.tanh (Real.pi * z))
-      (Metric.sphere ((a : ℂ) * Complex.I) ε) := by
+    IntervalIntegrable (G a ε ((a : ℂ) * I)) MeasureTheory.volume x y := by
+  have hS : IsCompact (Metric.sphere ((a : ℂ) * I) ε) := isCompact_sphere _ _
+  have hP : ContinuousOn (fun z : ℂ => z * tanh (Real.pi * z))
+      (Metric.sphere ((a : ℂ) * I) ε) := by
     intro z hz
     refine ContinuousAt.continuousWithinAt ?_
     have hcz := cosh_ne_zero_of_mem_sphere a ε hpole z hz
     have h1 : ContinuousAt
-        (fun z : ℂ => Complex.sinh (Real.pi * z) / Complex.cosh (Real.pi * z)) z :=
+        (fun z : ℂ => sinh (Real.pi * z) / cosh (Real.pi * z)) z :=
       ContinuousAt.div
-        (Complex.continuous_sinh.comp (continuous_const.mul continuous_id)).continuousAt
-        (Complex.continuous_cosh.comp (continuous_const.mul continuous_id)).continuousAt hcz
+        (continuous_sinh.comp (continuous_const.mul continuous_id)).continuousAt
+        (continuous_cosh.comp (continuous_const.mul continuous_id)).continuousAt hcz
     exact continuousAt_id.mul h1
   have hQ : ContinuousOn (fun z : ℂ => Real.log ‖z ^ 2 + (a : ℂ) ^ 2‖)
-      (Metric.sphere ((a : ℂ) * Complex.I) ε) := by
+      (Metric.sphere ((a : ℂ) * I) ε) := by
     refine ContinuousOn.log ?_ ?_
     · exact (by fun_prop : Continuous fun z : ℂ => ‖z ^ 2 + (a : ℂ) ^ 2‖).continuousOn
     · intro z hz
       exact norm_ne_zero_iff.2 (w_ne_zero a ε hε hεa z hz)
   obtain ⟨C₁, hC₁⟩ := hS.exists_bound_of_continuousOn hP
   obtain ⟨C₂, hC₂⟩ := hS.exists_bound_of_continuousOn hQ
-  have hmem : ∀ φ : ℝ, (a : ℂ) * Complex.I + ε * Complex.exp (φ * Complex.I) ∈
-      Metric.sphere ((a : ℂ) * Complex.I) ε := by
+  have hmem : ∀ φ : ℝ, (a : ℂ) * I + ε * exp (φ * I) ∈
+      Metric.sphere ((a : ℂ) * I) ε := by
     intro φ
-    rw [mem_sphere_iff_norm, add_sub_cancel_left, norm_mul, Complex.norm_exp_ofReal_mul_I,
-      mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hε]
-  have hbound : ∀ φ : ℝ, ‖G a ε ((a : ℂ) * Complex.I) φ‖ ≤ C₁ * (C₂ + Real.pi) * ε := by
+    rw [mem_sphere_iff_norm, add_sub_cancel_left, norm_mul, norm_exp_ofReal_mul_I,
+      mul_one, norm_real, Real.norm_eq_abs, abs_of_pos hε]
+  have hbound : ∀ φ : ℝ, ‖G a ε ((a : ℂ) * I) φ‖ ≤ C₁ * (C₂ + Real.pi) * ε := by
     intro φ
     have hz := hmem φ
     have h4 := norm_integrand_le a _ C₁ C₂ (hC₁ _ hz)
       (by rw [← Real.norm_eq_abs]; exact hC₂ _ hz)
     unfold G
     rw [norm_mul]
-    have h5 : ‖(ε : ℂ) * Complex.exp (φ * Complex.I) * Complex.I‖ = ε := by
-      rw [norm_mul, norm_mul, Complex.norm_I, mul_one, Complex.norm_exp_ofReal_mul_I, mul_one,
-        Complex.norm_real, Real.norm_eq_abs, abs_of_pos hε]
+    have h5 : ‖(ε : ℂ) * exp (φ * I) * I‖ = ε := by
+      rw [norm_mul, norm_mul, norm_I, mul_one, norm_exp_ofReal_mul_I, mul_one,
+        norm_real, Real.norm_eq_abs, abs_of_pos hε]
     rw [h5]
     exact mul_le_mul_of_nonneg_right h4 hε.le
-  have hmeas : Measurable (G a ε ((a : ℂ) * Complex.I)) := by
+  have hmeas : Measurable (G a ε ((a : ℂ) * I)) := by
     unfold G
     exact ((measurable_integrand a).comp (by fun_prop)).mul (by fun_prop)
   exact intervalIntegrable_iff.2 (MeasureTheory.Measure.integrableOn_of_bounded
@@ -241,17 +242,17 @@ lemma integrable_G (a ε : ℝ) (hε : 0 < ε) (hεa : ε < a)
 lemma main_aux : ∀ a : ℝ, 0 < a →
     Tendsto
       (fun ε : ℝ =>
-        (arcIntegral (integrand a) (a * Complex.I) ε (Real.pi / 2) (-Real.pi)
-          + arcIntegral (integrand a) (a * Complex.I) ε Real.pi (Real.pi / 2))
-        + (arcIntegral (integrand a) (-(a * Complex.I)) ε Real.pi (-(Real.pi / 2))
-          + arcIntegral (integrand a) (-(a * Complex.I)) ε (-(Real.pi / 2)) (-Real.pi)))
+        (arcIntegral (integrand a) (a * I) ε (Real.pi / 2) (-Real.pi)
+          + arcIntegral (integrand a) (a * I) ε Real.pi (Real.pi / 2))
+        + (arcIntegral (integrand a) (-(a * I)) ε Real.pi (-(Real.pi / 2))
+          + arcIntegral (integrand a) (-(a * I)) ε (-(Real.pi / 2)) (-Real.pi)))
       (𝓝[>] 0) (𝓝 0) := by
   intro a ha
   have hev : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
-      (arcIntegral (integrand a) (a * Complex.I) ε (Real.pi / 2) (-Real.pi)
-          + arcIntegral (integrand a) (a * Complex.I) ε Real.pi (Real.pi / 2))
-        + (arcIntegral (integrand a) (-(a * Complex.I)) ε Real.pi (-(Real.pi / 2))
-          + arcIntegral (integrand a) (-(a * Complex.I)) ε (-(Real.pi / 2)) (-Real.pi)) = 0 := by
+      (arcIntegral (integrand a) (a * I) ε (Real.pi / 2) (-Real.pi)
+          + arcIntegral (integrand a) (a * I) ε Real.pi (Real.pi / 2))
+        + (arcIntegral (integrand a) (-(a * I)) ε Real.pi (-(Real.pi / 2))
+          + arcIntegral (integrand a) (-(a * I)) ε (-(Real.pi / 2)) (-Real.pi)) = 0 := by
     filter_upwards [eventually_good a ha] with ε hε
     exact sum_zero a ε _ (integrable_G a ε hε.1 hε.2.1 hε.2.2)
   exact Tendsto.congr' (hev.mono fun ε h => h.symm) tendsto_const_nhds
