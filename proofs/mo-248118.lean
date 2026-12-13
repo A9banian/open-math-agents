@@ -1,27 +1,28 @@
 import OMAStatements.S_mo_248118
-import Mathlib
+open Finset
+open Function
 
 theorem OMA.mo248118_sum_update {m a : ℕ} (i : Fin m) (g : (Fin m → Fin a) → ℝ) :
-    ∑ x : Fin m → Fin a, ∑ t : Fin a, g (Function.update x i t) = (a : ℝ) * ∑ x, g x := by
+    ∑ x : Fin m → Fin a, ∑ t : Fin a, g (update x i t) = (a : ℝ) * ∑ x, g x := by
   classical
   let eq := Equiv.piSplitAt i (fun _ : Fin m => Fin a)
   have key : ∀ (s t : Fin a) (w : {j // j ≠ i} → Fin a),
-      Function.update (eq.symm (s, w)) i t = eq.symm (t, w) := by
+      update (eq.symm (s, w)) i t = eq.symm (t, w) := by
     intro s t w
     funext k
     by_cases hk : k = i
     · subst hk; simp [eq, Equiv.piSplitAt_symm_apply]
     · simp [eq, Equiv.piSplitAt_symm_apply, hk]
-  have e1 : ∑ x : Fin m → Fin a, ∑ t : Fin a, g (Function.update x i t)
-      = ∑ p : Fin a × ({j // j ≠ i} → Fin a), ∑ t : Fin a, g (Function.update (eq.symm p) i t) :=
+  have e1 : ∑ x : Fin m → Fin a, ∑ t : Fin a, g (update x i t)
+      = ∑ p : Fin a × ({j // j ≠ i} → Fin a), ∑ t : Fin a, g (update (eq.symm p) i t) :=
     Fintype.sum_equiv eq _ _ (fun x => by simp)
   have e2 : ∑ x : Fin m → Fin a, g x = ∑ p : Fin a × ({j // j ≠ i} → Fin a), g (eq.symm p) :=
     Fintype.sum_equiv eq _ _ (fun x => by simp)
   rw [e1, e2, Fintype.sum_prod_type, Fintype.sum_prod_type]
   simp only [key]
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   congr 1
-  exact Finset.sum_comm
+  exact sum_comm
 
 theorem OMA.mo248118_zero {n m a : ℕ} (ha : 0 < a) (L : (Fin n → Fin a) → ℝ)
     (hL : OMA.S_mo_248118.uniformDeletions L) (e e' : Fin n ↪ Fin m) (j : Fin n)
@@ -29,39 +30,39 @@ theorem OMA.mo248118_zero {n m a : ℕ} (ha : 0 < a) (L : (Fin n → Fin a) → 
     ∑ x : Fin m → Fin a, (L (x ∘ e) - 1) * (L (x ∘ e') - 1) = 0 := by
   classical
   have h1 : ∑ x : Fin m → Fin a, ∑ t : Fin a,
-      (L ((Function.update x (e' j) t) ∘ e) - 1) * (L ((Function.update x (e' j) t) ∘ e') - 1)
+      (L ((update x (e' j) t) ∘ e) - 1) * (L ((update x (e' j) t) ∘ e') - 1)
       = (a : ℝ) * ∑ x : Fin m → Fin a, (L (x ∘ e) - 1) * (L (x ∘ e') - 1) :=
     OMA.mo248118_sum_update (e' j) (fun x : Fin m → Fin a => (L (x ∘ e) - 1) * (L (x ∘ e') - 1))
   have h2 : ∀ x : Fin m → Fin a, ∑ t : Fin a,
-      (L ((Function.update x (e' j) t) ∘ e) - 1) * (L ((Function.update x (e' j) t) ∘ e') - 1) = 0 := by
+      (L ((update x (e' j) t) ∘ e) - 1) * (L ((update x (e' j) t) ∘ e') - 1) = 0 := by
     intro x
-    have he : ∀ t, (Function.update x (e' j) t) ∘ e = x ∘ e := by
-      intro t; funext k; simp [Function.comp, Function.update_of_ne (hj k)]
-    have he' : ∀ t, (Function.update x (e' j) t) ∘ e' = Function.update (x ∘ e') j t := by
+    have he : ∀ t, (update x (e' j) t) ∘ e = x ∘ e := by
+      intro t; funext k; simp [comp, update_of_ne (hj k)]
+    have he' : ∀ t, (update x (e' j) t) ∘ e' = update (x ∘ e') j t := by
       intro t; funext k
       by_cases hk : k = j
       · subst hk; simp
-      · simp [Function.comp, Function.update_of_ne hk, Function.update_of_ne (e'.injective.ne hk)]
+      · simp [comp, update_of_ne hk, update_of_ne (e'.injective.ne hk)]
     simp only [he, he']
-    rw [← Finset.mul_sum, Finset.sum_sub_distrib, hL j (x ∘ e')]
+    rw [← mul_sum, sum_sub_distrib, hL j (x ∘ e')]
     simp
-  rw [Finset.sum_congr rfl (fun x _ => h2 x), Finset.sum_const_zero] at h1
+  rw [sum_congr rfl (fun x _ => h2 x), sum_const_zero] at h1
   have ha' : (a : ℝ) ≠ 0 := by exact_mod_cast ha.ne'
   exact (mul_eq_zero.mp h1.symm).resolve_left ha'
 
 theorem OMA.mo248118_card {n m : ℕ} (hn : 0 < n) (e : Fin n ↪ Fin m) :
-    ((Finset.univ : Finset (Fin n ↪ Fin m)).filter (fun e' => ∀ j, ∃ k, e k = e' j)).card ≤ n ^ n := by
+    ((univ : Finset (Fin n ↪ Fin m)).filter (fun e' => ∀ j, ∃ k, e k = e' j)).card ≤ n ^ n := by
   classical
   haveI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-  have h := Finset.card_le_card_of_injOn (s := (Finset.univ : Finset (Fin n ↪ Fin m)).filter
-      (fun e' => ∀ j, ∃ k, e k = e' j)) (t := (Finset.univ : Finset (Fin n → Fin n)))
-      (fun e' => Function.invFun e ∘ e') (fun _ _ => Finset.mem_coe.mpr (Finset.mem_univ _)) (by
+  have h := card_le_card_of_injOn (s := (univ : Finset (Fin n ↪ Fin m)).filter
+      (fun e' => ∀ j, ∃ k, e k = e' j)) (t := (univ : Finset (Fin n → Fin n)))
+      (fun e' => invFun e ∘ e') (fun _ _ => mem_coe.mpr (mem_univ _)) (by
         intro e1 h1 e2 h2 heq
-        simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_setOf_eq] at h1 h2
+        simp only [coe_filter, mem_univ, true_and, Set.mem_setOf_eq] at h1 h2
         ext j
         have hj := congrFun heq j
-        simp only [Function.comp] at hj
-        rw [← Function.invFun_eq (h1 j), ← Function.invFun_eq (h2 j), hj])
+        simp only [comp] at hj
+        rw [← invFun_eq (h1 j), ← invFun_eq (h2 j), hj])
   simpa using h
 
 theorem OMA.solution : type_of% @OMA.S_mo_248118.main := by
@@ -76,9 +77,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_248118.main := by
   have hLle : ∀ y, L y ≤ a := by
     intro y
     have h := hL ⟨0, by omega⟩ y
-    have h2 : L y ≤ ∑ t : Fin a, L (Function.update y ⟨0, by omega⟩ t) := by
-      have := Finset.single_le_sum (f := fun t => L (Function.update y ⟨0, by omega⟩ t))
-        (fun t _ => hL0 _) (Finset.mem_univ (y ⟨0, by omega⟩))
+    have h2 : L y ≤ ∑ t : Fin a, L (update y ⟨0, by omega⟩ t) := by
+      have := single_le_sum (f := fun t => L (update y ⟨0, by omega⟩ t))
+        (fun t _ => hL0 _) (mem_univ (y ⟨0, by omega⟩))
       simpa using this
     rw [h] at h2
     simpa using h2
@@ -131,26 +132,26 @@ theorem OMA.solution : type_of% @OMA.S_mo_248118.main := by
     intro x
     rw [div_sub_one hEpos.ne']
     congr 1
-    simp only [hS, hcE, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
+    simp only [hS, hcE, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, mul_one]
   have hinner : ∀ e : Fin n ↪ Fin (n ^ 4),
       ∑ e' : Fin n ↪ Fin (n ^ 4), ∑ x : Fin (n ^ 4) → Fin a, (L (x ∘ e) - 1) * (L (x ∘ e') - 1)
         ≤ (n:ℝ) ^ n * (cX * (a:ℝ) ^ 2) := by
     intro e
     calc ∑ e' : Fin n ↪ Fin (n ^ 4), ∑ x : Fin (n ^ 4) → Fin a, (L (x ∘ e) - 1) * (L (x ∘ e') - 1)
         ≤ ∑ e' : Fin n ↪ Fin (n ^ 4), (if (∀ j, ∃ k, e k = e' j) then cX * (a:ℝ) ^ 2 else 0) := by
-          apply Finset.sum_le_sum
+          apply sum_le_sum
           intro e' _
           split_ifs with hg
           · calc ∑ x : Fin (n ^ 4) → Fin a, (L (x ∘ e) - 1) * (L (x ∘ e') - 1)
-                ≤ ∑ x : Fin (n ^ 4) → Fin a, (a:ℝ) ^ 2 := Finset.sum_le_sum (fun x _ => hprod _ _)
+                ≤ ∑ x : Fin (n ^ 4) → Fin a, (a:ℝ) ^ 2 := sum_le_sum (fun x _ => hprod _ _)
               _ = cX * (a:ℝ) ^ 2 := by
-                rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+                rw [sum_const, card_univ, nsmul_eq_mul]
           · push_neg at hg
             obtain ⟨j, hj⟩ := hg
             rw [OMA.mo248118_zero ha1 L hL e e' j hj]
-      _ = (((Finset.univ : Finset (Fin n ↪ Fin (n ^ 4))).filter
+      _ = (((univ : Finset (Fin n ↪ Fin (n ^ 4))).filter
               (fun e' => ∀ j, ∃ k, e k = e' j)).card : ℝ) * (cX * (a:ℝ) ^ 2) := by
-          rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+          rw [← sum_filter, sum_const, nsmul_eq_mul]
       _ ≤ (n:ℝ) ^ n * (cX * (a:ℝ) ^ 2) := by
           gcongr
           exact_mod_cast OMA.mo248118_card (by omega) e
@@ -158,22 +159,22 @@ theorem OMA.solution : type_of% @OMA.S_mo_248118.main := by
     have hexp : ∑ x : Fin (n ^ 4) → Fin a, (S x) ^ 2 =
         ∑ e : Fin n ↪ Fin (n ^ 4), ∑ e' : Fin n ↪ Fin (n ^ 4),
           ∑ x : Fin (n ^ 4) → Fin a, (L (x ∘ e) - 1) * (L (x ∘ e') - 1) := by
-      simp only [hS, sq, Finset.sum_mul_sum]
-      rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl (fun e _ => Finset.sum_comm)
+      simp only [hS, sq, sum_mul_sum]
+      rw [sum_comm]
+      exact sum_congr rfl (fun e _ => sum_comm)
     rw [hexp]
     calc ∑ e : Fin n ↪ Fin (n ^ 4), ∑ e' : Fin n ↪ Fin (n ^ 4),
           ∑ x : Fin (n ^ 4) → Fin a, (L (x ∘ e) - 1) * (L (x ∘ e') - 1)
         ≤ ∑ e : Fin n ↪ Fin (n ^ 4), (n:ℝ) ^ n * (cX * (a:ℝ) ^ 2) :=
-          Finset.sum_le_sum (fun e _ => hinner e)
+          sum_le_sum (fun e _ => hinner e)
       _ = cE * ((n:ℝ) ^ n * (cX * (a:ℝ) ^ 2)) := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+          rw [sum_const, card_univ, nsmul_eq_mul]
   set A : ℝ := ∑ x : Fin (n ^ 4) → Fin a, |S x| with hA
-  have hA0 : 0 ≤ A := Finset.sum_nonneg (fun x _ => abs_nonneg _)
+  have hA0 : 0 ≤ A := sum_nonneg (fun x _ => abs_nonneg _)
   have hCS : A ^ 2 ≤ cX * ∑ x : Fin (n ^ 4) → Fin a, (S x) ^ 2 := by
-    have := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin (n ^ 4) → Fin a)))
+    have := sq_sum_le_card_mul_sum_sq (s := (univ : Finset (Fin (n ^ 4) → Fin a)))
       (f := fun x => |S x|)
-    simp only [sq_abs, Finset.card_univ] at this
+    simp only [sq_abs, card_univ] at this
     exact this
   have hA2 : A ^ 2 ≤ (cX * cE / (n:ℝ) ^ r) ^ 2 := by
     have hnr : (0:ℝ) < (n:ℝ) ^ (2 * r) := by positivity
@@ -191,8 +192,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_248118.main := by
     rwa [le_div_iff₀ (by positivity)] at hAle
   unfold OMA.S_mo_248118.shuffledTV
   simp only [Fintype.expect_eq_sum_div_card]
-  rw [Finset.sum_congr rfl (fun x _ => by rw [hSx x])]
+  rw [sum_congr rfl (fun x _ => by rw [hSx x])]
   simp only [abs_div, abs_of_pos hEpos]
-  rw [← Finset.sum_div, ← hA]
+  rw [← sum_div, ← hA]
   rw [div_div, div_div, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith
