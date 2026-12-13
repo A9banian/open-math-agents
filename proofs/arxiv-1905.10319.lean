@@ -1,5 +1,5 @@
 import OMAStatements.S_arxiv_1905_10319
-import Mathlib
+open Multiset
 
 -- Lemma 5.1 of arXiv:1905.10319. A decomposition of the indicator of [i, i+n+1] into positive roots
 -- has exactly one root containing the last simple root. Either that root is the simple root itself
@@ -15,7 +15,7 @@ def I (r a b : ℕ) : Fin r → ℕ := fun t => if a ≤ (t : ℕ) ∧ (t : ℕ)
 
 /-- Decompositions of the indicator of [i, i+n] into exactly k positive roots. -/
 def S (r i n k : ℕ) : Set (Multiset (Fin r → ℕ)) :=
-  {s | (∀ x ∈ s, IsPositiveRoot r x) ∧ s.sum = I r i (i + n) ∧ Multiset.card s = k}
+  {s | (∀ x ∈ s, IsPositiveRoot r x) ∧ s.sum = I r i (i + n) ∧ card s = k}
 
 /-- Lengthen by e the roots that contain position q. -/
 def β {r : ℕ} (q : Fin r) (e : Fin r → ℕ) (x : Fin r → ℕ) : Fin r → ℕ :=
@@ -50,7 +50,7 @@ theorem H1 (r i m : ℕ) (x : Fin r → ℕ) (hx : IsPositiveRoot r x) (hle : x 
     split_ifs at hb <;> omega
 
 theorem le_of_mem (r : ℕ) (s : Multiset (Fin r → ℕ)) (x : Fin r → ℕ) (hx : x ∈ s) : x ≤ s.sum :=
-  Multiset.single_le_sum (fun _ _ => by simp) x hx
+  single_le_sum (fun _ _ => by simp) x hx
 
 theorem L (r : ℕ) (s : Multiset (Fin r → ℕ)) (q : Fin r) (h : s.sum q = 1) :
     ∃ x0 s', s = x0 ::ₘ s' ∧ x0 q = 1 ∧ ∀ y ∈ s', y q = 0 := by
@@ -63,13 +63,13 @@ theorem L (r : ℕ) (s : Multiset (Fin r → ℕ)) (q : Fin r) (h : s.sum q = 1)
       have := map_multiset_sum (Pi.evalAddMonoidHom (fun _ : Fin r => ℕ) q) s
       simp only [Pi.evalAddMonoidHom_apply] at this
       rw [this]
-      refine Multiset.sum_eq_zero fun y hy => ?_
-      obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.1 hy
+      refine sum_eq_zero fun y hy => ?_
+      obtain ⟨x, hx, rfl⟩ := mem_map.1 hy
       exact hcon x hx
     omega
   obtain ⟨x0, hx0, hne⟩ := hx
-  obtain ⟨s', rfl⟩ := Multiset.exists_cons_of_mem hx0
-  rw [Multiset.sum_cons, Pi.add_apply] at h
+  obtain ⟨s', rfl⟩ := exists_cons_of_mem hx0
+  rw [sum_cons, Pi.add_apply] at h
   refine ⟨x0, s', rfl, by omega, fun y hy => ?_⟩
   have : y q ≤ s'.sum q := le_of_mem r s' y hy q
   omega
@@ -77,7 +77,7 @@ theorem L (r : ℕ) (s : Multiset (Fin r → ℕ)) (q : Fin r) (h : s.sum q = 1)
 theorem S_zero (r i n : ℕ) (h : i + n < r) : S r i n 0 = ∅ := by
   refine Set.eq_empty_of_forall_notMem fun s hs => ?_
   obtain ⟨-, hsum, hcard⟩ := hs
-  rw [Multiset.card_eq_zero] at hcard
+  rw [card_eq_zero] at hcard
   subst hcard
   have := congrFun hsum ⟨i, by omega⟩
   simp [I] at this
@@ -86,7 +86,7 @@ theorem step (r i n : ℕ) (q p : Fin r) (hq : (q : ℕ) = i + n) (hp : (p : ℕ
     (k : ℕ) :
     S r i (n + 1) (k + 1) =
       (fun s => I r (i + n + 1) (i + n + 1) ::ₘ s) '' S r i n k ∪
-        Multiset.map (β q (I r (i + n + 1) (i + n + 1))) '' S r i n (k + 1) := by
+        map (β q (I r (i + n + 1) (i + n + 1))) '' S r i n (k + 1) := by
   have hr : i + n + 1 < r := hp ▸ p.2
   set e := I r (i + n + 1) (i + n + 1) with he
   ext s
@@ -94,16 +94,16 @@ theorem step (r i n : ℕ) (q p : Fin r) (hq : (q : ℕ) = i + n) (hp : (p : ℕ
   · rintro ⟨hpos, hsum, hcard⟩
     have hsp : s.sum p = 1 := by rw [hsum]; simp only [I]; rw [if_pos (by omega)]
     obtain ⟨x0, s', rfl, hx0, hs'⟩ := L r s p hsp
-    have hx0le : x0 ≤ I r i (i + (n + 1)) := hsum ▸ le_of_mem r _ x0 (Multiset.mem_cons_self _ _)
+    have hx0le : x0 ≤ I r i (i + (n + 1)) := hsum ▸ le_of_mem r _ x0 (mem_cons_self _ _)
     obtain ⟨a, b, hia, hab, hb, hbr, rfl⟩ :=
-      H1 r i _ x0 (hpos x0 (Multiset.mem_cons_self _ _)) hx0le
+      H1 r i _ x0 (hpos x0 (mem_cons_self _ _)) hx0le
     have hb' : b = i + n + 1 := by
       simp only [I] at hx0
       split_ifs at hx0; omega
     subst hb'
-    rw [Multiset.sum_cons] at hsum
-    rw [Multiset.card_cons] at hcard
-    have hpos' : ∀ x ∈ s', IsPositiveRoot r x := fun x hx => hpos x (Multiset.mem_cons_of_mem hx)
+    rw [sum_cons] at hsum
+    rw [card_cons] at hcard
+    have hpos' : ∀ x ∈ s', IsPositiveRoot r x := fun x hx => hpos x (mem_cons_of_mem hx)
     by_cases ha : a = i + n + 1
     · subst ha
       left
@@ -117,85 +117,85 @@ theorem step (r i n : ℕ) (q p : Fin r) (hq : (q : ℕ) = i + n) (hp : (p : ℕ
         exact add_right_cancel hsum
       refine ⟨I r a (i + n) ::ₘ s', ⟨?_, ?_, ?_⟩, ?_⟩
       · intro x hx
-        rcases Multiset.mem_cons.1 hx with rfl | hx
+        rcases mem_cons.1 hx with rfl | hx
         · exact posI r a (i + n) (by omega) (by omega)
         · exact hpos' x hx
-      · rw [Multiset.sum_cons, hsum']
-      · rw [Multiset.card_cons]; omega
+      · rw [sum_cons, hsum']
+      · rw [card_cons]; omega
       · have hs0 : s'.sum q = 0 := by
           have := congrFun hsum' q
           simp only [Pi.add_apply, I] at this
           rw [if_pos (by omega), if_pos (by omega)] at this
           omega
         have hmap : s'.map (β q e) = s' := by
-          conv_rhs => rw [← Multiset.map_id s']
-          refine Multiset.map_congr rfl fun y hy => ?_
+          conv_rhs => rw [← map_id s']
+          refine map_congr rfl fun y hy => ?_
           have : y q ≤ s'.sum q := le_of_mem r s' y hy q
           simp [β, show y q = 0 by omega]
         have hβ : β q e (I r a (i + n)) = I r a (i + n + 1) := by
           have : I r a (i + n) q = 1 := by simp only [I]; rw [if_pos (by omega)]
           rw [I_succ r a (i + n) (by omega)]
           simp [β, this, he]
-        show Multiset.map (β q e) (I r a (i + n) ::ₘ s') = _
-        rw [Multiset.map_cons, hmap, hβ]
+        show map (β q e) (I r a (i + n) ::ₘ s') = _
+        rw [map_cons, hmap, hβ]
   · rintro (⟨s, ⟨hpos, hsum, hcard⟩, rfl⟩ | ⟨s, ⟨hpos, hsum, hcard⟩, rfl⟩)
     · refine ⟨?_, ?_, ?_⟩
       · intro x hx
-        rcases Multiset.mem_cons.1 hx with rfl | hx
+        rcases mem_cons.1 hx with rfl | hx
         · exact posI r _ _ le_rfl hr
         · exact hpos x hx
-      · rw [Multiset.sum_cons, hsum, show i + (n + 1) = i + n + 1 from rfl,
+      · rw [sum_cons, hsum, show i + (n + 1) = i + n + 1 from rfl,
           I_succ r i (i + n) (by omega), add_comm]
-      · rw [Multiset.card_cons, hcard]
+      · rw [card_cons, hcard]
     · have hsq : s.sum q = 1 := by rw [hsum]; simp only [I]; rw [if_pos (by omega)]
       obtain ⟨x0, s', rfl, hx0, hs'⟩ := L r s q hsq
-      have hx0le : x0 ≤ I r i (i + n) := hsum ▸ le_of_mem r _ x0 (Multiset.mem_cons_self _ _)
+      have hx0le : x0 ≤ I r i (i + n) := hsum ▸ le_of_mem r _ x0 (mem_cons_self _ _)
       obtain ⟨a, b, hia, hab, hb, hbr, rfl⟩ :=
-        H1 r i _ x0 (hpos x0 (Multiset.mem_cons_self _ _)) hx0le
+        H1 r i _ x0 (hpos x0 (mem_cons_self _ _)) hx0le
       have hb' : b = i + n := by
         simp only [I] at hx0
         split_ifs at hx0; omega
       subst hb'
       have hmap : s'.map (β q e) = s' := by
-        conv_rhs => rw [← Multiset.map_id s']
-        refine Multiset.map_congr rfl fun y hy => ?_
+        conv_rhs => rw [← map_id s']
+        refine map_congr rfl fun y hy => ?_
         simp [β, hs' y hy]
       have hβ : β q e (I r a (i + n)) = I r a (i + n + 1) := by
         rw [I_succ r a (i + n) (by omega)]
         simp [β, hx0, he]
-      show Multiset.map (β q e) (I r a (i + n) ::ₘ s') ∈ S r i (n + 1) (k + 1)
-      rw [Multiset.map_cons, hmap, hβ]
-      rw [Multiset.sum_cons] at hsum
-      rw [Multiset.card_cons] at hcard
+      show map (β q e) (I r a (i + n) ::ₘ s') ∈ S r i (n + 1) (k + 1)
+      rw [map_cons, hmap, hβ]
+      rw [sum_cons] at hsum
+      rw [card_cons] at hcard
       refine ⟨?_, ?_, ?_⟩
       · intro x hx
-        rcases Multiset.mem_cons.1 hx with rfl | hx
+        rcases mem_cons.1 hx with rfl | hx
         · exact posI r _ _ (by omega) hr
-        · exact hpos x (Multiset.mem_cons_of_mem hx)
-      · rw [Multiset.sum_cons, show i + (n + 1) = i + n + 1 from rfl,
+        · exact hpos x (mem_cons_of_mem hx)
+      · rw [sum_cons, show i + (n + 1) = i + n + 1 from rfl,
           I_succ r a (i + n) (by omega), I_succ r i (i + n) (by omega), ← hsum, add_right_comm]
-      · rw [Multiset.card_cons, hcard]
+      · rw [card_cons, hcard]
 
 theorem base (r i k : ℕ) (h : i < r) (s : Multiset (Fin r → ℕ)) (hs : s ∈ S r i 0 k) :
     s = {I r i i} ∧ k = 1 := by
   obtain ⟨hpos, hsum, hcard⟩ := hs
   have hsq : s.sum ⟨i, h⟩ = 1 := by rw [hsum]; simp [I]
   obtain ⟨x0, s', rfl, hx0, hs'⟩ := L r s _ hsq
-  have hx0le : x0 ≤ I r i (i + 0) := hsum ▸ le_of_mem r _ x0 (Multiset.mem_cons_self _ _)
-  obtain ⟨a, b, hia, hab, hb, hbr, rfl⟩ := H1 r i _ x0 (hpos x0 (Multiset.mem_cons_self _ _)) hx0le
+  have hx0le : x0 ≤ I r i (i + 0) := hsum ▸ le_of_mem r _ x0 (mem_cons_self _ _)
+  obtain ⟨a, b, hia, hab, hb, hbr, rfl⟩ := H1 r i _ x0 (hpos x0 (mem_cons_self _ _)) hx0le
   obtain rfl : i = a := by omega
   obtain rfl : i = b := by omega
-  rw [Multiset.sum_cons, add_zero] at hsum
+  rw [sum_cons, add_zero] at hsum
   have hs0 : s'.sum = 0 := by
     have h2 : I r i i + s'.sum = I r i i + 0 := by rw [hsum, add_zero]
     exact add_left_cancel h2
   have hs'0 : s' = 0 := by
-    refine Multiset.eq_zero_of_forall_notMem fun y hy => ?_
+    refine eq_zero_of_forall_notMem fun y hy => ?_
     have hy1 := le_of_mem r s' y hy
     rw [hs0] at hy1
     have hy0 : y ≤ I r i i := le_trans hy1 (fun _ => Nat.zero_le _)
     obtain ⟨c, d, hc, hcd, hd, hdr, rfl⟩ :=
-      H1 r i _ y (hpos y (Multiset.mem_cons_of_mem hy)) hy0
+      H1 r i _ y (hpos y (mem_cons_of_mem hy)) hy0
     have h3 : I r c d ⟨c, by omega⟩ ≤ 0 := hy1 ⟨c, by omega⟩
     simp [I, hcd] at h3
   subst hs'0
@@ -218,7 +218,7 @@ theorem count (r i : ℕ) : ∀ n : ℕ, i + n < r → ∀ k : ℕ,
         · rintro rfl
           refine ⟨?_, by simp, by simp⟩
           intro x hx
-          rw [Multiset.mem_singleton] at hx
+          rw [mem_singleton] at hx
           subst hx
           exact posI r i i le_rfl (by omega)
       rw [this]
@@ -254,13 +254,13 @@ theorem count (r i : ℕ) : ∀ n : ℕ, i + n < r → ∀ k : ℕ,
         simp only [I] at this
         rw [if_neg (by omega)] at this
         omega
-      have hinj : Set.InjOn (Multiset.map (β q e)) (S r i n (k + 1)) := by
+      have hinj : Set.InjOn (map (β q e)) (S r i n (k + 1)) := by
         have hleft : ∀ s ∈ S r i n (k + 1),
             (s.map (β q e)).map (fun x => Function.update x p 0) = s := by
           intro s hs
-          rw [Multiset.map_map]
-          conv_rhs => rw [← Multiset.map_id s]
-          refine Multiset.map_congr rfl fun x hx => ?_
+          rw [map_map]
+          conv_rhs => rw [← map_id s]
+          refine map_congr rfl fun x hx => ?_
           have hxp := hzero _ s hs x hx
           funext t
           simp only [Function.comp_apply, β, id]
@@ -276,13 +276,13 @@ theorem count (r i : ℕ) : ∀ n : ℕ, i + n < r → ∀ k : ℕ,
         intro s hs t ht hst
         rw [← hleft s hs, ← hleft t ht, hst]
       have hdisj : Disjoint ((fun s => e ::ₘ s) '' S r i n k)
-          (Multiset.map (β q e) '' S r i n (k + 1)) := by
+          (map (β q e) '' S r i n (k + 1)) := by
         rw [Set.disjoint_left]
         rintro _ ⟨s1, -, rfl⟩ ⟨s2, hs2, h12⟩
-        have hmem : e ∈ Multiset.map (β q e) s2 := by
+        have hmem : e ∈ map (β q e) s2 := by
           rw [h12]
-          exact Multiset.mem_cons_self _ _
-        obtain ⟨x, hx, hxe⟩ := Multiset.mem_map.1 hmem
+          exact mem_cons_self _ _
+        obtain ⟨x, hx, hxe⟩ := mem_map.1 hmem
         have hxp := hzero _ s2 hs2 x hx
         have hep : e p = 1 := by simp only [he, I]; rw [if_pos (by omega)]
         simp only [β] at hxe
@@ -295,7 +295,7 @@ theorem count (r i : ℕ) : ∀ n : ℕ, i + n < r → ∀ k : ℕ,
           exact hx0 (by rw [hx00]; rfl)
       refine ⟨(hf1.image _).union (hf2.image _), ?_⟩
       rw [Set.ncard_union_eq hdisj (hf1.image _) (hf2.image _),
-        Set.ncard_image_of_injective _ (fun a b hab => (Multiset.cons_inj_right _).1 hab),
+        Set.ncard_image_of_injective _ (fun a b hab => (cons_inj_right _).1 hab),
         Set.InjOn.ncard_image hinj, hc1, hc2]
       cases k with
       | zero => simp
