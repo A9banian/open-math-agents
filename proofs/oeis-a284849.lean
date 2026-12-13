@@ -1,5 +1,5 @@
 import OMAStatements.S_oeis_a284849
-import Mathlib
+open Complex
 
 -- Problem: A284849: Number of zeros strictly inside the unit circle of the Bernoulli polynomial B(n,x).
 -- Upstream: formal-conjectures statements/oeis-a284849.lean:0 (declaration OMA.S_oeis_a284849.main)
@@ -80,36 +80,36 @@ lemma g_bound (m : ℕ) : |g m - Real.cos ((m : ℝ) * (Real.pi / 2))| ≤ 4 / 2
 
 lemma hasSum_cos (n : ℕ) (w : ℂ) :
     HasSum (fun k : ℕ => w ^ k / k.factorial * ((Real.cos (((n : ℝ) - k) * (Real.pi / 2)) : ℝ) : ℂ))
-      (Complex.cos (w - n * (Real.pi / 2))) := by
-  have e1 := (NormedSpace.expSeries_div_hasSum_exp (Complex.I * w)).mul_right
-    (Complex.exp (-(n * (Real.pi / 2)) * Complex.I) / 2)
-  have e2 := (NormedSpace.expSeries_div_hasSum_exp (-Complex.I * w)).mul_right
-    (Complex.exp ((n * (Real.pi / 2)) * Complex.I) / 2)
+      (cos (w - n * (Real.pi / 2))) := by
+  have e1 := (NormedSpace.expSeries_div_hasSum_exp (I * w)).mul_right
+    (exp (-(n * (Real.pi / 2)) * I) / 2)
+  have e2 := (NormedSpace.expSeries_div_hasSum_exp (-I * w)).mul_right
+    (exp ((n * (Real.pi / 2)) * I) / 2)
   have e := e1.add e2
-  rw [← Complex.exp_eq_exp_ℂ] at e
-  have hcos : Complex.cos (w - n * (Real.pi / 2)) =
-      Complex.exp (Complex.I * w) * (Complex.exp (-(n * (Real.pi / 2)) * Complex.I) / 2) +
-      Complex.exp (-Complex.I * w) * (Complex.exp ((n * (Real.pi / 2)) * Complex.I) / 2) := by
-    have h1 : Complex.exp ((w - n * (Real.pi / 2)) * Complex.I) =
-        Complex.exp (Complex.I * w) * Complex.exp (-(n * (Real.pi / 2)) * Complex.I) := by
-      rw [← Complex.exp_add]; congr 1; ring
-    have h2 : Complex.exp (-(w - n * (Real.pi / 2)) * Complex.I) =
-        Complex.exp (-Complex.I * w) * Complex.exp ((n * (Real.pi / 2)) * Complex.I) := by
-      rw [← Complex.exp_add]; congr 1; ring
-    rw [Complex.cos, h1, h2]; ring
+  rw [← exp_eq_exp_ℂ] at e
+  have hcos : cos (w - n * (Real.pi / 2)) =
+      exp (I * w) * (exp (-(n * (Real.pi / 2)) * I) / 2) +
+      exp (-I * w) * (exp ((n * (Real.pi / 2)) * I) / 2) := by
+    have h1 : exp ((w - n * (Real.pi / 2)) * I) =
+        exp (I * w) * exp (-(n * (Real.pi / 2)) * I) := by
+      rw [← exp_add]; congr 1; ring
+    have h2 : exp (-(w - n * (Real.pi / 2)) * I) =
+        exp (-I * w) * exp ((n * (Real.pi / 2)) * I) := by
+      rw [← exp_add]; congr 1; ring
+    rw [cos, h1, h2]; ring
   rw [hcos]
   refine Eq.mpr (congrArg (fun f : ℕ → ℂ => HasSum f _) (funext fun k => ?_)) e
-  have h1 : Complex.I ^ k = Complex.exp (k * (Real.pi / 2 * Complex.I)) := by
-    rw [Complex.exp_nat_mul, Complex.exp_pi_div_two_mul_I]
-  have h2 : (-Complex.I) ^ k = Complex.exp (k * (-(Real.pi / 2 * Complex.I))) := by
-    rw [Complex.exp_nat_mul, Complex.exp_neg, Complex.exp_pi_div_two_mul_I, Complex.inv_I]
-  rw [Complex.ofReal_cos, Complex.cos, mul_pow, mul_pow, h1, h2]
-  have h3 : Complex.exp (((((n : ℝ) - k) * (Real.pi / 2) : ℝ) : ℂ) * Complex.I) =
-      Complex.exp (k * (-(Real.pi / 2 * Complex.I))) * Complex.exp ((n * (Real.pi / 2)) * Complex.I) := by
-    rw [← Complex.exp_add]; congr 1; push_cast; ring
-  have h4 : Complex.exp (-(((((n : ℝ) - k) * (Real.pi / 2) : ℝ) : ℂ)) * Complex.I) =
-      Complex.exp (k * ((Real.pi / 2 * Complex.I))) * Complex.exp (-(n * (Real.pi / 2)) * Complex.I) := by
-    rw [← Complex.exp_add]; congr 1; push_cast; ring
+  have h1 : I ^ k = exp (k * (Real.pi / 2 * I)) := by
+    rw [exp_nat_mul, exp_pi_div_two_mul_I]
+  have h2 : (-I) ^ k = exp (k * (-(Real.pi / 2 * I))) := by
+    rw [exp_nat_mul, exp_neg, exp_pi_div_two_mul_I, inv_I]
+  rw [ofReal_cos, cos, mul_pow, mul_pow, h1, h2]
+  have h3 : exp (((((n : ℝ) - k) * (Real.pi / 2) : ℝ) : ℂ) * I) =
+      exp (k * (-(Real.pi / 2 * I))) * exp ((n * (Real.pi / 2)) * I) := by
+    rw [← exp_add]; congr 1; push_cast; ring
+  have h4 : exp (-(((((n : ℝ) - k) * (Real.pi / 2) : ℝ) : ℂ)) * I) =
+      exp (k * ((Real.pi / 2 * I))) * exp (-(n * (Real.pi / 2)) * I) := by
+    rw [← exp_add]; congr 1; push_cast; ring
   rw [h3, h4]; ring
 
 noncomputable def F (n : ℕ) (z : ℂ) : ℂ :=
@@ -133,7 +133,7 @@ lemma F_sum (n : ℕ) (z : ℂ) :
   field_simp
 
 lemma F_approx (n : ℕ) (z : ℂ) :
-    ‖F n z - Complex.cos (2 * Real.pi * z - n * (Real.pi / 2))‖ ≤ 4 / 2 ^ n * Real.exp (2 * ‖2 * Real.pi * z‖) := by
+    ‖F n z - cos (2 * Real.pi * z - n * (Real.pi / 2))‖ ≤ 4 / 2 ^ n * Real.exp (2 * ‖2 * Real.pi * z‖) := by
   set w := 2 * Real.pi * z with hw
   have hF : HasSum (fun k : ℕ => if k ∈ range (n + 1) then w ^ k / k.factorial * ((g (n - k) : ℝ) : ℂ) else 0) (F n z) := by
     rw [F_sum]
@@ -146,8 +146,8 @@ lemma F_approx (n : ℕ) (z : ℂ) :
   refine (hF.sub (hasSum_cos n w)).norm_le_of_bounded hb fun k => ?_
   by_cases hk : k ∈ range (n + 1)
   · have hk' : k ≤ n := by simpa [Nat.lt_succ_iff] using hk
-    rw [if_pos hk, ← mul_sub, ← Complex.ofReal_sub, norm_mul, norm_div, norm_pow, Complex.norm_natCast,
-      Complex.norm_real, Real.norm_eq_abs]
+    rw [if_pos hk, ← mul_sub, ← ofReal_sub, norm_mul, norm_div, norm_pow, norm_natCast,
+      norm_real, Real.norm_eq_abs]
     have := g_bound (n - k)
     rw [Nat.cast_sub hk'] at this
     have e : (4 : ℝ) / 2 ^ n * ((2 * ‖w‖) ^ k / k.factorial) = ‖w‖ ^ k / k.factorial * (4 / 2 ^ (n - k)) := by
@@ -155,8 +155,8 @@ lemma F_approx (n : ℕ) (z : ℂ) :
       rw [this, mul_pow]; field_simp
     rw [e]; gcongr
   · have hk' : n ≤ k := by simp at hk; omega
-    rw [if_neg hk, zero_sub, norm_neg, norm_mul, norm_div, norm_pow, Complex.norm_natCast,
-      Complex.norm_real, Real.norm_eq_abs]
+    rw [if_neg hk, zero_sub, norm_neg, norm_mul, norm_div, norm_pow, norm_natCast,
+      norm_real, Real.norm_eq_abs]
     have h2 : (2 : ℝ) ^ n ≤ 2 ^ k := pow_le_pow_right₀ (by norm_num) hk'
     have e : (4 : ℝ) / 2 ^ n * ((2 * ‖w‖) ^ k / k.factorial) = ‖w‖ ^ k / k.factorial * (4 * (2 ^ k / 2 ^ n)) := by
       rw [mul_pow]; field_simp
@@ -166,29 +166,29 @@ lemma F_approx (n : ℕ) (z : ℂ) :
     linarith [Real.abs_cos_le_one (((n : ℝ) - k) * (Real.pi / 2))]
 
 
-lemma csin_shift (x : ℂ) (m : ℤ) : Complex.sin (x + m * Real.pi) = (-1) ^ m * Complex.sin x := by
-  have h1 : Complex.sin (m * Real.pi) = 0 := by
-    rw [show (m * Real.pi : ℂ) = ((m * Real.pi : ℝ) : ℂ) by push_cast; ring, ← Complex.ofReal_sin, Real.sin_int_mul_pi]
+lemma csin_shift (x : ℂ) (m : ℤ) : sin (x + m * Real.pi) = (-1) ^ m * sin x := by
+  have h1 : sin (m * Real.pi) = 0 := by
+    rw [show (m * Real.pi : ℂ) = ((m * Real.pi : ℝ) : ℂ) by push_cast; ring, ← ofReal_sin, Real.sin_int_mul_pi]
     rfl
-  have h2 : Complex.cos (m * Real.pi) = (-1) ^ m := by
-    rw [show (m * Real.pi : ℂ) = ((m * Real.pi : ℝ) : ℂ) by push_cast; ring, ← Complex.ofReal_cos, Real.cos_int_mul_pi]
+  have h2 : cos (m * Real.pi) = (-1) ^ m := by
+    rw [show (m * Real.pi : ℂ) = ((m * Real.pi : ℝ) : ℂ) by push_cast; ring, ← ofReal_cos, Real.cos_int_mul_pi]
     push_cast; rfl
-  rw [Complex.sin_add, h1, h2]; ring
+  rw [sin_add, h1, h2]; ring
 
-lemma ccos_shift (x : ℂ) (m : ℤ) : Complex.cos (x + m * Real.pi) = (-1) ^ m * Complex.cos x := by
-  have h1 : Complex.sin (m * Real.pi) = 0 := by
-    rw [show (m * Real.pi : ℂ) = ((m * Real.pi : ℝ) : ℂ) by push_cast; ring, ← Complex.ofReal_sin, Real.sin_int_mul_pi]
+lemma ccos_shift (x : ℂ) (m : ℤ) : cos (x + m * Real.pi) = (-1) ^ m * cos x := by
+  have h1 : sin (m * Real.pi) = 0 := by
+    rw [show (m * Real.pi : ℂ) = ((m * Real.pi : ℝ) : ℂ) by push_cast; ring, ← ofReal_sin, Real.sin_int_mul_pi]
     rfl
-  have h2 : Complex.cos (m * Real.pi) = (-1) ^ m := by
-    rw [show (m * Real.pi : ℂ) = ((m * Real.pi : ℝ) : ℂ) by push_cast; ring, ← Complex.ofReal_cos, Real.cos_int_mul_pi]
+  have h2 : cos (m * Real.pi) = (-1) ^ m := by
+    rw [show (m * Real.pi : ℂ) = ((m * Real.pi : ℝ) : ℂ) by push_cast; ring, ← ofReal_cos, Real.cos_int_mul_pi]
     push_cast; rfl
-  rw [Complex.cos_add, h1, h2]; ring
+  rw [cos_add, h1, h2]; ring
 
 lemma F_close (n : ℕ) (hn : 63 ≤ n) (z : ℂ) (hz : ‖z‖ ≤ 11 / 10) :
-    ‖F n z - Complex.cos (2 * Real.pi * z - n * (Real.pi / 2))‖ ≤ 1 / 1000 := by
+    ‖F n z - cos (2 * Real.pi * z - n * (Real.pi / 2))‖ ≤ 1 / 1000 := by
   refine (F_approx n z).trans ?_
   have h1 : 2 * ‖2 * Real.pi * z‖ ≤ 14 := by
-    rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
+    rw [norm_mul, norm_mul, norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
     norm_num
     nlinarith [Real.pi_lt_d2, Real.pi_pos, norm_nonneg z]
   have h2 : Real.exp (2 * ‖2 * Real.pi * z‖) ≤ 3 ^ 14 := by
@@ -199,21 +199,21 @@ lemma F_close (n : ℕ) (hn : 63 ≤ n) (z : ℂ) (hz : ‖z‖ ≤ 11 / 10) :
   calc (4 : ℝ) / 2 ^ n * Real.exp (2 * ‖2 * Real.pi * z‖) ≤ 4 / 2 ^ 63 * 3 ^ 14 := by gcongr
     _ ≤ 1 / 1000 := by norm_num
 
-lemma small_sin (t : ℂ) (ha : |t.re| ≤ Real.pi / 2) (h : ‖Complex.sin t‖ ≤ 1 / 1000) : ‖t‖ ≤ 1 / 100 := by
-  have hs := Complex.sin_eq t
-  have hs' : Complex.sin t = ((Real.sin t.re * Real.cosh t.im : ℝ) : ℂ) +
-      ((Real.cos t.re * Real.sinh t.im : ℝ) : ℂ) * Complex.I := by
+lemma small_sin (t : ℂ) (ha : |t.re| ≤ Real.pi / 2) (h : ‖sin t‖ ≤ 1 / 1000) : ‖t‖ ≤ 1 / 100 := by
+  have hs := sin_eq t
+  have hs' : sin t = ((Real.sin t.re * Real.cosh t.im : ℝ) : ℂ) +
+      ((Real.cos t.re * Real.sinh t.im : ℝ) : ℂ) * I := by
     rw [hs]; push_cast; rfl
-  have hre : (Complex.sin t).re = Real.sin t.re * Real.cosh t.im := by
+  have hre : (sin t).re = Real.sin t.re * Real.cosh t.im := by
     rw [hs']
-    simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
+    simp only [add_re, mul_re, ofReal_re, ofReal_im, I_re, I_im]
     ring
-  have him : (Complex.sin t).im = Real.cos t.re * Real.sinh t.im := by
+  have him : (sin t).im = Real.cos t.re * Real.sinh t.im := by
     rw [hs']
-    simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
+    simp only [add_im, mul_im, ofReal_re, ofReal_im, I_re, I_im]
     ring
-  have h1 := (Complex.abs_re_le_norm (Complex.sin t)).trans h
-  have h2 := (Complex.abs_im_le_norm (Complex.sin t)).trans h
+  have h1 := (abs_re_le_norm (sin t)).trans h
+  have h2 := (abs_im_le_norm (sin t)).trans h
   rw [hre, abs_mul, abs_of_pos (Real.cosh_pos _)] at h1
   rw [him, abs_mul] at h2
   have h3 : |Real.sin t.re| ≤ 1 / 1000 := by
@@ -232,9 +232,9 @@ lemma small_sin (t : ℂ) (ha : |t.re| ≤ Real.pi / 2) (h : ‖Complex.sin t‖
     refine le_trans ?_ h7
     rw [Real.abs_sinh]
     exact Real.self_le_sinh_iff.mpr (abs_nonneg _)
-  linarith [Complex.norm_le_abs_re_add_abs_im t]
+  linarith [norm_le_abs_re_add_abs_im t]
 
-lemma localize (n : ℕ) (z : ℂ) (h : ‖Complex.cos (2 * Real.pi * z - n * (Real.pi / 2))‖ ≤ 1 / 1000) :
+lemma localize (n : ℕ) (z : ℂ) (h : ‖cos (2 * Real.pi * z - n * (Real.pi / 2))‖ ≤ 1 / 1000) :
     ∃ m : ℤ, ‖z - (((n : ℤ) + 1 + 2 * m : ℤ) : ℂ) / 4‖ ≤ 1 / 100 := by
   set u : ℂ := 2 * Real.pi * z - n * (Real.pi / 2) with hu
   set j : ℤ := round ((u.re - Real.pi / 2) / Real.pi) with hj
@@ -243,7 +243,7 @@ lemma localize (n : ℕ) (z : ℂ) (h : ‖Complex.cos (2 * Real.pi * z - n * (R
   have hre : t.re = u.re - Real.pi / 2 - j * Real.pi := by
     rw [ht, show ((Real.pi : ℂ) / 2) = ((Real.pi / 2 : ℝ) : ℂ) by push_cast; ring,
       show ((j : ℂ) * Real.pi) = (((j : ℝ) * Real.pi : ℝ) : ℂ) by push_cast; ring]
-    rw [Complex.sub_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_re]
+    rw [sub_re, sub_re, ofReal_re, ofReal_re]
   have ha : |t.re| ≤ Real.pi / 2 := by
     have h1 := abs_sub_round ((u.re - Real.pi / 2) / Real.pi)
     rw [← hj] at h1
@@ -251,16 +251,16 @@ lemma localize (n : ℕ) (z : ℂ) (h : ‖Complex.cos (2 * Real.pi * z - n * (R
       rw [hre]; field_simp
     rw [this, abs_mul, abs_of_pos Real.pi_pos]
     nlinarith [Real.pi_pos]
-  have hsin : ‖Complex.sin t‖ = ‖Complex.cos u‖ := by
+  have hsin : ‖sin t‖ = ‖cos u‖ := by
     have : u = t + j * Real.pi + Real.pi / 2 := by rw [ht]; ring
-    rw [this, Complex.cos_add_pi_div_two, norm_neg, csin_shift, norm_mul, norm_zpow]
+    rw [this, cos_add_pi_div_two, norm_neg, csin_shift, norm_mul, norm_zpow]
     simp
   have h3 := small_sin t ha (hsin ▸ h)
   have h4 : z - (((n : ℤ) + 1 + 2 * j : ℤ) : ℂ) / 4 = t / (2 * Real.pi) := by
     have hp : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
     rw [ht, hu]; push_cast; field_simp; ring
-  rw [h4, norm_div, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
-    Complex.norm_ofNat, div_le_iff₀ (by positivity)]
+  rw [h4, norm_div, norm_mul, norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
+    norm_ofNat, div_le_iff₀ (by positivity)]
   nlinarith [Real.pi_gt_three]
 
 lemma F_deriv (n : ℕ) (hn : 1 ≤ n) (z : ℂ) : HasDerivAt (F n) (2 * Real.pi * F (n - 1) z) z := by
@@ -275,17 +275,17 @@ lemma F_deriv (n : ℕ) (hn : 1 ≤ n) (z : ℂ) : HasDerivAt (F n) (2 * Real.pi
   simp
   field_simp
 
-lemma cos_near (v : ℂ) (hv : ‖v‖ ≤ 1 / 10) : ‖Complex.cos v - 1‖ ≤ 1 / 100 := by
-  have h1 := Complex.norm_exp_sub_one_sub_id_le (x := v * Complex.I) (by simp; linarith)
-  have h2 := Complex.norm_exp_sub_one_sub_id_le (x := -v * Complex.I) (by simp; linarith)
-  have e : Complex.cos v - 1 = ((Complex.exp (v * Complex.I) - 1 - v * Complex.I) +
-      (Complex.exp (-v * Complex.I) - 1 - -v * Complex.I)) / 2 := by
-    rw [Complex.cos]; ring
+lemma cos_near (v : ℂ) (hv : ‖v‖ ≤ 1 / 10) : ‖cos v - 1‖ ≤ 1 / 100 := by
+  have h1 := norm_exp_sub_one_sub_id_le (x := v * I) (by simp; linarith)
+  have h2 := norm_exp_sub_one_sub_id_le (x := -v * I) (by simp; linarith)
+  have e : cos v - 1 = ((exp (v * I) - 1 - v * I) +
+      (exp (-v * I) - 1 - -v * I)) / 2 := by
+    rw [cos]; ring
   rw [e, norm_div]
-  have h3 := norm_add_le (Complex.exp (v * Complex.I) - 1 - v * Complex.I)
-    (Complex.exp (-v * Complex.I) - 1 - -v * Complex.I)
-  simp only [norm_mul, norm_neg, Complex.norm_I, mul_one] at h1 h2
-  rw [Complex.norm_ofNat, div_le_iff₀ (by norm_num)]
+  have h3 := norm_add_le (exp (v * I) - 1 - v * I)
+    (exp (-v * I) - 1 - -v * I)
+  simp only [norm_mul, norm_neg, norm_I, mul_one] at h1 h2
+  rw [norm_ofNat, div_le_iff₀ (by norm_num)]
   nlinarith [norm_nonneg v]
 
 /-- near a zero of the cosine, `F (n-1)` is close to a sign -/
@@ -294,24 +294,24 @@ lemma F_pred (n : ℕ) (hn : 64 ≤ n) (m : ℤ) (hq : |(n : ℤ) + 1 + 2 * m| �
     ‖F (n - 1) z - (-1 : ℂ) ^ (m + 1)‖ ≤ 1 / 2 := by
   set c : ℂ := (((n : ℤ) + 1 + 2 * m : ℤ) : ℂ) / 4 with hc
   have hcn : ‖c‖ ≤ 1 := by
-    rw [hc, norm_div, Complex.norm_intCast, Complex.norm_ofNat, div_le_one (by norm_num)]
+    rw [hc, norm_div, norm_intCast, norm_ofNat, div_le_one (by norm_num)]
     exact_mod_cast hq
   have hzn : ‖z‖ ≤ 11 / 10 := by
     have := norm_add_le (z - c) c
     rw [sub_add_cancel] at this; linarith
   have h1 := F_close (n - 1) (by omega) z hzn
-  have h2 : Complex.cos (2 * Real.pi * z - ((n - 1 : ℕ) : ℂ) * (Real.pi / 2)) =
-      (-1) ^ (m + 1) * Complex.cos (2 * Real.pi * (z - c)) := by
+  have h2 : cos (2 * Real.pi * z - ((n - 1 : ℕ) : ℂ) * (Real.pi / 2)) =
+      (-1) ^ (m + 1) * cos (2 * Real.pi * (z - c)) := by
     rw [← ccos_shift]
     congr 1
     rw [hc, Nat.cast_sub (by omega)]; push_cast; ring
-  have h3 : ‖Complex.cos (2 * Real.pi * (z - c)) - 1‖ ≤ 1 / 100 := by
+  have h3 : ‖cos (2 * Real.pi * (z - c)) - 1‖ ≤ 1 / 100 := by
     apply cos_near
-    rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos, Complex.norm_ofNat]
+    rw [norm_mul, norm_mul, norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos, norm_ofNat]
     nlinarith [Real.pi_lt_d2, Real.pi_pos, norm_nonneg (z - c)]
   have e : F (n - 1) z - (-1 : ℂ) ^ (m + 1) =
-      (F (n - 1) z - Complex.cos (2 * Real.pi * z - ((n - 1 : ℕ) : ℂ) * (Real.pi / 2))) +
-      (-1) ^ (m + 1) * (Complex.cos (2 * Real.pi * (z - c)) - 1) := by rw [h2]; ring
+      (F (n - 1) z - cos (2 * Real.pi * z - ((n - 1 : ℕ) : ℂ) * (Real.pi / 2))) +
+      (-1) ^ (m + 1) * (cos (2 * Real.pi * (z - c)) - 1) := by rw [h2]; ring
   rw [e]
   refine (norm_add_le _ _).trans ?_
   rw [norm_mul, norm_zpow, norm_neg, norm_one, one_zpow, one_mul]
@@ -329,14 +329,14 @@ lemma F_inj (n : ℕ) (hn : 64 ≤ n) (m : ℤ) (hq : |(n : ℤ) + 1 + 2 * m| �
     (fun z _ => ((F_deriv n (by omega) z).sub ((hasDerivAt_id z).const_mul _)).hasDerivWithinAt)
     (fun z hz => by
       have := F_pred n hn m hq z (by rwa [mem_closedBall_iff_norm] at hz)
-      rw [mul_one, ← mul_sub, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_pos Real.pi_pos, Complex.norm_ofNat]
+      rw [mul_one, ← mul_sub, norm_mul, norm_mul, norm_real, Real.norm_eq_abs,
+        abs_of_pos Real.pi_pos, norm_ofNat]
       nlinarith [Real.pi_pos])
     (by rwa [mem_closedBall_iff_norm]) (by rwa [mem_closedBall_iff_norm])
   have e : F n z₁ - (2 * Real.pi * (-1 : ℂ) ^ (m + 1)) * z₁ - (F n z₂ - (2 * Real.pi * (-1 : ℂ) ^ (m + 1)) * z₂)
       = -((2 * Real.pi * (-1 : ℂ) ^ (m + 1)) * (z₁ - z₂)) := by rw [hF]; ring
   rw [e, norm_neg, norm_mul, norm_mul, norm_mul, norm_zpow, norm_neg, norm_one, one_zpow,
-    Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos, Complex.norm_ofNat] at key
+    norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos, norm_ofNat] at key
   have : ‖z₁ - z₂‖ ≤ 0 := by nlinarith [Real.pi_pos, norm_nonneg (z₁ - z₂)]
   exact sub_eq_zero.mp (norm_le_zero_iff.mp this)
 
@@ -346,7 +346,7 @@ noncomputable def G (n : ℕ) (x : ℝ) : ℝ :=
 lemma F_ofReal (n : ℕ) (x : ℝ) : F n (x : ℂ) = ((G n x : ℝ) : ℂ) := by
   have : ((Polynomial.bernoulli n).map (algebraMap ℚ ℂ)).eval (x : ℂ) =
       ((((Polynomial.bernoulli n).map (algebraMap ℚ ℝ)).eval x : ℝ) : ℂ) := by
-    rw [Polynomial.eval_map, Polynomial.eval_map, ← Complex.ofRealHom_eq_coe, ← Complex.ofRealHom_eq_coe, Polynomial.hom_eval₂]
+    rw [Polynomial.eval_map, Polynomial.eval_map, ← ofRealHom_eq_coe, ← ofRealHom_eq_coe, Polynomial.hom_eval₂]
     congr 1
   rw [F, G, this]; push_cast; ring
 
@@ -356,10 +356,10 @@ lemma G_cont (n : ℕ) : Continuous (G n) := by
 
 lemma G_close (n : ℕ) (hn : 63 ≤ n) (x : ℝ) (hx : |x| ≤ 11 / 10) :
     |G n x - Real.cos (2 * Real.pi * x - n * (Real.pi / 2))| ≤ 1 / 1000 := by
-  have h := F_close n hn (x : ℂ) (by rwa [Complex.norm_real])
+  have h := F_close n hn (x : ℂ) (by rwa [norm_real])
   rw [F_ofReal, show (2 * Real.pi * (x : ℂ) - n * (Real.pi / 2)) =
-    ((2 * Real.pi * x - n * (Real.pi / 2) : ℝ) : ℂ) by push_cast; ring, ← Complex.ofReal_cos,
-    ← Complex.ofReal_sub, Complex.norm_real] at h
+    ((2 * Real.pi * x - n * (Real.pi / 2) : ℝ) : ℂ) by push_cast; ring, ← ofReal_cos,
+    ← ofReal_sub, norm_real] at h
   exact h
 
 lemma G_signs (n : ℕ) (hn : 63 ≤ n) (m : ℤ) (hq : |(n : ℤ) + 1 + 2 * m| ≤ 4) :
@@ -465,7 +465,7 @@ lemma rho (n : ℕ) (hn : 64 ≤ n) (q : ℤ) (hq : |q| ≤ 4) (hp : (q - n) % 2
   have hF : F n (r : ℂ) = 0 := by rw [F_ofReal, h0]; rfl
   refine ⟨r, hr, hF, fun z hz hz0 => F_inj n hn m hq z r hz ?_ (hz0.trans hF.symm)⟩
   rw [show (r : ℂ) - (((n : ℤ) + 1 + 2 * m : ℤ) : ℂ) / 4 =
-    ((r - (((n : ℤ) + 1 + 2 * m : ℤ) : ℝ) / 4 : ℝ) : ℂ) by push_cast; ring, Complex.norm_real]
+    ((r - (((n : ℤ) + 1 + 2 * m : ℤ) : ℝ) / 4 : ℝ) : ℂ) by push_cast; ring, norm_real]
   exact hr
 
 lemma locate (n : ℕ) (hn : 64 ≤ n) (z : ℂ) (hz : ‖z‖ < 1) (h0 : F n z = 0) :
@@ -478,7 +478,7 @@ lemma locate (n : ℕ) (hn : 64 ≤ n) (z : ℂ) (hz : ‖z‖ < 1) (h0 : F n z 
   have h1 : ‖(q : ℂ) / 4‖ < 102 / 100 := by
     have := norm_sub_le z (z - (q : ℂ) / 4)
     rw [sub_sub_cancel] at this; linarith
-  rw [norm_div, Complex.norm_intCast, Complex.norm_ofNat, div_lt_iff₀ (by norm_num)] at h1
+  rw [norm_div, norm_intCast, norm_ofNat, div_lt_iff₀ (by norm_num)] at h1
   have : ((|q| : ℤ) : ℝ) < ((5 : ℤ) : ℝ) := by push_cast; linarith
   have := Int.cast_lt.mp this
   omega
@@ -513,7 +513,7 @@ lemma count (n : ℕ) (hn : 64 ≤ n) (Q : Finset ℤ)
     by_cases hq : q ∈ Q
     · obtain ⟨r, hr, h0, hu⟩ := rho n hn q (hQ q hq).1 (hQ q hq).2
       refine ⟨r, fun _ => ⟨?_, h0, hu⟩⟩
-      rw [show (r : ℂ) - (q : ℂ) / 4 = ((r - (q : ℝ) / 4 : ℝ) : ℂ) by push_cast; ring, Complex.norm_real]
+      rw [show (r : ℂ) - (q : ℂ) / 4 = ((r - (q : ℝ) / 4 : ℝ) : ℂ) by push_cast; ring, norm_real]
       exact hr
     · exact ⟨0, fun h => absurd h hq⟩
   choose R hR using hR
@@ -564,7 +564,7 @@ lemma count (n : ℕ) (hn : 64 ≤ n) (Q : Finset ℤ)
     have := norm_sub_le (R q' - (q' : ℂ) / 4) (R q' - (q : ℂ) / 4)
     rw [show R q' - (q' : ℂ) / 4 - (R q' - (q : ℂ) / 4) = ((q : ℂ) - q') / 4 by ring] at this
     linarith
-  rw [← Int.cast_sub, norm_div, Complex.norm_intCast, Complex.norm_ofNat, div_le_iff₀ (by norm_num)] at a3
+  rw [← Int.cast_sub, norm_div, norm_intCast, norm_ofNat, div_le_iff₀ (by norm_num)] at a3
   have : ((|q - q'| : ℤ) : ℝ) < ((1 : ℤ) : ℝ) := by push_cast at a3 ⊢; linarith
   have := Int.cast_lt.mp this
   rw [Int.abs_lt_one_iff] at this
@@ -572,7 +572,7 @@ lemma count (n : ℕ) (hn : 64 ≤ n) (Q : Finset ℤ)
 
 lemma inner (q : ℤ) (hq : |q| ≤ 3) (z : ℂ) (hz : ‖z - (q : ℂ) / 4‖ ≤ 1 / 100) : ‖z‖ < 1 := by
   have h1 : ‖(q : ℂ) / 4‖ ≤ 3 / 4 := by
-    rw [norm_div, Complex.norm_intCast, Complex.norm_ofNat]
+    rw [norm_div, norm_intCast, norm_ofNat]
     have : ((|q| : ℤ) : ℝ) ≤ ((3 : ℤ) : ℝ) := Int.cast_le.mpr hq
     push_cast at this
     linarith
@@ -593,9 +593,9 @@ lemma left_root (n : ℕ) (hn : 64 ≤ n) (ho : Odd n) (z : ℂ) (hz : ‖z - ((
   obtain ⟨s, hs, hs0, h1, h3⟩ := root_neg_one n (by omega) ho
   have e1 := hu z hz h0
   have e2 := hu (s : ℂ) (by
-    rw [show (s : ℂ) - ((-4 : ℤ) : ℂ) / 4 = ((s - (-1) : ℝ) : ℂ) by push_cast; ring, Complex.norm_real]
+    rw [show (s : ℂ) - ((-4 : ℤ) : ℂ) / 4 = ((s - (-1) : ℝ) : ℂ) by push_cast; ring, norm_real]
     exact hs) (by rw [F_ofReal, hs0]; rfl)
-  rw [e1, ← e2, Complex.norm_real, Real.norm_eq_abs]
+  rw [e1, ← e2, norm_real, Real.norm_eq_abs]
   obtain ⟨a, b⟩ := abs_le.mp hs
   rw [abs_of_neg (by linarith)]
   exact ⟨fun h => by linarith [h1 h], fun h => by linarith [h3 h]⟩
