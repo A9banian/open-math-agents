@@ -1,24 +1,25 @@
 import OMAStatements.S_mo_501281
+open Complex
 
 namespace OMA.P_mo_501281
 
 theorem key (F : Subfield ℂ) (e : F ≃+* ℝ) (hF : Module.finrank F ℂ = 2) :
-    ∃ f : ℂ ≃+* ℂ, F = Complex.ofRealHom.fieldRange.map (f : ℂ →+* ℂ) := by
+    ∃ f : ℂ ≃+* ℂ, F = ofRealHom.fieldRange.map (f : ℂ →+* ℂ) := by
   let g : ℝ ≃+* F := e.symm
   let φ : ℝ →+* ℂ := F.subtype.comp (g : ℝ →+* F)
   have hφF : ∀ r : ℝ, φ r ∈ F := fun r => (g r).2
-  have hI : Complex.I ∉ F := by
+  have hI : I ∉ F := by
     intro hI
-    have h1 : (⟨Complex.I, hI⟩ : F) * ⟨Complex.I, hI⟩ = -1 := by
+    have h1 : (⟨I, hI⟩ : F) * ⟨I, hI⟩ = -1 := by
       apply Subtype.ext
       simp
     have h2 := congrArg e h1
     rw [map_mul, map_neg, map_one] at h2
-    nlinarith [mul_self_nonneg (e ⟨Complex.I, hI⟩)]
+    nlinarith [mul_self_nonneg (e ⟨I, hI⟩)]
   have : FiniteDimensional F ℂ := Module.finite_of_finrank_eq_succ hF
   let L : (F × F) →ₗ[F] ℂ :=
-    (LinearMap.fst F F F).smulRight (1 : ℂ) + (LinearMap.snd F F F).smulRight Complex.I
-  have hL : ∀ p : F × F, L p = (p.1 : ℂ) + (p.2 : ℂ) * Complex.I := by
+    (LinearMap.fst F F F).smulRight (1 : ℂ) + (LinearMap.snd F F F).smulRight I
+  have hL : ∀ p : F × F, L p = (p.1 : ℂ) + (p.2 : ℂ) * I := by
     intro p
     simp [L, Algebra.smul_def]
     rfl
@@ -33,7 +34,7 @@ theorem key (F : Subfield ℂ) (e : F ≃+* ℝ) (hF : Module.finrank F ℂ = 2)
     · exfalso
       apply hI
       have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
-      have : Complex.I = -(u : ℂ) / v := by
+      have : I = -(u : ℂ) / v := by
         field_simp
         linear_combination h
       rw [this]
@@ -43,18 +44,18 @@ theorem key (F : Subfield ℂ) (e : F ≃+* ℝ) (hF : Module.finrank F ℂ = 2)
     · exact hLinj
     · rw [Module.finrank_prod, Module.finrank_self, hF]
   let h : ℂ →+* ℂ :=
-    { toFun := fun z => φ z.re + φ z.im * Complex.I
+    { toFun := fun z => φ z.re + φ z.im * I
       map_one' := by simp
       map_mul' := by
         intro z w
-        simp only [Complex.mul_re, Complex.mul_im, map_sub, map_mul, map_add]
-        linear_combination (-(φ z.im * φ w.im)) * Complex.I_sq
+        simp only [mul_re, mul_im, map_sub, map_mul, map_add]
+        linear_combination (-(φ z.im * φ w.im)) * I_sq
       map_zero' := by simp
       map_add' := by
         intro z w
-        simp only [Complex.add_re, Complex.add_im, map_add]
+        simp only [add_re, add_im, map_add]
         ring }
-  have hh : ∀ z : ℂ, h z = φ z.re + φ z.im * Complex.I := fun _ => rfl
+  have hh : ∀ z : ℂ, h z = φ z.re + φ z.im * I := fun _ => rfl
   have hsurj : Function.Surjective h := by
     intro y
     obtain ⟨⟨u, v⟩, huv⟩ := hLsurj y
@@ -63,7 +64,7 @@ theorem key (F : Subfield ℂ) (e : F ≃+* ℝ) (hF : Module.finrank F ℂ = 2)
     simp [φ, g]
   refine ⟨RingEquiv.ofBijective h ⟨h.injective, hsurj⟩, ?_⟩
   ext x
-  simp only [Subfield.mem_map, RingHom.mem_fieldRange, Complex.ofRealHom_eq_coe]
+  simp only [Subfield.mem_map, RingHom.mem_fieldRange, ofRealHom_eq_coe]
   constructor
   · intro hx
     refine ⟨(e ⟨x, hx⟩ : ℂ), ⟨e ⟨x, hx⟩, rfl⟩, ?_⟩
