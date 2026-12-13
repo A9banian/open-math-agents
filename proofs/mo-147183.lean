@@ -1,9 +1,9 @@
 import OMAStatements.S_mo_147183
-import Mathlib
+open Complex
 open OMA.S_mo_147183 MeasureTheory Set Filter Topology
 theorem OMA.solution : type_of% @OMA.S_mo_147183.main := by
   intro R ε hR he
-  have hc : ContinuousAt (fun x : ℝ => Complex.exp (Complex.I * (x : ℂ))) 0 := by fun_prop
+  have hc : ContinuousAt (fun x : ℝ => exp (I * (x : ℂ))) 0 := by fun_prop
   obtain ⟨d, hd, hδ⟩ := Metric.continuousAt_iff.mp hc (ε/2) (by positivity)
   let a := d / (2*R)
   have ha : 0 < a := by dsimp [a]; positivity
@@ -20,10 +20,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_147183.main := by
   · intro w; simp [g,s, indicator, Set.mem_Icc, neg_le, and_comm]
   · simpa [ft] using hmassC
   · intro t ht
-    have hi : Integrable (fun w : ℝ => (g w : ℂ) * Complex.exp (Complex.I * w * t)) := by
+    have hi : Integrable (fun w : ℝ => (g w : ℂ) * exp (I * w * t)) := by
       apply Integrable.mono' hg
       · exact hg.ofReal.aestronglyMeasurable.mul (by fun_prop)
-      · filter_upwards with w; simp [Complex.norm_exp,abs_of_nonneg (hnon w)]
+      · filter_upwards with w; simp [norm_exp,abs_of_nonneg (hnon w)]
     have hgC : Integrable (fun w => (g w : ℂ)) := hg.ofReal
     rw [ft, ← hmassC, ← integral_sub hi hgC]
     apply lt_of_le_of_lt (norm_integral_le_integral_norm _) _
@@ -38,16 +38,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_147183.main := by
             _ ≤ a*R := mul_le_mul hab ht (abs_nonneg _) ha.le
             _ < d := by dsimp [a]; field_simp; linarith
           have hh := hδ (show dist (w*t) 0 < d by simpa [Real.dist_eq] using hlt)
-          have hn : ‖Complex.exp (Complex.I * (w : ℂ) * t) - 1‖ ≤ ε/2 := by
-            simpa [dist_eq_norm, Complex.ofReal_mul, mul_assoc] using hh.le
-          change ‖(g w : ℂ) * Complex.exp (Complex.I * (w : ℂ) * t) - (g w : ℂ)‖ ≤ g w * (ε/2)
+          have hn : ‖exp (I * (w : ℂ) * t) - 1‖ ≤ ε/2 := by
+            simpa [dist_eq_norm, ofReal_mul, mul_assoc] using hh.le
+          change ‖(g w : ℂ) * exp (I * (w : ℂ) * t) - (g w : ℂ)‖ ≤ g w * (ε/2)
           calc
-            _ = ‖(g w : ℂ) * (Complex.exp (Complex.I * (w : ℂ) * t) - 1)‖ := by
+            _ = ‖(g w : ℂ) * (exp (I * (w : ℂ) * t) - 1)‖ := by
               congr 1 <;> ring
-            _ = g w * ‖Complex.exp (Complex.I * (w : ℂ) * t) - 1‖ := by rw [norm_mul]; simp [abs_of_nonneg (hnon w)]
+            _ = g w * ‖exp (I * (w : ℂ) * t) - 1‖ := by rw [norm_mul]; simp [abs_of_nonneg (hnon w)]
             _ ≤ _ := mul_le_mul_of_nonneg_left hn (hnon w)
         · have gw : g w = 0 := by simp [g, hw]
-          change ‖(g w : ℂ) * Complex.exp (Complex.I * (w : ℂ) * t) - (g w : ℂ)‖ ≤ g w * (ε/2)
+          change ‖(g w : ℂ) * exp (I * (w : ℂ) * t) - (g w : ℂ)‖ ≤ g w * (ε/2)
           rw [gw]
           simp
       _ < ε := by rw [integral_mul_const, hmass]; nlinarith
