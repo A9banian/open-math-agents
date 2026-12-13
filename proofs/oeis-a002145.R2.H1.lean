@@ -1,48 +1,49 @@
 import OMAReductions.R_oeis_a002145_R2
+open Finset
 
 -- Credit: @RiverMint78
 
 private def M4 (u : ℕ) : ℕ := if u % 4 = 1 ∨ u % 4 = 2 then 1 else 0
 
-private def P1 (n : ℕ) : ℕ := ((Finset.Icc 1 n).filter (fun k => k % 4 = 1)).prod id
-private def P3 (n : ℕ) : ℕ := ((Finset.Icc 1 n).filter (fun k => k % 4 = 3)).prod id
+private def P1 (n : ℕ) : ℕ := ((Icc 1 n).filter (fun k => k % 4 = 1)).prod id
+private def P3 (n : ℕ) : ℕ := ((Icc 1 n).filter (fun k => k % 4 = 3)).prod id
 
 private lemma P1_pos (n : ℕ) : 0 < P1 n := by
   unfold P1
-  apply Finset.prod_pos
+  apply prod_pos
   intro k hk
-  simp only [Finset.mem_filter, Finset.mem_Icc] at hk
+  simp only [mem_filter, mem_Icc] at hk
   exact hk.1.1
 
 private lemma P3_pos (n : ℕ) : 0 < P3 n := by
   unfold P3
-  apply Finset.prod_pos
+  apply prod_pos
   intro k hk
-  simp only [Finset.mem_filter, Finset.mem_Icc] at hk
+  simp only [mem_filter, mem_Icc] at hk
   exact hk.1.1
 
 private lemma P1_succ (n : ℕ) :
     P1 (n + 1) = if (n + 1) % 4 = 1 then P1 n * (n + 1) else P1 n := by
   unfold P1
-  have hIcc : Finset.Icc 1 (n + 1) = insert (n + 1) (Finset.Icc 1 n) := by
-    ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-  rw [hIcc, Finset.filter_insert]
+  have hIcc : Icc 1 (n + 1) = insert (n + 1) (Icc 1 n) := by
+    ext x; simp only [mem_Icc, mem_insert]; omega
+  rw [hIcc, filter_insert]
   split_ifs with h
-  · rw [Finset.prod_insert]
+  · rw [prod_insert]
     · simp [mul_comm]
-    · simp only [Finset.mem_filter, Finset.mem_Icc]; omega
+    · simp only [mem_filter, mem_Icc]; omega
   · rfl
 
 private lemma P3_succ (n : ℕ) :
     P3 (n + 1) = if (n + 1) % 4 = 3 then P3 n * (n + 1) else P3 n := by
   unfold P3
-  have hIcc : Finset.Icc 1 (n + 1) = insert (n + 1) (Finset.Icc 1 n) := by
-    ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-  rw [hIcc, Finset.filter_insert]
+  have hIcc : Icc 1 (n + 1) = insert (n + 1) (Icc 1 n) := by
+    ext x; simp only [mem_Icc, mem_insert]; omega
+  rw [hIcc, filter_insert]
   split_ifs with h
-  · rw [Finset.prod_insert]
+  · rw [prod_insert]
     · simp [mul_comm]
-    · simp only [Finset.mem_filter, Finset.mem_Icc]; omega
+    · simp only [mem_filter, mem_Icc]; omega
   · rfl
 
 private lemma P3_P1_rel (n : ℕ) (hn : 1 ≤ n) :
@@ -136,49 +137,49 @@ private lemma denW_bound (m : ℕ) (hm : 2 ≤ m) :
           (6 * k).factorial * ((k + 1) * k.factorial)) := by ring
 
 private lemma card_mod4_one (u : ℕ) :
-    ((Finset.Icc 1 u).filter (fun m => m % 4 = 1)).card = (u + 3) / 4 := by
+    ((Icc 1 u).filter (fun m => m % 4 = 1)).card = (u + 3) / 4 := by
   induction u with
   | zero => rfl
   | succ u ih =>
-    have hIcc : Finset.Icc 1 (u + 1) = insert (u + 1) (Finset.Icc 1 u) := by
-      ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-    rw [hIcc, Finset.filter_insert]
+    have hIcc : Icc 1 (u + 1) = insert (u + 1) (Icc 1 u) := by
+      ext x; simp only [mem_Icc, mem_insert]; omega
+    rw [hIcc, filter_insert]
     split_ifs with h
-    · rw [Finset.card_insert_of_notMem]
+    · rw [card_insert_of_notMem]
       · rw [ih]; omega
-      · simp only [Finset.mem_filter, Finset.mem_Icc]; omega
+      · simp only [mem_filter, mem_Icc]; omega
     · rw [ih]; omega
 
 private lemma card_mod4_three (u : ℕ) :
-    ((Finset.Icc 1 u).filter (fun m => m % 4 = 3)).card = (u + 1) / 4 := by
+    ((Icc 1 u).filter (fun m => m % 4 = 3)).card = (u + 1) / 4 := by
   induction u with
   | zero => rfl
   | succ u ih =>
-    have hIcc : Finset.Icc 1 (u + 1) = insert (u + 1) (Finset.Icc 1 u) := by
-      ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-    rw [hIcc, Finset.filter_insert]
+    have hIcc : Icc 1 (u + 1) = insert (u + 1) (Icc 1 u) := by
+      ext x; simp only [mem_Icc, mem_insert]; omega
+    rw [hIcc, filter_insert]
     split_ifs with h
-    · rw [Finset.card_insert_of_notMem]
+    · rw [card_insert_of_notMem]
       · rw [ih]; omega
-      · simp only [Finset.mem_filter, Finset.mem_Icc]; omega
+      · simp only [mem_filter, mem_Icc]; omega
     · rw [ih]; omega
 
 private lemma card_dvd_mod4 (L d r : ℕ) (hd : 0 < d) :
-    ((Finset.Icc 1 L).filter (fun k => k % 4 = r ∧ d ∣ k)).card =
-      ((Finset.Icc 1 (L / d)).filter (fun m => (m * d) % 4 = r)).card := by
+    ((Icc 1 L).filter (fun k => k % 4 = r ∧ d ∣ k)).card =
+      ((Icc 1 (L / d)).filter (fun m => (m * d) % 4 = r)).card := by
   symm
-  refine Finset.card_bij (fun m _ => m * d) ?_ ?_ ?_
+  refine card_bij (fun m _ => m * d) ?_ ?_ ?_
   · intro m hm
-    simp only [Finset.mem_filter, Finset.mem_Icc] at hm ⊢
+    simp only [mem_filter, mem_Icc] at hm ⊢
     refine ⟨⟨Nat.mul_pos hm.1.1 hd, ?_⟩, hm.2, dvd_mul_left d m⟩
     exact (Nat.le_div_iff_mul_le hd).mp hm.1.2
   · intro m1 _ m2 _ h
     exact Nat.eq_of_mul_eq_mul_right hd h
   · intro k hk
-    simp only [Finset.mem_filter, Finset.mem_Icc] at hk
+    simp only [mem_filter, mem_Icc] at hk
     obtain ⟨⟨hk1, hkL⟩, hkr, ⟨m, rfl⟩⟩ := hk
     refine ⟨m, ?_, by ring⟩
-    simp only [Finset.mem_filter, Finset.mem_Icc]
+    simp only [mem_filter, mem_Icc]
     have hm1 : 1 ≤ m := by
       by_contra hm0
       have : m = 0 := by omega
@@ -187,14 +188,14 @@ private lemma card_dvd_mod4 (L d r : ℕ) (hd : 0 < d) :
     exact ⟨⟨hm1, hmL⟩, by simpa [mul_comm] using hkr⟩
 
 private lemma factorization_eq_card_Ico {p b k : ℕ} (hp : p.Prime) (hk0 : 0 < k) (hkb : k < p ^ b) :
-    k.factorization p = ((Finset.Ico 1 b).filter (fun j => p ^ j ∣ k)).card := by
+    k.factorization p = ((Ico 1 b).filter (fun j => p ^ j ∣ k)).card := by
   set v := k.factorization p
   have hv_dvd : p ^ v ∣ k := Nat.ordProj_dvd k p
   have hv_le : p ^ v ≤ k := Nat.le_of_dvd hk0 hv_dvd
   have hv_lt : v < b := (Nat.pow_lt_pow_iff_right hp.one_lt).mp (lt_of_le_of_lt hv_le hkb)
-  have hset : (Finset.Ico 1 b).filter (fun j => p ^ j ∣ k) = Finset.Ico 1 (v + 1) := by
+  have hset : (Ico 1 b).filter (fun j => p ^ j ∣ k) = Ico 1 (v + 1) := by
     ext j
-    simp only [Finset.mem_filter, Finset.mem_Ico]
+    simp only [mem_filter, mem_Ico]
     rw [hp.pow_dvd_iff_le_factorization hk0.ne']
     omega
   rw [hset, Nat.card_Ico]
@@ -203,44 +204,44 @@ private lemma factorization_eq_card_Ico {p b k : ℕ} (hp : p.Prime) (hk0 : 0 < 
 private lemma prod_filter_factorization {S : Finset ℕ} {p b : ℕ} (hp : p.Prime)
     (hS : ∀ k ∈ S, 0 < k ∧ k < p ^ b) :
     (S.prod id).factorization p =
-      ∑ j ∈ Finset.Ico 1 b, (S.filter (fun k => p ^ j ∣ k)).card := by
+      ∑ j ∈ Ico 1 b, (S.filter (fun k => p ^ j ∣ k)).card := by
   have hne : ∀ k ∈ S, id k ≠ 0 := fun k hk => (hS k hk).1.ne'
   rw [Nat.factorization_prod hne, Finsupp.finsetSum_apply]
   simp only [id_eq]
   have h1 : ∑ k ∈ S, k.factorization p =
-      ∑ k ∈ S, ∑ j ∈ Finset.Ico 1 b, (if p ^ j ∣ k then 1 else 0) := by
-    refine Finset.sum_congr rfl fun k hk => ?_
-    rw [factorization_eq_card_Ico hp (hS k hk).1 (hS k hk).2, Finset.card_filter]
-  rw [h1, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Finset.card_filter]
+      ∑ k ∈ S, ∑ j ∈ Ico 1 b, (if p ^ j ∣ k then 1 else 0) := by
+    refine sum_congr rfl fun k hk => ?_
+    rw [factorization_eq_card_Ico hp (hS k hk).1 (hS k hk).2, card_filter]
+  rw [h1, sum_comm]
+  refine sum_congr rfl fun j _ => ?_
+  rw [card_filter]
 
 private lemma mod4_mul_swap (d u : ℕ) :
     (d % 4 = 1 →
-      ((Finset.Icc 1 u).filter (fun m => (m * d) % 4 = 1)).card =
-        ((Finset.Icc 1 u).filter (fun m => (m * d) % 4 = 3)).card + M4 u) ∧
+      ((Icc 1 u).filter (fun m => (m * d) % 4 = 1)).card =
+        ((Icc 1 u).filter (fun m => (m * d) % 4 = 3)).card + M4 u) ∧
     (d % 4 = 3 →
-      ((Finset.Icc 1 u).filter (fun m => (m * d) % 4 = 3)).card =
-        ((Finset.Icc 1 u).filter (fun m => (m * d) % 4 = 1)).card + M4 u) := by
+      ((Icc 1 u).filter (fun m => (m * d) % 4 = 3)).card =
+        ((Icc 1 u).filter (fun m => (m * d) % 4 = 1)).card + M4 u) := by
   refine ⟨fun hd1 => ?_, fun hd3 => ?_⟩
-  · have h1 : (Finset.Icc 1 u).filter (fun m => (m * d) % 4 = 1) =
-        (Finset.Icc 1 u).filter (fun m => m % 4 = 1) := by
-      refine Finset.filter_congr fun m _ => ?_
+  · have h1 : (Icc 1 u).filter (fun m => (m * d) % 4 = 1) =
+        (Icc 1 u).filter (fun m => m % 4 = 1) := by
+      refine filter_congr fun m _ => ?_
       rw [Nat.mul_mod, hd1]; omega
-    have h3 : (Finset.Icc 1 u).filter (fun m => (m * d) % 4 = 3) =
-        (Finset.Icc 1 u).filter (fun m => m % 4 = 3) := by
-      refine Finset.filter_congr fun m _ => ?_
+    have h3 : (Icc 1 u).filter (fun m => (m * d) % 4 = 3) =
+        (Icc 1 u).filter (fun m => m % 4 = 3) := by
+      refine filter_congr fun m _ => ?_
       rw [Nat.mul_mod, hd1]; omega
     rw [h1, h3, card_mod4_one, card_mod4_three]; unfold M4; split_ifs <;> omega
-  · have h1 : (Finset.Icc 1 u).filter (fun m => (m * d) % 4 = 1) =
-        (Finset.Icc 1 u).filter (fun m => m % 4 = 3) := by
-      refine Finset.filter_congr fun m _ => ?_
+  · have h1 : (Icc 1 u).filter (fun m => (m * d) % 4 = 1) =
+        (Icc 1 u).filter (fun m => m % 4 = 3) := by
+      refine filter_congr fun m _ => ?_
       rw [Nat.mul_mod, hd3]
       have : m % 4 < 4 := Nat.mod_lt m (by decide)
       omega
-    have h3 : (Finset.Icc 1 u).filter (fun m => (m * d) % 4 = 3) =
-        (Finset.Icc 1 u).filter (fun m => m % 4 = 1) := by
-      refine Finset.filter_congr fun m _ => ?_
+    have h3 : (Icc 1 u).filter (fun m => (m * d) % 4 = 3) =
+        (Icc 1 u).filter (fun m => m % 4 = 1) := by
+      refine filter_congr fun m _ => ?_
       rw [Nat.mul_mod, hd3]
       have : m % 4 < 4 := Nat.mod_lt m (by decide)
       omega
@@ -248,9 +249,9 @@ private lemma mod4_mul_swap (d u : ℕ) :
 
 private lemma factorial_ratio_layer (m p b : ℕ) (hp : p.Prime) (hb : Nat.log p (6 * m) < b) :
     (numW m).factorization p +
-      ∑ j ∈ Finset.Ico 1 b, ((6 * m / p ^ j) / 2 + 2 * ((6 * m / p ^ j) / 3)) =
+      ∑ j ∈ Ico 1 b, ((6 * m / p ^ j) / 2 + 2 * ((6 * m / p ^ j) / 3)) =
     (denW m).factorization p +
-      ∑ j ∈ Finset.Ico 1 b, ((6 * m / p ^ j) + (6 * m / p ^ j) / 6) := by
+      ∑ j ∈ Ico 1 b, ((6 * m / p ^ j) + (6 * m / p ^ j) / 6) := by
   have : Fact p.Prime := ⟨hp⟩
   have hb1 : Nat.log p m < b := lt_of_le_of_lt (Nat.log_mono_right (by omega)) hb
   have hb2 : Nat.log p (2 * m) < b := lt_of_le_of_lt (Nat.log_mono_right (by omega)) hb
@@ -262,24 +263,24 @@ private lemma factorial_ratio_layer (m p b : ℕ) (hp : p.Prime) (hb : Nat.log p
   simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, Nat.factorization_def _ hp]
   rw [padicValNat_factorial hb, padicValNat_factorial hb1, padicValNat_factorial hb2,
       padicValNat_factorial hb3]
-  have hsum1 : ∑ i ∈ Finset.Ico 1 b, m / p ^ i = ∑ i ∈ Finset.Ico 1 b, (6 * m / p ^ i) / 6 := by
-    refine Finset.sum_congr rfl fun i _ => ?_
+  have hsum1 : ∑ i ∈ Ico 1 b, m / p ^ i = ∑ i ∈ Ico 1 b, (6 * m / p ^ i) / 6 := by
+    refine sum_congr rfl fun i _ => ?_
     rw [Nat.div_div_eq_div_mul, mul_comm (p ^ i) 6]
     exact (Nat.mul_div_mul_left m (p ^ i) (by decide : 0 < 6)).symm
-  have hsum2 : ∑ i ∈ Finset.Ico 1 b, 2 * m / p ^ i = ∑ i ∈ Finset.Ico 1 b, (6 * m / p ^ i) / 3 := by
-    refine Finset.sum_congr rfl fun i _ => ?_
+  have hsum2 : ∑ i ∈ Ico 1 b, 2 * m / p ^ i = ∑ i ∈ Ico 1 b, (6 * m / p ^ i) / 3 := by
+    refine sum_congr rfl fun i _ => ?_
     rw [Nat.div_div_eq_div_mul, mul_comm (p ^ i) 3]
     have h6 : 6 * m = 3 * (2 * m) := by ring
     rw [h6, Nat.mul_div_mul_left (2 * m) (p ^ i) (by decide : 0 < 3)]
-  have hsum3 : ∑ i ∈ Finset.Ico 1 b, 3 * m / p ^ i = ∑ i ∈ Finset.Ico 1 b, (6 * m / p ^ i) / 2 := by
-    refine Finset.sum_congr rfl fun i _ => ?_
+  have hsum3 : ∑ i ∈ Ico 1 b, 3 * m / p ^ i = ∑ i ∈ Ico 1 b, (6 * m / p ^ i) / 2 := by
+    refine sum_congr rfl fun i _ => ?_
     rw [Nat.div_div_eq_div_mul, mul_comm (p ^ i) 2]
     have h6 : 6 * m = 2 * (3 * m) := by ring
     rw [h6, Nat.mul_div_mul_left (3 * m) (p ^ i) (by decide : 0 < 2)]
-  rw [hsum1, hsum2, hsum3, Finset.mul_sum]
-  have hmul2 : ∑ i ∈ Finset.Ico 1 b, 2 * ((6 * m / p ^ i) / 3) =
-      2 * ∑ i ∈ Finset.Ico 1 b, (6 * m / p ^ i) / 3 := (Finset.mul_sum _ _ _).symm
-  simp only [Finset.sum_add_distrib, hmul2]
+  rw [hsum1, hsum2, hsum3, mul_sum]
+  have hmul2 : ∑ i ∈ Ico 1 b, 2 * ((6 * m / p ^ i) / 3) =
+      2 * ∑ i ∈ Ico 1 b, (6 * m / p ^ i) / 3 := (mul_sum _ _ _).symm
+  simp only [sum_add_distrib, hmul2]
   ring
 
 private lemma pow_mod4_3 (p j : ℕ) (hp3 : p % 4 = 3) :
@@ -296,21 +297,21 @@ private lemma pow_mod4_1 (p j : ℕ) (hp1 : p % 4 = 1) : (p ^ j) % 4 = 1 := by
   | succ j ih => rw [pow_succ, Nat.mul_mod, ih, hp1]
 
 private def Bsqrt (L : ℕ) : ℕ :=
-  ((Finset.Icc 3 (Nat.sqrt L)).filter (fun p => p.Prime ∧ p % 4 = 3)).prod
+  ((Icc 3 (Nat.sqrt L)).filter (fun p => p.Prime ∧ p % 4 = 3)).prod
     (fun p => p ^ (2 * Nat.log p L))
 
 private def Bgood (L : ℕ) : ℕ :=
-  ((Finset.range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).prod
+  ((range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).prod
     (fun q => q ^ (2 * Nat.log q L))
 
 private def Btot (L : ℕ) : ℕ :=
   2 ^ Nat.log 2 L * primorial (L / 7) * Bsqrt L * Bgood L
 
 private lemma Bsqrt_pos (L : ℕ) : 0 < Bsqrt L :=
-  Finset.prod_pos fun _ hp => pow_pos (Finset.mem_filter.mp hp).2.1.pos _
+  prod_pos fun _ hp => pow_pos (mem_filter.mp hp).2.1.pos _
 
 private lemma Bgood_pos (L : ℕ) : 0 < Bgood L :=
-  Finset.prod_pos fun _ hq => pow_pos (Finset.mem_filter.mp hq).2.1.pos _
+  prod_pos fun _ hq => pow_pos (mem_filter.mp hq).2.1.pos _
 
 private lemma Btot_pos (L : ℕ) : 0 < Btot L :=
   Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (pow_pos (by decide) _) (primorial_pos _)) (Bsqrt_pos L))
@@ -331,9 +332,9 @@ private lemma main_dvd (m : ℕ) (_hm : 68 ≤ m) :
     have hb_pow : L < p ^ b := Nat.lt_pow_succ_log_self hp.one_lt L
     have hfact := factorial_ratio_layer m p b hp hb_log
     change (numW m).factorization p +
-        ∑ j ∈ Finset.Ico 1 b, ((L / p ^ j) / 2 + 2 * ((L / p ^ j) / 3)) =
+        ∑ j ∈ Ico 1 b, ((L / p ^ j) / 2 + 2 * ((L / p ^ j) / 3)) =
       (denW m).factorization p +
-        ∑ j ∈ Finset.Ico 1 b, (L / p ^ j + (L / p ^ j) / 6) at hfact
+        ∑ j ∈ Ico 1 b, (L / p ^ j + (L / p ^ j) / 6) at hfact
     rw [Nat.factorization_mul (numW_pos m).ne' (P1_pos L).ne',
         Nat.factorization_mul hB0 hT0,
         Nat.factorization_mul (denW_pos m).ne' (P3_pos L).ne']
@@ -342,11 +343,11 @@ private lemma main_dvd (m : ℕ) (_hm : 68 ≤ m) :
     · subst hp2
       have hP1_even : (P1 L).factorization 2 = 0 := by
         unfold P1
-        have hne2 : ∀ k ∈ (Finset.Icc 1 L).filter (fun k => k % 4 = 1), id k ≠ 0 := by
-          intro k hk; simp only [Finset.mem_filter, Finset.mem_Icc] at hk; dsimp; omega
+        have hne2 : ∀ k ∈ (Icc 1 L).filter (fun k => k % 4 = 1), id k ≠ 0 := by
+          intro k hk; simp only [mem_filter, mem_Icc] at hk; dsimp; omega
         rw [Nat.factorization_prod hne2, Finsupp.finsetSum_apply]
-        refine Finset.sum_eq_zero fun k hk => ?_
-        simp only [Finset.mem_filter, Finset.mem_Icc] at hk
+        refine sum_eq_zero fun k hk => ?_
+        simp only [mem_filter, mem_Icc] at hk
         dsimp
         exact Nat.factorization_eq_zero_of_not_dvd (by omega)
       rw [hP1_even, add_zero]
@@ -355,74 +356,74 @@ private lemma main_dvd (m : ℕ) (_hm : 68 ≤ m) :
         exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_right _ _) _) _
       have h2bound : Nat.log 2 L ≤ (Btot L).factorization 2 :=
         (Nat.prime_two.pow_dvd_iff_le_factorization hT0).mp hpow2
-      have hsum_step : ∑ j ∈ Finset.Ico 1 b, (L / 2 ^ j + (L / 2 ^ j) / 6) ≤
-          ∑ j ∈ Finset.Ico 1 b, ((L / 2 ^ j) / 2 + 2 * ((L / 2 ^ j) / 3)) + Nat.log 2 L := by
-        have : Nat.log 2 L = ∑ _j ∈ Finset.Ico 1 b, 1 := by simp [b]
-        rw [this, ← Finset.sum_add_distrib]
-        exact Finset.sum_le_sum fun j _ => by omega
+      have hsum_step : ∑ j ∈ Ico 1 b, (L / 2 ^ j + (L / 2 ^ j) / 6) ≤
+          ∑ j ∈ Ico 1 b, ((L / 2 ^ j) / 2 + 2 * ((L / 2 ^ j) / 3)) + Nat.log 2 L := by
+        have : Nat.log 2 L = ∑ _j ∈ Ico 1 b, 1 := by simp [b]
+        rw [this, ← sum_add_distrib]
+        exact sum_le_sum fun j _ => by omega
       omega
     · have hp_odd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left hp2
       have hp_mod4 : p % 4 = 1 ∨ p % 4 = 3 := by omega
       by_cases hpL : L < p
       · have hlog0 : Nat.log p L = 0 := Nat.log_eq_zero_iff.mpr (Or.inl hpL)
         have hb1 : b = 1 := by omega
-        have hIco : Finset.Ico 1 b = ∅ := by simp [hb1]
+        have hIco : Ico 1 b = ∅ := by simp [hb1]
         have hP10 : (P1 L).factorization p = 0 := by
           unfold P1
           rw [prod_filter_factorization hp]
           · rw [hIco]; simp
-          · intro k hk; simp only [Finset.mem_filter, Finset.mem_Icc] at hk
+          · intro k hk; simp only [mem_filter, mem_Icc] at hk
             exact ⟨hk.1.1, lt_of_le_of_lt hk.1.2 hb_pow⟩
         rw [hIco] at hfact
-        simp only [Finset.sum_empty, add_zero] at hfact
+        simp only [sum_empty, add_zero] at hfact
         omega
       · have hpL' : p ≤ L := not_lt.mp hpL
-        have hP_rel := prod_filter_factorization (S := (Finset.Icc 1 L).filter (fun k => k % 4 = 1)) hp
-          (fun k hk => by simp only [Finset.mem_filter, Finset.mem_Icc] at hk; exact ⟨hk.1.1, lt_of_le_of_lt hk.1.2 hb_pow⟩)
-        have hP3_rel := prod_filter_factorization (S := (Finset.Icc 1 L).filter (fun k => k % 4 = 3)) hp
-          (fun k hk => by simp only [Finset.mem_filter, Finset.mem_Icc] at hk; exact ⟨hk.1.1, lt_of_le_of_lt hk.1.2 hb_pow⟩)
+        have hP_rel := prod_filter_factorization (S := (Icc 1 L).filter (fun k => k % 4 = 1)) hp
+          (fun k hk => by simp only [mem_filter, mem_Icc] at hk; exact ⟨hk.1.1, lt_of_le_of_lt hk.1.2 hb_pow⟩)
+        have hP3_rel := prod_filter_factorization (S := (Icc 1 L).filter (fun k => k % 4 = 3)) hp
+          (fun k hk => by simp only [mem_filter, mem_Icc] at hk; exact ⟨hk.1.1, lt_of_le_of_lt hk.1.2 hb_pow⟩)
         change (P1 L).factorization p = _ at hP_rel
         change (P3 L).factorization p = _ at hP3_rel
-        simp only [Finset.filter_filter] at hP_rel hP3_rel
+        simp only [filter_filter] at hP_rel hP3_rel
         rcases hp_mod4 with hp1 | hp3
         · -- Case p % 4 = 1
-          have hmem : p ∈ (Finset.range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1) := by
-            simp only [Finset.mem_filter, Finset.mem_range]; exact ⟨by omega, hp, hp1⟩
-          have hdvd_good : p ^ (2 * Nat.log p L) ∣ Bgood L := Finset.dvd_prod_of_mem _ hmem
+          have hmem : p ∈ (range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1) := by
+            simp only [mem_filter, mem_range]; exact ⟨by omega, hp, hp1⟩
+          have hdvd_good : p ^ (2 * Nat.log p L) ∣ Bgood L := dvd_prod_of_mem _ hmem
           have hdvd_tot : p ^ (2 * Nat.log p L) ∣ Btot L := by
             unfold Btot; exact dvd_mul_of_dvd_right hdvd_good _
           have hbound_good : 2 * Nat.log p L ≤ (Btot L).factorization p :=
             (hp.pow_dvd_iff_le_factorization hT0).mp hdvd_tot
           have hP_diff : (P1 L).factorization p ≤ (P3 L).factorization p + Nat.log p L := by
             rw [hP_rel, hP3_rel]
-            have : Nat.log p L = ∑ _j ∈ Finset.Ico 1 b, 1 := by simp [b]
-            rw [this, ← Finset.sum_add_distrib]
-            refine Finset.sum_le_sum fun j _ => ?_
+            have : Nat.log p L = ∑ _j ∈ Ico 1 b, 1 := by simp [b]
+            rw [this, ← sum_add_distrib]
+            refine sum_le_sum fun j _ => ?_
             have hpj_pos : 0 < p ^ j := pow_pos hp.pos j
             rw [card_dvd_mod4 L (p ^ j) 1 hpj_pos, card_dvd_mod4 L (p ^ j) 3 hpj_pos]
             have hswap := (mod4_mul_swap (p ^ j) (L / p ^ j)).1 (pow_mod4_1 p j hp1)
             unfold M4 at hswap; split_ifs at hswap <;> omega
-          have hW_diff : ∑ j ∈ Finset.Ico 1 b, (L / p ^ j + (L / p ^ j) / 6) ≤
-              ∑ j ∈ Finset.Ico 1 b, ((L / p ^ j) / 2 + 2 * ((L / p ^ j) / 3)) + Nat.log p L := by
-            have : Nat.log p L = ∑ _j ∈ Finset.Ico 1 b, 1 := by simp [b]
-            rw [this, ← Finset.sum_add_distrib]
-            exact Finset.sum_le_sum fun j _ => by omega
+          have hW_diff : ∑ j ∈ Ico 1 b, (L / p ^ j + (L / p ^ j) / 6) ≤
+              ∑ j ∈ Ico 1 b, ((L / p ^ j) / 2 + 2 * ((L / p ^ j) / 3)) + Nat.log p L := by
+            have : Nat.log p L = ∑ _j ∈ Ico 1 b, 1 := by simp [b]
+            rw [this, ← sum_add_distrib]
+            exact sum_le_sum fun j _ => by omega
           omega
         · -- Case p % 4 = 3
           by_cases hpsqrt : p ≤ Nat.sqrt L
           · have hp3_ge : 3 ≤ p := by omega
-            have hmem : p ∈ (Finset.Icc 3 (Nat.sqrt L)).filter (fun q => q.Prime ∧ q % 4 = 3) := by
-              simp only [Finset.mem_filter, Finset.mem_Icc]; exact ⟨⟨hp3_ge, hpsqrt⟩, hp, hp3⟩
-            have hdvd_sq : p ^ (2 * Nat.log p L) ∣ Bsqrt L := Finset.dvd_prod_of_mem _ hmem
+            have hmem : p ∈ (Icc 3 (Nat.sqrt L)).filter (fun q => q.Prime ∧ q % 4 = 3) := by
+              simp only [mem_filter, mem_Icc]; exact ⟨⟨hp3_ge, hpsqrt⟩, hp, hp3⟩
+            have hdvd_sq : p ^ (2 * Nat.log p L) ∣ Bsqrt L := dvd_prod_of_mem _ hmem
             have hdvd_tot : p ^ (2 * Nat.log p L) ∣ Btot L := by
               unfold Btot; exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hdvd_sq _) _
             have hbound_sq : 2 * Nat.log p L ≤ (Btot L).factorization p :=
               (hp.pow_dvd_iff_le_factorization hT0).mp hdvd_tot
             have hP_diff : (P1 L).factorization p ≤ (P3 L).factorization p + Nat.log p L := by
               rw [hP_rel, hP3_rel]
-              have : Nat.log p L = ∑ _j ∈ Finset.Ico 1 b, 1 := by simp [b]
-              rw [this, ← Finset.sum_add_distrib]
-              refine Finset.sum_le_sum fun j _ => ?_
+              have : Nat.log p L = ∑ _j ∈ Ico 1 b, 1 := by simp [b]
+              rw [this, ← sum_add_distrib]
+              refine sum_le_sum fun j _ => ?_
               have hpj_pos : 0 < p ^ j := pow_pos hp.pos j
               rw [card_dvd_mod4 L (p ^ j) 1 hpj_pos, card_dvd_mod4 L (p ^ j) 3 hpj_pos]
               have hd4 := pow_mod4_3 p j hp3
@@ -433,11 +434,11 @@ private lemma main_dvd (m : ℕ) (_hm : 68 ≤ m) :
               · rw [if_neg hj] at hd4
                 have hswap := (mod4_mul_swap (p ^ j) (L / p ^ j)).2 hd4
                 unfold M4 at hswap; split_ifs at hswap <;> omega
-            have hW_diff : ∑ j ∈ Finset.Ico 1 b, (L / p ^ j + (L / p ^ j) / 6) ≤
-                ∑ j ∈ Finset.Ico 1 b, ((L / p ^ j) / 2 + 2 * ((L / p ^ j) / 3)) + Nat.log p L := by
-              have : Nat.log p L = ∑ _j ∈ Finset.Ico 1 b, 1 := by simp [b]
-              rw [this, ← Finset.sum_add_distrib]
-              exact Finset.sum_le_sum fun j _ => by omega
+            have hW_diff : ∑ j ∈ Ico 1 b, (L / p ^ j + (L / p ^ j) / 6) ≤
+                ∑ j ∈ Ico 1 b, ((L / p ^ j) / 2 + 2 * ((L / p ^ j) / 3)) + Nat.log p L := by
+              have : Nat.log p L = ∑ _j ∈ Ico 1 b, 1 := by simp [b]
+              rw [this, ← sum_add_distrib]
+              exact sum_le_sum fun j _ => by omega
             omega
           · have hpsqrt' : Nat.sqrt L < p := not_le.mp hpsqrt
             have hp2_gt : L < p ^ 2 := by
@@ -448,17 +449,17 @@ private lemma main_dvd (m : ℕ) (_hm : 68 ≤ m) :
               · exact Nat.lt_succ_iff.mp ((Nat.log_lt_iff_lt_pow hp.one_lt (by omega)).mpr hp2_gt)
               · exact Nat.le_log_of_pow_le hp.one_lt (by simpa using hpL')
             have hb2 : b = 2 := by omega
-            have hIco2 : Finset.Ico 1 b = {1} := by rw [hb2]; rfl
+            have hIco2 : Ico 1 b = {1} := by rw [hb2]; rfl
             rw [hIco2] at hfact hP_rel hP3_rel
-            simp only [Finset.sum_singleton, pow_one] at hfact hP_rel hP3_rel
+            simp only [sum_singleton, pow_one] at hfact hP_rel hP3_rel
             rw [card_dvd_mod4 L p 1 hp.pos] at hP_rel
             rw [card_dvd_mod4 L p 3 hp.pos] at hP3_rel
             have hswap := (mod4_mul_swap p (L / p)).2 hp3
             by_cases hp7 : p ≤ L / 7
-            · have hmem : p ∈ (Finset.range (L / 7 + 1)).filter Nat.Prime := by
-                simp only [Finset.mem_filter, Finset.mem_range]; exact ⟨by omega, hp⟩
+            · have hmem : p ∈ (range (L / 7 + 1)).filter Nat.Prime := by
+                simp only [mem_filter, mem_range]; exact ⟨by omega, hp⟩
               have hdvd_p : p ^ 1 ∣ primorial (L / 7) := by
-                rw [pow_one]; exact Finset.dvd_prod_of_mem _ hmem
+                rw [pow_one]; exact dvd_prod_of_mem _ hmem
               have hdvd_tot : p ^ 1 ∣ Btot L := by
                 unfold Btot
                 exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hdvd_p _) _) _
@@ -479,37 +480,37 @@ private lemma main_dvd (m : ℕ) (_hm : 68 ≤ m) :
 private lemma Bsqrt_le (L K : ℕ) (hL0 : 0 < L) (hLK : L < 2 ^ K) :
     Bsqrt L ≤ (2 ^ (2 * K)) ^ ((Nat.sqrt L + 1) / 4) := by
   unfold Bsqrt
-  have hsub : (Finset.Icc 3 (Nat.sqrt L)).filter (fun p => p.Prime ∧ p % 4 = 3) ⊆
-      (Finset.Icc 1 (Nat.sqrt L)).filter (fun m => m % 4 = 3) := by
+  have hsub : (Icc 3 (Nat.sqrt L)).filter (fun p => p.Prime ∧ p % 4 = 3) ⊆
+      (Icc 1 (Nat.sqrt L)).filter (fun m => m % 4 = 3) := by
     intro p hp
-    simp only [Finset.mem_filter, Finset.mem_Icc] at hp ⊢
+    simp only [mem_filter, mem_Icc] at hp ⊢
     exact ⟨⟨by omega, hp.1.2⟩, hp.2.2⟩
-  calc ((Finset.Icc 3 (Nat.sqrt L)).filter (fun p => p.Prime ∧ p % 4 = 3)).prod
+  calc ((Icc 3 (Nat.sqrt L)).filter (fun p => p.Prime ∧ p % 4 = 3)).prod
         (fun p => p ^ (2 * Nat.log p L))
-    _ ≤ ((Finset.Icc 3 (Nat.sqrt L)).filter (fun p => p.Prime ∧ p % 4 = 3)).prod
+    _ ≤ ((Icc 3 (Nat.sqrt L)).filter (fun p => p.Prime ∧ p % 4 = 3)).prod
         (fun _ => 2 ^ (2 * K)) := by
-      refine Finset.prod_le_prod' fun p _ => ?_
+      refine prod_le_prod' fun p _ => ?_
       rw [mul_comm 2, pow_mul, mul_comm 2 K, pow_mul]
       refine Nat.pow_le_pow_left ?_ 2
       exact le_of_lt (lt_of_le_of_lt (Nat.pow_log_le_self p hL0.ne') hLK)
-    _ = (2 ^ (2 * K)) ^ ((Finset.Icc 3 (Nat.sqrt L)).filter (fun p => p.Prime ∧ p % 4 = 3)).card := by
+    _ = (2 ^ (2 * K)) ^ ((Icc 3 (Nat.sqrt L)).filter (fun p => p.Prime ∧ p % 4 = 3)).card := by
       simp
-    _ ≤ (2 ^ (2 * K)) ^ ((Finset.Icc 1 (Nat.sqrt L)).filter (fun m => m % 4 = 3)).card :=
-      Nat.pow_le_pow_right (by positivity) (Finset.card_le_card hsub)
+    _ ≤ (2 ^ (2 * K)) ^ ((Icc 1 (Nat.sqrt L)).filter (fun m => m % 4 = 3)).card :=
+      Nat.pow_le_pow_right (by positivity) (card_le_card hsub)
     _ = (2 ^ (2 * K)) ^ ((Nat.sqrt L + 1) / 4) := by rw [card_mod4_three]
 
 private lemma Bgood_le (L K : ℕ) (hL0 : 0 < L) (hLK : L < 2 ^ K) :
-    Bgood L ≤ (2 ^ (2 * K)) ^ ((Finset.range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).card := by
+    Bgood L ≤ (2 ^ (2 * K)) ^ ((range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).card := by
   unfold Bgood
-  calc ((Finset.range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).prod
+  calc ((range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).prod
         (fun q => q ^ (2 * Nat.log q L))
-    _ ≤ ((Finset.range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).prod
+    _ ≤ ((range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).prod
         (fun _ => 2 ^ (2 * K)) := by
-      refine Finset.prod_le_prod' fun q _ => ?_
+      refine prod_le_prod' fun q _ => ?_
       rw [mul_comm 2, pow_mul, mul_comm 2 K, pow_mul]
       refine Nat.pow_le_pow_left ?_ 2
       exact le_of_lt (lt_of_le_of_lt (Nat.pow_log_le_self q hL0.ne') hLK)
-    _ = (2 ^ (2 * K)) ^ ((Finset.range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).card := by
+    _ = (2 ^ (2 * K)) ^ ((range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).card := by
       simp
 
 private lemma pow2_sq_bound (K : ℕ) (hK : 12 ≤ K) : 28 * K ^ 2 ≤ 2 ^ K := by
@@ -614,12 +615,12 @@ theorem OMA.solution : OMA.R_oeis_a002145_R2.H1 := by
     have hlhs : x / (8 * (x.log2 + 1)) ≤ 7 := by
       have : 64 ≤ 8 * (x.log2 + 1) := by omega
       exact le_trans (Nat.div_le_div_left this (by positivity)) (by omega)
-    have hsub : (Finset.range 67).filter (fun q => q.Prime ∧ q % 4 = 1) ⊆
-        (Finset.range (x / 2 + 1)).filter (fun q => q.Prime ∧ q % 4 = 1) :=
-      Finset.filter_subset_filter _ (Finset.range_mono (by omega))
-    have hc67 : ((Finset.range 67).filter (fun q => q.Prime ∧ q % 4 = 1)).card = 8 := by decide
-    have hrhs : 8 ≤ ((Finset.range (x / 2 + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).card := by
-      rw [← hc67]; exact Finset.card_le_card hsub
+    have hsub : (range 67).filter (fun q => q.Prime ∧ q % 4 = 1) ⊆
+        (range (x / 2 + 1)).filter (fun q => q.Prime ∧ q % 4 = 1) :=
+      filter_subset_filter _ (range_mono (by omega))
+    have hc67 : ((range 67).filter (fun q => q.Prime ∧ q % 4 = 1)).card = 8 := by decide
+    have hrhs : 8 ≤ ((range (x / 2 + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).card := by
+      rw [← hc67]; exact card_le_card hsub
     omega
   · by_cases hx2 : x ≤ 1919
     · have hlog : 9 ≤ x.log2 := by
@@ -627,13 +628,13 @@ theorem OMA.solution : OMA.R_oeis_a002145_R2.H1 := by
       have hlhs : x / (8 * (x.log2 + 1)) ≤ 23 := by
         have : 80 ≤ 8 * (x.log2 + 1) := by omega
         exact le_trans (Nat.div_le_div_left this (by positivity)) (by omega)
-      have hsub : S24 ⊆ (Finset.range (x / 2 + 1)).filter (fun q => q.Prime ∧ q % 4 = 1) := by
+      have hsub : S24 ⊆ (range (x / 2 + 1)).filter (fun q => q.Prime ∧ q % 4 = 1) := by
         intro q hq
         obtain ⟨hlt, hp, hm4⟩ := S24_valid q hq
-        simp only [Finset.mem_filter, Finset.mem_range]
+        simp only [mem_filter, mem_range]
         exact ⟨by omega, hp, hm4⟩
-      have hrhs : 24 ≤ ((Finset.range (x / 2 + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).card := by
-        rw [← S24_card]; exact Finset.card_le_card hsub
+      have hrhs : 24 ≤ ((range (x / 2 + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).card := by
+        rw [← S24_card]; exact card_le_card hsub
       omega
     · by_cases hx3 : x ≤ 4095
       · have hlog : 10 ≤ x.log2 := by
@@ -641,13 +642,13 @@ theorem OMA.solution : OMA.R_oeis_a002145_R2.H1 := by
         have hlhs : x / (8 * (x.log2 + 1)) ≤ 46 := by
           have : 88 ≤ 8 * (x.log2 + 1) := by omega
           exact le_trans (Nat.div_le_div_left this (by positivity)) (by omega)
-        have hsub : S47 ⊆ (Finset.range (x / 2 + 1)).filter (fun q => q.Prime ∧ q % 4 = 1) := by
+        have hsub : S47 ⊆ (range (x / 2 + 1)).filter (fun q => q.Prime ∧ q % 4 = 1) := by
           intro q hq
           obtain ⟨hlt, hp, hm4⟩ := S47_valid q hq
-          simp only [Finset.mem_filter, Finset.mem_range]
+          simp only [mem_filter, mem_range]
           exact ⟨by omega, hp, hm4⟩
-        have hrhs : 47 ≤ ((Finset.range (x / 2 + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).card := by
-          rw [← S47_card]; exact Finset.card_le_card hsub
+        have hrhs : 47 ≤ ((range (x / 2 + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).card := by
+          rw [← S47_card]; exact card_le_card hsub
         omega
       · set m := x / 12
         set L := 6 * m
@@ -675,7 +676,7 @@ theorem OMA.solution : OMA.R_oeis_a002145_R2.H1 := by
             _ = (2 ^ (6 * m) * denW m) * P3 L := by ring
             _ ≤ (2 * numW m) * (L * P1 L) := Nat.mul_le_mul hW hP
             _ = 2 * L * (numW m * P1 L) := by ring
-        set piL := ((Finset.range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).card
+        set piL := ((range (L + 1)).filter (fun q => q.Prime ∧ q % 4 = 1)).card
         set c3 := (Nat.sqrt L + 1) / 4
         set d7 := L / 7
         have h2log : 2 ^ Nat.log 2 L < 2 ^ K :=
@@ -718,8 +719,8 @@ theorem OMA.solution : OMA.R_oeis_a002145_R2.H1 := by
         have hexp_lt : 6 * m < 2 * K + 1 + 2 * d7 + 2 * K * c3 + 2 * K * piL :=
           (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp (Nat.lt_of_mul_lt_mul_left hB_lt)
         set q := x / (8 * (K + 1))
-        have hpi_sub : piL ≤ ((Finset.range (x / 2 + 1)).filter (fun p => p.Prime ∧ p % 4 = 1)).card :=
-          Finset.card_le_card (Finset.filter_subset_filter _ (Finset.range_mono (by omega)))
+        have hpi_sub : piL ≤ ((range (x / 2 + 1)).filter (fun p => p.Prime ∧ p % 4 = 1)).card :=
+          card_le_card (filter_subset_filter _ (range_mono (by omega)))
         suffices hq_lt : q < piL from lt_of_lt_of_le hq_lt hpi_sub
         by_contra! hpi_le_q
         exact final_arith x m K q d7 c3 piL (Nat.sqrt L)
