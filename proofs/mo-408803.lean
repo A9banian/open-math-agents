@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_408803
-import Mathlib
+open Real
 
 -- Problem mo-408803 (question 2): x = 3 + √2 + 2√3 + √6, suggested in the comments on
 -- MathOverflow, has norm -23 and (3 + √2 + 2√3 + √6)(1 - 2√2 + √6) = 5 + √2.
@@ -8,21 +8,21 @@ open OMA.S_mo_408803
 
 namespace OMA.P_mo_408803
 
-lemma sqrt6 : Real.sqrt 6 = Real.sqrt 2 * Real.sqrt 3 := by
-  rw [← Real.sqrt_mul (by norm_num)]
+lemma sqrt6 : sqrt 6 = sqrt 2 * sqrt 3 := by
+  rw [← sqrt_mul (by norm_num)]
   norm_num
 
 end OMA.P_mo_408803
 
 open OMA.P_mo_408803 in
 theorem OMA.solution : type_of% @OMA.S_mo_408803.main := by
-  have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have ht : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hs : sqrt 2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have ht : sqrt 3 ^ 2 = 3 := sq_sqrt (by norm_num)
   refine ⟨3, 1, 2, 1, ?_, 1, -2, 0, 1, ?_⟩
   · unfold N elt
     rw [sqrt6]
-    set s := Real.sqrt 2
-    set t := Real.sqrt 3
+    set s := sqrt 2
+    set t := sqrt 3
     push_cast
     have p1 : (3 + 1 * s + 2 * t + 1 * (s * t)) * (3 + -1 * s + 2 * t + -1 * (s * t)) =
         13 + 8 * t := by
@@ -38,7 +38,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_408803.main := by
       _ = -23 := by linear_combination (-64) * ht
   · unfold elt
     rw [sqrt6]
-    set s := Real.sqrt 2
-    set t := Real.sqrt 3
+    set s := sqrt 2
+    set t := sqrt 3
     push_cast
     linear_combination (-2 - t + t ^ 2) * hs + (2 * s + 2) * ht
