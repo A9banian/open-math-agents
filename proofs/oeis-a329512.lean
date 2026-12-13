@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a329512
+open Finset
 
 namespace OMA.A329512Aux
 open OMA.S_oeis_a329512
@@ -22,18 +23,18 @@ theorem reached_iff : ∀ r p, reached r p = true ↔ Rr r p := by
     · simp only [Bool.or_eq_true, ih, Rr]; push_cast; omega
 
 theorem card_image_mod (n : ℕ) (hn : 0 < n) (L U : ℤ) :
-    ((Finset.Icc L U).image (fun b : ℤ => b % (n:ℤ))).card = min (U + 1 - L).toNat n := by
+    ((Icc L U).image (fun b : ℤ => b % (n:ℤ))).card = min (U + 1 - L).toNat n := by
   rcases le_or_gt (U + 1 - L) n with h | h
-  · rw [Finset.card_image_of_injOn, Int.card_Icc]
+  · rw [card_image_of_injOn, Int.card_Icc]
     · omega
     · intro x hx y hy hxy
-      simp only [Finset.coe_Icc, Set.mem_Icc] at hx hy
+      simp only [coe_Icc, Set.mem_Icc] at hx hy
       have hd : (n:ℤ) ∣ y - x := Int.ModEq.dvd hxy
       have := Int.eq_zero_of_abs_lt_dvd hd (by rw [abs_lt]; constructor <;> omega)
       omega
-  · have : (Finset.Icc L U).image (fun b : ℤ => b % (n:ℤ)) = Finset.Ico 0 (n:ℤ) := by
+  · have : (Icc L U).image (fun b : ℤ => b % (n:ℤ)) = Ico 0 (n:ℤ) := by
       ext x
-      simp only [Finset.mem_image, Finset.mem_Icc, Finset.mem_Ico]
+      simp only [mem_image, mem_Icc, mem_Ico]
       constructor
       · rintro ⟨b, -, rfl⟩
         exact ⟨Int.emod_nonneg _ (by omega), Int.emod_lt_of_pos _ (by omega)⟩
@@ -66,8 +67,8 @@ theorem card_ball (n r : ℕ) (_hn : 0 < n) :
     obtain ⟨k, hk⟩ := Int.ModEq.dvd h.2.symm
     refine ⟨k, ?_, ?_⟩ <;> push_cast <;> linarith [h.1]
   have : (endpoints r).image (phi n) = (ball n n r).image ψ := by
-    unfold ball; rw [Finset.image_image]; rfl
-  rw [this, Finset.card_image_of_injective _ hinj]
+    unfold ball; rw [image_image]; rfl
+  rw [this, card_image_of_injective _ hinj]
 
 def lo (r : ℕ) : ℤ := ((r:ℤ)+1)/2
 def hi (r : ℕ) : ℤ := (r:ℤ)/2
@@ -75,17 +76,17 @@ def Lf (r : ℕ) (d : ℤ) : ℤ := max (max (-lo r - d) (-lo r)) (-((lo r + d)/
 def Uf (r : ℕ) (d : ℤ) : ℤ := min (min (hi r - d) (hi r)) ((hi r - d)/2)
 
 theorem mem_endpoints (r : ℕ) (p : ℤ × ℤ) : p ∈ endpoints r ↔ Rr r p := by
-  simp only [endpoints, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, reached_iff]
+  simp only [endpoints, mem_filter, mem_product, mem_Icc, reached_iff]
   constructor
   · exact fun h => h.2
   · intro h; refine ⟨?_, h⟩; simp only [Rr] at h; omega
 
 theorem fiber_eq (n r : ℕ) (d : ℤ) :
     ((endpoints r).image (phi n)).filter (fun x => x.1 = d) =
-      (Finset.Icc (Lf r d) (Uf r d)).image (fun b => (d, b % (n:ℤ))) := by
+      (Icc (Lf r d) (Uf r d)).image (fun b => (d, b % (n:ℤ))) := by
   ext ⟨x, t⟩
-  simp only [Finset.mem_filter, Finset.mem_image, mem_endpoints, phi, Prod.mk.injEq,
-    Finset.mem_Icc, Prod.exists, Rr, Lf, Uf, lo, hi]
+  simp only [mem_filter, mem_image, mem_endpoints, phi, Prod.mk.injEq,
+    mem_Icc, Prod.exists, Rr, Lf, Uf, lo, hi]
   constructor
   · rintro ⟨⟨a, b, hR, h1, h2⟩, rfl⟩
     exact ⟨b, by omega, rfl, h2⟩
@@ -95,56 +96,56 @@ theorem fiber_eq (n r : ℕ) (d : ℤ) :
 def hh (n r : ℕ) (d : ℤ) : ℕ := min (Uf r d + 1 - Lf r d).toNat n
 
 theorem B_sum (n r : ℕ) (hn : 0 < n) :
-    ((endpoints r).image (phi n)).card = ∑ d ∈ Finset.Icc (-(r:ℤ)) r, hh n r d := by
-  rw [Finset.card_eq_sum_card_fiberwise (f := Prod.fst) (t := Finset.Icc (-(r:ℤ)) r)]
-  · refine Finset.sum_congr rfl fun d _ => ?_
-    have : (Finset.Icc (Lf r d) (Uf r d)).image (fun b => (d, b % (n:ℤ))) =
-        ((Finset.Icc (Lf r d) (Uf r d)).image (fun b : ℤ => b % (n:ℤ))).image (Prod.mk d) := by
-      rw [Finset.image_image]; rfl
+    ((endpoints r).image (phi n)).card = ∑ d ∈ Icc (-(r:ℤ)) r, hh n r d := by
+  rw [card_eq_sum_card_fiberwise (f := Prod.fst) (t := Icc (-(r:ℤ)) r)]
+  · refine sum_congr rfl fun d _ => ?_
+    have : (Icc (Lf r d) (Uf r d)).image (fun b => (d, b % (n:ℤ))) =
+        ((Icc (Lf r d) (Uf r d)).image (fun b : ℤ => b % (n:ℤ))).image (Prod.mk d) := by
+      rw [image_image]; rfl
     rw [fiber_eq, hh, ← card_image_mod n hn, this,
-      Finset.card_image_of_injective _ (Prod.mk_right_injective d)]
+      card_image_of_injective _ (Prod.mk_right_injective d)]
   · intro x hx
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨p, hp, rfl⟩ := mem_image.mp hx
     rw [mem_endpoints] at hp; simp only [Rr] at hp
-    exact Finset.mem_Icc.mpr ⟨by simp only [phi]; omega, by simp only [phi]; omega⟩
+    exact mem_Icc.mpr ⟨by simp only [phi]; omega, by simp only [phi]; omega⟩
 
 theorem sum_symm (f : ℤ → ℕ) (hf : ∀ d, f (-d) = f d) (K : ℕ) :
-    ∑ d ∈ Finset.Icc (-(K:ℤ)) K, f d = f 0 + 2 * ∑ i ∈ Finset.range K, f ((i:ℤ) + 1) := by
+    ∑ d ∈ Icc (-(K:ℤ)) K, f d = f 0 + 2 * ∑ i ∈ range K, f ((i:ℤ) + 1) := by
   induction K with
   | zero => simp
   | succ K ih =>
-    have hs : Finset.Icc (-((K+1:ℕ):ℤ)) ((K+1:ℕ):ℤ) =
-        insert ((K:ℤ)+1) (insert (-((K:ℤ)+1)) (Finset.Icc (-(K:ℤ)) K)) := by
-      ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; push_cast; omega
-    rw [hs, Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_Icc]; omega),
-      Finset.sum_insert (by simp only [Finset.mem_Icc]; omega), ih, Finset.sum_range_succ, hf]
+    have hs : Icc (-((K+1:ℕ):ℤ)) ((K+1:ℕ):ℤ) =
+        insert ((K:ℤ)+1) (insert (-((K:ℤ)+1)) (Icc (-(K:ℤ)) K)) := by
+      ext x; simp only [mem_Icc, mem_insert]; push_cast; omega
+    rw [hs, sum_insert (by simp only [mem_insert, mem_Icc]; omega),
+      sum_insert (by simp only [mem_Icc]; omega), ih, sum_range_succ, hf]
     ring
 
 theorem hh_symm (n r : ℕ) (d : ℤ) : hh n r (-d) = hh n r d := by
   simp only [hh, Uf, Lf, lo, hi]; congr 1; omega
 
-def T (n K : ℕ) : ℕ := ∑ k ∈ Finset.range K, min (k + 1) n
+def T (n K : ℕ) : ℕ := ∑ k ∈ range K, min (k + 1) n
 
-theorem par0 (A B : ℕ) : ∀ m : ℕ, ∑ i ∈ Finset.range m, (if (i+1) % 2 = 0 then A else B) =
+theorem par0 (A B : ℕ) : ∀ m : ℕ, ∑ i ∈ range m, (if (i+1) % 2 = 0 then A else B) =
     (m/2) * A + (m - m/2) * B := by
   intro m
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [Finset.sum_range_succ, ih]
+    rw [sum_range_succ, ih]
     obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' m
     · rw [if_neg (by omega), show (2*k+1)/2 = k by omega, show (2*k)/2 = k by omega,
         show 2*k+1-k = (2*k-k) + 1 by omega]; ring
     · rw [if_pos (by omega), show (2*k+1+1)/2 = k+1 by omega, show (2*k+1)/2 = k by omega,
         show 2*k+1+1-(k+1) = 2*k+1-k by omega]; ring
 
-theorem par1 (A B : ℕ) : ∀ m : ℕ, ∑ i ∈ Finset.range m, (if (i+1) % 2 = 1 then A else B) =
+theorem par1 (A B : ℕ) : ∀ m : ℕ, ∑ i ∈ range m, (if (i+1) % 2 = 1 then A else B) =
     ((m+1)/2) * A + (m - (m+1)/2) * B := by
   intro m
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [Finset.sum_range_succ, ih]
+    rw [sum_range_succ, ih]
     obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' m
     · rw [if_pos (by omega), show (2*k+1+1)/2 = k+1 by omega, show (2*k+1)/2 = k by omega,
         show 2*k+1-(k+1) = 2*k-k by omega]; ring
@@ -154,36 +155,36 @@ theorem par1 (A B : ℕ) : ∀ m : ℕ, ∑ i ∈ Finset.range m, (if (i+1) % 2 
 theorem B_odd (n m : ℕ) (hn : 0 < n) :
     (ball n n (2*m+1)).card = (2*m+1) * min (m+1) n + 2 * T n (m+1) := by
   rw [card_ball n _ hn, B_sum n _ hn, sum_symm _ (hh_symm n _), show 2*m+1 = m + (m+1) by ring,
-    Finset.sum_range_add]
+    sum_range_add]
   have h0 : hh n (m + (m+1)) 0 = min (m+1) n := by
     simp only [hh, Uf, Lf, lo, hi]; congr 1; push_cast; omega
-  have h1 : ∑ x ∈ Finset.range m, hh n (m + (m+1)) ((x:ℤ)+1) = m * min (m+1) n := by
-    rw [Finset.sum_congr rfl (g := fun _ => min (m+1) n), Finset.sum_const, Finset.card_range,
+  have h1 : ∑ x ∈ range m, hh n (m + (m+1)) ((x:ℤ)+1) = m * min (m+1) n := by
+    rw [sum_congr rfl (g := fun _ => min (m+1) n), sum_const, card_range,
       smul_eq_mul]
-    intro x hx; simp only [Finset.mem_range] at hx
+    intro x hx; simp only [mem_range] at hx
     simp only [hh, Uf, Lf, lo, hi]; congr 1; push_cast; omega
-  have h2 : ∑ x ∈ Finset.range (m+1), hh n (m + (m+1)) (((m + x : ℕ) : ℤ) + 1) = T n (m+1) := by
-    rw [T, ← Finset.sum_range_reflect]
-    refine Finset.sum_congr rfl fun x hx => ?_
-    simp only [Finset.mem_range] at hx
+  have h2 : ∑ x ∈ range (m+1), hh n (m + (m+1)) (((m + x : ℕ) : ℤ) + 1) = T n (m+1) := by
+    rw [T, ← sum_range_reflect]
+    refine sum_congr rfl fun x hx => ?_
+    simp only [mem_range] at hx
     simp only [hh, Uf, Lf, lo, hi]; congr 1; push_cast; omega
   rw [h0, h1, h2]; ring
 
 theorem B_even (n m : ℕ) (hn : 0 < n) :
     (ball n n (2*m)).card = (m+1) * min (m+1) n + m * min m n + 2 * T n m := by
   rw [card_ball n _ hn, B_sum n _ hn, sum_symm _ (hh_symm n _), show 2*m = m + m by ring,
-    Finset.sum_range_add]
+    sum_range_add]
   have h0 : hh n (m + m) 0 = if m % 2 = 0 then min (m+1) n else min m n := by
     simp only [hh, Uf, Lf, lo, hi]; split_ifs <;> (congr 1; push_cast; omega)
-  have h1 : ∑ x ∈ Finset.range m, hh n (m + m) ((x:ℤ)+1) =
-      ∑ x ∈ Finset.range m, (if (x+1) % 2 = m % 2 then min (m+1) n else min m n) := by
-    refine Finset.sum_congr rfl fun x hx => ?_
-    simp only [Finset.mem_range] at hx
+  have h1 : ∑ x ∈ range m, hh n (m + m) ((x:ℤ)+1) =
+      ∑ x ∈ range m, (if (x+1) % 2 = m % 2 then min (m+1) n else min m n) := by
+    refine sum_congr rfl fun x hx => ?_
+    simp only [mem_range] at hx
     simp only [hh, Uf, Lf, lo, hi]; split_ifs <;> (congr 1; push_cast; omega)
-  have h2 : ∑ x ∈ Finset.range m, hh n (m + m) (((m + x : ℕ) : ℤ) + 1) = T n m := by
-    rw [T, ← Finset.sum_range_reflect]
-    refine Finset.sum_congr rfl fun x hx => ?_
-    simp only [Finset.mem_range] at hx
+  have h2 : ∑ x ∈ range m, hh n (m + m) (((m + x : ℕ) : ℤ) + 1) = T n m := by
+    rw [T, ← sum_range_reflect]
+    refine sum_congr rfl fun x hx => ?_
+    simp only [mem_range] at hx
     simp only [hh, Uf, Lf, lo, hi]; congr 1; push_cast; omega
   rw [h0, h1, h2]
   obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' m
@@ -194,7 +195,7 @@ theorem B_even (n m : ℕ) (hn : 0 < n) :
 theorem ball_mono (n r : ℕ) (hr : 2 ≤ r) : ball n n (r-2) ⊆ ball n n r := by
   classical
   unfold ball
-  apply Finset.image_subset_image
+  apply image_subset_image
   intro p hp
   rw [mem_endpoints] at hp ⊢
   simp only [Rr] at hp ⊢
@@ -202,7 +203,7 @@ theorem ball_mono (n r : ℕ) (hr : 2 ≤ r) : ball n n (r-2) ⊆ ball n n r := 
   omega
 
 theorem T_succ (n K : ℕ) : T n (K+1) = T n K + min (K+1) n := by
-  simp only [T, Finset.sum_range_succ]
+  simp only [T, sum_range_succ]
 
 def G (n r : ℕ) : ℕ :=
   if r = 0 then 1 else if r < 2*n then 3*r else if r = 2*n then 5*n-1 else 4*n
@@ -216,11 +217,11 @@ theorem sphere_eq (n r : ℕ) (hn : 0 < n) : sphere n n r = G n r := by
       rw [this, G]; simp [T]; omega
     · have := B_odd n 0 hn
       simp only [mul_zero, zero_add] at this
-      have hT : T n 1 = 1 := by simp only [T, Finset.sum_range_one]; omega
+      have hT : T n 1 = 1 := by simp only [T, sum_range_one]; omega
       rw [this, hT, G, if_neg (by omega), if_pos (by omega)]; omega
   · classical
     have hr : 2 ≤ r := by omega
-    rw [Finset.card_sdiff_of_subset (ball_mono n r hr)]
+    rw [card_sdiff_of_subset (ball_mono n r hr)]
     obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' r
     · obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
       rw [show 2*(k+1)-2 = 2*k by omega, B_even n _ hn, B_even n _ hn, T_succ]
@@ -271,7 +272,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a329512.main := by
       (if k = 2*n then (2 - (n : ℤ)) else 0) +
       (if k = 2*n+1 then (1 - (n : ℤ)) else 0) := by
     simp only [numerator, map_add, PowerSeries.coeff_one, PowerSeries.coeff_monomial, map_sum,
-      Finset.sum_ite_eq', Finset.sum_ite_eq, Finset.mem_Ico]
+      sum_ite_eq', sum_ite_eq, mem_Ico]
     rw [show 2*n/2 = n by omega, show (2*n+1)/2 = n by omega]
   rw [hnum, sub_mul, one_mul, map_sub]
   have hg : ∀ j, PowerSeries.coeff j (growth n n) = (OMA.A329512Aux.G n j : ℤ) := by
