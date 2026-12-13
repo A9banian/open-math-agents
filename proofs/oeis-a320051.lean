@@ -1,5 +1,5 @@
 import OMAStatements.S_oeis_a320051
-import Mathlib
+open Finset
 
 open OMA.S_oeis_a320051
 
@@ -49,8 +49,8 @@ theorem OMA.a320051_hd (i c : ℕ) (hi : 1 ≤ i) : i * (i + 1) ≤ 2 * (i * c) 
 
 theorem OMA.a320051_width (j : ℕ) :
     srsDiagWidth j =
-      (((Finset.Icc 1 (srsRowLen j)).filter (fun i => i % 2 = 1 ∧ i ∣ j)).card : ℤ) -
-        (((Finset.Icc 1 (srsRowLen j)).filter (fun i => i % 2 = 0 ∧ i ∣ (j - i / 2))).card : ℤ) := by
+      (((Icc 1 (srsRowLen j)).filter (fun i => i % 2 = 1 ∧ i ∣ j)).card : ℤ) -
+        (((Icc 1 (srsRowLen j)).filter (fun i => i % 2 = 0 ∧ i ∣ (j - i / 2))).card : ℤ) := by
   unfold srsDiagWidth srsLegWidth
   have h : ∀ i : ℕ, (if i % 2 = 1 then a237048 j i else -a237048 j i) =
       (if i % 2 = 1 ∧ i ∣ j then (1 : ℤ) else 0) - (if i % 2 = 0 ∧ i ∣ (j - i / 2) then 1 else 0) := by
@@ -61,13 +61,13 @@ theorem OMA.a320051_width (j : ℕ) :
       simp [h1, h0]
     · have h0 : i % 2 = 0 := by omega
       simp [h1, h0]
-  rw [Finset.sum_congr rfl (fun i _ => h i), Finset.sum_sub_distrib, Finset.sum_boole, Finset.sum_boole]
+  rw [sum_congr rfl (fun i _ => h i), sum_sub_distrib, sum_boole, sum_boole]
 
 theorem OMA.a320051_P (j : ℕ) (hj : 1 ≤ j) :
-    (Finset.Icc 1 (srsRowLen j)).filter (fun i => i % 2 = 1 ∧ i ∣ j) =
+    (Icc 1 (srsRowLen j)).filter (fun i => i % 2 = 1 ∧ i ∣ j) =
       j.divisors.filter (fun e => e % 2 = 1 ∧ e * e < 2 * j) := by
   ext i
-  simp only [Finset.mem_filter, Finset.mem_Icc, Nat.mem_divisors, OMA.a320051_le]
+  simp only [mem_filter, mem_Icc, Nat.mem_divisors, OMA.a320051_le]
   constructor
   · rintro ⟨⟨h1, h2⟩, h3, ⟨c, rfl⟩⟩
     exact ⟨⟨Dvd.intro c rfl, by omega⟩, h3, (OMA.a320051_hd i c h1).mp h2⟩
@@ -76,11 +76,11 @@ theorem OMA.a320051_P (j : ℕ) (hj : 1 ≤ j) :
     exact ⟨⟨h1, (OMA.a320051_hd i c h1).mpr h4⟩, h3, Dvd.intro c rfl⟩
 
 theorem OMA.a320051_N (j : ℕ) (hj : 1 ≤ j) :
-    ((Finset.Icc 1 (srsRowLen j)).filter (fun i => i % 2 = 0 ∧ i ∣ (j - i / 2))).card =
+    ((Icc 1 (srsRowLen j)).filter (fun i => i % 2 = 0 ∧ i ∣ (j - i / 2))).card =
       (j.divisors.filter (fun h => ¬ (2 * h ∣ j) ∧ 2 * h * h < j)).card := by
-  apply Finset.card_nbij' (fun i => i / 2) (fun h => 2 * h)
+  apply card_nbij' (fun i => i / 2) (fun h => 2 * h)
   · intro i hi
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc, Nat.mem_divisors, OMA.a320051_le] at hi ⊢
+    simp only [mem_coe, mem_filter, mem_Icc, Nat.mem_divisors, OMA.a320051_le] at hi ⊢
     obtain ⟨⟨h1, h2⟩, h3, h4⟩ := hi
     obtain ⟨h, rfl⟩ : ∃ h, i = 2 * h := ⟨i / 2, by omega⟩
     have hh : 1 ≤ h := by omega
@@ -97,7 +97,7 @@ theorem OMA.a320051_N (j : ℕ) (hj : 1 ≤ j) :
     have := Nat.eq_of_mul_eq_mul_left hh this
     omega
   · intro h hh
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc, Nat.mem_divisors, OMA.a320051_le] at hh ⊢
+    simp only [mem_coe, mem_filter, mem_Icc, Nat.mem_divisors, OMA.a320051_le] at hh ⊢
     obtain ⟨⟨⟨c, rfl⟩, h0⟩, h3, h4⟩ := hh
     have hh1 : 1 ≤ h := by
       rcases Nat.eq_zero_or_pos h with h' | h'
@@ -117,7 +117,7 @@ theorem OMA.a320051_N (j : ℕ) (hj : 1 ≤ j) :
       have : h * (2 * t + 1) = 2 * h * t + h := by ring
       omega
   · intro i hi
-    simp only [Finset.mem_coe, Finset.mem_filter] at hi
+    simp only [mem_coe, mem_filter] at hi
     show 2 * (i / 2) = i
     omega
   · intro h _
@@ -127,13 +127,13 @@ theorem OMA.a320051_N (j : ℕ) (hj : 1 ≤ j) :
 theorem OMA.a320051_E (j : ℕ) (hj : 1 ≤ j) :
     (j.divisors.filter (fun h => 2 * h ∣ j ∧ 2 * h * h < j)).card =
       (j.divisors.filter (fun e => e % 2 = 0 ∧ e * e < 2 * j)).card := by
-  apply Finset.card_nbij' (fun h => 2 * h) (fun e => e / 2)
+  apply card_nbij' (fun h => 2 * h) (fun e => e / 2)
   · intro h hh
-    simp only [Finset.mem_coe, Finset.mem_filter, Nat.mem_divisors] at hh ⊢
+    simp only [mem_coe, mem_filter, Nat.mem_divisors] at hh ⊢
     obtain ⟨⟨_, h0⟩, h3, h4⟩ := hh
     exact ⟨⟨h3, h0⟩, by omega, by nlinarith⟩
   · intro e he
-    simp only [Finset.mem_coe, Finset.mem_filter, Nat.mem_divisors] at he ⊢
+    simp only [mem_coe, mem_filter, Nat.mem_divisors] at he ⊢
     obtain ⟨⟨h1, h0⟩, h3, h4⟩ := he
     obtain ⟨h, rfl⟩ : ∃ h, e = 2 * h := ⟨e / 2, by omega⟩
     rw [show 2 * h / 2 = h by omega]
@@ -142,23 +142,23 @@ theorem OMA.a320051_E (j : ℕ) (hj : 1 ≤ j) :
     show 2 * h / 2 = h
     omega
   · intro e he
-    simp only [Finset.mem_coe, Finset.mem_filter] at he
+    simp only [mem_coe, mem_filter] at he
     show 2 * (e / 2) = e
     omega
 
 theorem OMA.a320051_main (j : ℕ) (hj : 1 ≤ j) : srsDiagWidth j = (numMiddleDivisors j : ℤ) := by
   rw [OMA.a320051_width, OMA.a320051_P j hj, OMA.a320051_N j hj]
   unfold numMiddleDivisors
-  have hS := Finset.card_filter_add_card_filter_not (s := j.divisors.filter (fun e => e * e < 2 * j))
+  have hS := card_filter_add_card_filter_not (s := j.divisors.filter (fun e => e * e < 2 * j))
     (fun e => 2 * e * e < j)
-  have hS2 := Finset.card_filter_add_card_filter_not (s := j.divisors.filter (fun e => e * e < 2 * j))
+  have hS2 := card_filter_add_card_filter_not (s := j.divisors.filter (fun e => e * e < 2 * j))
     (fun e => e % 2 = 0)
-  have hT := Finset.card_filter_add_card_filter_not (s := j.divisors.filter (fun e => 2 * e * e < j))
+  have hT := card_filter_add_card_filter_not (s := j.divisors.filter (fun e => 2 * e * e < j))
     (fun e => 2 * e ∣ j)
-  rw [Finset.filter_filter, Finset.filter_filter] at hS hS2 hT
+  rw [filter_filter, filter_filter] at hS hS2 hT
   have e1 : j.divisors.filter (fun e => e * e < 2 * j ∧ 2 * e * e < j) =
       j.divisors.filter (fun e => 2 * e * e < j) := by
-    apply Finset.filter_congr
+    apply filter_congr
     intro e _
     constructor
     · exact fun h => h.2
@@ -166,7 +166,7 @@ theorem OMA.a320051_main (j : ℕ) (hj : 1 ≤ j) : srsDiagWidth j = (numMiddleD
       exact ⟨by nlinarith, h⟩
   have e2 : j.divisors.filter (fun e => e * e < 2 * j ∧ ¬ (2 * e * e < j)) =
       j.divisors.filter (fun d => j ≤ 2 * d ^ 2 ∧ d ^ 2 < 2 * j) := by
-    apply Finset.filter_congr
+    apply filter_congr
     intro e _
     rw [pow_two]
     constructor
@@ -176,10 +176,10 @@ theorem OMA.a320051_main (j : ℕ) (hj : 1 ≤ j) : srsDiagWidth j = (numMiddleD
       exact ⟨h2, by nlinarith⟩
   have e3 : j.divisors.filter (fun e => e * e < 2 * j ∧ e % 2 = 0) =
       j.divisors.filter (fun e => e % 2 = 0 ∧ e * e < 2 * j) :=
-    Finset.filter_congr (fun e _ => and_comm)
+    filter_congr (fun e _ => and_comm)
   have e4 : j.divisors.filter (fun e => e * e < 2 * j ∧ ¬ (e % 2 = 0)) =
       j.divisors.filter (fun e => e % 2 = 1 ∧ e * e < 2 * j) := by
-    apply Finset.filter_congr
+    apply filter_congr
     intro e _
     constructor
     · rintro ⟨h1, h2⟩
@@ -188,10 +188,10 @@ theorem OMA.a320051_main (j : ℕ) (hj : 1 ≤ j) : srsDiagWidth j = (numMiddleD
       exact ⟨h2, by omega⟩
   have e5 : j.divisors.filter (fun e => 2 * e * e < j ∧ 2 * e ∣ j) =
       j.divisors.filter (fun h => 2 * h ∣ j ∧ 2 * h * h < j) :=
-    Finset.filter_congr (fun e _ => and_comm)
+    filter_congr (fun e _ => and_comm)
   have e6 : j.divisors.filter (fun e => 2 * e * e < j ∧ ¬ (2 * e ∣ j)) =
       j.divisors.filter (fun h => ¬ (2 * h ∣ j) ∧ 2 * h * h < j) :=
-    Finset.filter_congr (fun e _ => and_comm)
+    filter_congr (fun e _ => and_comm)
   rw [e1, e2] at hS
   rw [e3, e4] at hS2
   rw [e5, e6] at hT
@@ -199,20 +199,20 @@ theorem OMA.a320051_main (j : ℕ) (hj : 1 ≤ j) : srsDiagWidth j = (numMiddleD
   omega
 
 theorem OMA.a320051_sum (k a : ℕ) :
-    ∑ i ∈ Finset.range k, (a + i) = k * a + ∑ i ∈ Finset.range k, i := by
-  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul]
+    ∑ i ∈ range k, (a + i) = k * a + ∑ i ∈ range k, i := by
+  rw [sum_add_distrib, sum_const, card_range, smul_eq_mul]
 
 theorem OMA.a320051_odd (j : ℕ) (hj : 1 ≤ j) :
-    (Finset.Icc 1 j).filter (fun k => k % 2 = 1 ∧ ∃ a ∈ Finset.Icc 1 j, ∑ i ∈ Finset.range k, (a + i) = j) =
-      (Finset.Icc 1 (srsRowLen j)).filter (fun i => i % 2 = 1 ∧ i ∣ j) := by
+    (Icc 1 j).filter (fun k => k % 2 = 1 ∧ ∃ a ∈ Icc 1 j, ∑ i ∈ range k, (a + i) = j) =
+      (Icc 1 (srsRowLen j)).filter (fun i => i % 2 = 1 ∧ i ∣ j) := by
   ext k
-  simp only [Finset.mem_filter, Finset.mem_Icc, OMA.a320051_le, OMA.a320051_sum]
+  simp only [mem_filter, mem_Icc, OMA.a320051_le, OMA.a320051_sum]
   constructor
   · rintro ⟨⟨hk1, hkj⟩, hodd, a, ⟨ha1, haj⟩, hs⟩
     obtain ⟨m, rfl⟩ : ∃ m, k = 2 * m + 1 := ⟨k / 2, by omega⟩
-    have hG := Finset.sum_range_id_mul_two (2 * m + 1)
-    have hG' : ∑ i ∈ Finset.range (2 * m + 1), i = (2 * m + 1) * m := by
-      have : (∑ i ∈ Finset.range (2 * m + 1), i) * 2 = ((2 * m + 1) * m) * 2 := by
+    have hG := sum_range_id_mul_two (2 * m + 1)
+    have hG' : ∑ i ∈ range (2 * m + 1), i = (2 * m + 1) * m := by
+      have : (∑ i ∈ range (2 * m + 1), i) * 2 = ((2 * m + 1) * m) * 2 := by
         rw [hG, show 2 * m + 1 - 1 = 2 * m by omega]
         ring
       omega
@@ -222,9 +222,9 @@ theorem OMA.a320051_odd (j : ℕ) (hj : 1 ≤ j) :
     ring
   · rintro ⟨⟨hk1, hkr⟩, hodd, ⟨c, rfl⟩⟩
     obtain ⟨m, rfl⟩ : ∃ m, k = 2 * m + 1 := ⟨k / 2, by omega⟩
-    have hG := Finset.sum_range_id_mul_two (2 * m + 1)
-    have hG' : ∑ i ∈ Finset.range (2 * m + 1), i = (2 * m + 1) * m := by
-      have : (∑ i ∈ Finset.range (2 * m + 1), i) * 2 = ((2 * m + 1) * m) * 2 := by
+    have hG := sum_range_id_mul_two (2 * m + 1)
+    have hG' : ∑ i ∈ range (2 * m + 1), i = (2 * m + 1) * m := by
+      have : (∑ i ∈ range (2 * m + 1), i) * 2 = ((2 * m + 1) * m) * 2 := by
         rw [hG, show 2 * m + 1 - 1 = 2 * m by omega]
         ring
       omega
@@ -239,16 +239,16 @@ theorem OMA.a320051_odd (j : ℕ) (hj : 1 ≤ j) :
     ring
 
 theorem OMA.a320051_even (j : ℕ) (hj : 1 ≤ j) :
-    (Finset.Icc 1 j).filter (fun k => k % 2 = 0 ∧ ∃ a ∈ Finset.Icc 1 j, ∑ i ∈ Finset.range k, (a + i) = j) =
-      (Finset.Icc 1 (srsRowLen j)).filter (fun i => i % 2 = 0 ∧ i ∣ (j - i / 2)) := by
+    (Icc 1 j).filter (fun k => k % 2 = 0 ∧ ∃ a ∈ Icc 1 j, ∑ i ∈ range k, (a + i) = j) =
+      (Icc 1 (srsRowLen j)).filter (fun i => i % 2 = 0 ∧ i ∣ (j - i / 2)) := by
   ext k
-  simp only [Finset.mem_filter, Finset.mem_Icc, OMA.a320051_le, OMA.a320051_sum]
+  simp only [mem_filter, mem_Icc, OMA.a320051_le, OMA.a320051_sum]
   constructor
   · rintro ⟨⟨hk1, hkj⟩, hev, a, ⟨ha1, haj⟩, hs⟩
     obtain ⟨g, rfl⟩ : ∃ g, k = 2 * g + 2 := ⟨k / 2 - 1, by omega⟩
-    have hG := Finset.sum_range_id_mul_two (2 * g + 2)
-    have hG' : ∑ i ∈ Finset.range (2 * g + 2), i = (g + 1) * (2 * g + 1) := by
-      have : (∑ i ∈ Finset.range (2 * g + 2), i) * 2 = ((g + 1) * (2 * g + 1)) * 2 := by
+    have hG := sum_range_id_mul_two (2 * g + 2)
+    have hG' : ∑ i ∈ range (2 * g + 2), i = (g + 1) * (2 * g + 1) := by
+      have : (∑ i ∈ range (2 * g + 2), i) * 2 = ((g + 1) * (2 * g + 1)) * 2 := by
         rw [hG, show 2 * g + 2 - 1 = 2 * g + 1 by omega]
         ring
       omega
@@ -262,9 +262,9 @@ theorem OMA.a320051_even (j : ℕ) (hj : 1 ≤ j) :
   · rintro ⟨⟨hk1, hkr⟩, hev, ⟨t, ht⟩⟩
     obtain ⟨g, rfl⟩ : ∃ g, k = 2 * g + 2 := ⟨k / 2 - 1, by omega⟩
     rw [show (2 * g + 2) / 2 = g + 1 by omega] at ht
-    have hG := Finset.sum_range_id_mul_two (2 * g + 2)
-    have hG' : ∑ i ∈ Finset.range (2 * g + 2), i = (g + 1) * (2 * g + 1) := by
-      have : (∑ i ∈ Finset.range (2 * g + 2), i) * 2 = ((g + 1) * (2 * g + 1)) * 2 := by
+    have hG := sum_range_id_mul_two (2 * g + 2)
+    have hG' : ∑ i ∈ range (2 * g + 2), i = (g + 1) * (2 * g + 1) := by
+      have : (∑ i ∈ range (2 * g + 2), i) * 2 = ((g + 1) * (2 * g + 1)) * 2 := by
         rw [hG, show 2 * g + 2 - 1 = 2 * g + 1 by omega]
         ring
       omega
