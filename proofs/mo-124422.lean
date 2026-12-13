@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_124422
+open Complex
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -6,12 +7,12 @@ open scoped NNReal
 private lemma covering_circle {m : ℕ} (hm : 2 ≤ m) (z : ℂ) :
     ∃ j : Fin (2 * m),
       ‖z‖ * Real.cos (Real.pi / (2 * (m : ℝ))) ≤
-        (Complex.exp (-Complex.I * ((Real.pi * (j : ℝ) / (m : ℝ) : ℝ) : ℂ)) * z).re := by
+        (exp (-I * ((Real.pi * (j : ℝ) / (m : ℝ) : ℝ) : ℂ)) * z).re := by
   by_cases hz : z = 0
   · refine ⟨⟨0, by omega⟩, ?_⟩
     simp [hz]
   have hm_pos : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
-  set α : ℝ := Complex.arg z * (m : ℝ) / Real.pi
+  set α : ℝ := arg z * (m : ℝ) / Real.pi
   set k : ℤ := round α
   have hα : |α - (k : ℝ)| ≤ 1 / 2 := abs_sub_round α
   set jNat : ℕ := (k % (2 * (m : ℤ))).toNat
@@ -33,42 +34,42 @@ private lemma covering_circle {m : ℕ} (hm : 2 ≤ m) (z : ℂ) :
       omega
     exact_mod_cast h1
   have hm_ne : (m : ℝ) ≠ 0 := hm_pos.ne'
-  have hdiff : Complex.arg z - θ = (Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ)) + 2 * Real.pi * (q : ℝ) := by
-    calc Complex.arg z - θ
-        = Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ) + ((k : ℝ) - (jNat : ℝ)) * Real.pi / (m : ℝ) := by
+  have hdiff : arg z - θ = (arg z - (k : ℝ) * Real.pi / (m : ℝ)) + 2 * Real.pi * (q : ℝ) := by
+    calc arg z - θ
+        = arg z - (k : ℝ) * Real.pi / (m : ℝ) + ((k : ℝ) - (jNat : ℝ)) * Real.pi / (m : ℝ) := by
             dsimp [θ]
             ring
-      _ = (Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ)) + 2 * Real.pi * (q : ℝ) := by
+      _ = (arg z - (k : ℝ) * Real.pi / (m : ℝ)) + 2 * Real.pi * (q : ℝ) := by
             rw [hkq]
             field_simp [hm_ne]
-  have hcos_eq : Real.cos (Complex.arg z - θ) = Real.cos (Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ)) := by
+  have hcos_eq : Real.cos (arg z - θ) = Real.cos (arg z - (k : ℝ) * Real.pi / (m : ℝ)) := by
     rw [hdiff]
-    simpa [mul_comm, mul_assoc] using Real.cos_add_int_mul_two_pi (Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ)) q
-  have h_abs_le : |Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ)| ≤ Real.pi / (2 * (m : ℝ)) := by
+    simpa [mul_comm, mul_assoc] using Real.cos_add_int_mul_two_pi (arg z - (k : ℝ) * Real.pi / (m : ℝ)) q
+  have h_abs_le : |arg z - (k : ℝ) * Real.pi / (m : ℝ)| ≤ Real.pi / (2 * (m : ℝ)) := by
     have hpi : 0 < Real.pi := Real.pi_pos
-    have h1 : Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ) = (α - (k : ℝ)) * (Real.pi / (m : ℝ)) := by
+    have h1 : arg z - (k : ℝ) * Real.pi / (m : ℝ) = (α - (k : ℝ)) * (Real.pi / (m : ℝ)) := by
       dsimp [α]
       field_simp [hm_ne, hpi.ne']
     rw [h1, abs_mul, abs_of_pos (div_pos hpi hm_pos)]
     calc |α - (k : ℝ)| * (Real.pi / (m : ℝ))
         ≤ (1 / 2) * (Real.pi / (m : ℝ)) := by gcongr
       _ = Real.pi / (2 * (m : ℝ)) := by ring
-  have hcos_ge : Real.cos (Real.pi / (2 * (m : ℝ))) ≤ Real.cos (Complex.arg z - θ) := by
+  have hcos_ge : Real.cos (Real.pi / (2 * (m : ℝ))) ≤ Real.cos (arg z - θ) := by
     have hm2 : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    rw [hcos_eq, ← Real.cos_abs (Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ))]
+    rw [hcos_eq, ← Real.cos_abs (arg z - (k : ℝ) * Real.pi / (m : ℝ))]
     refine Real.strictAntiOn_cos.antitoneOn ?_ ?_ h_abs_le
     · exact ⟨abs_nonneg _, h_abs_le.trans (div_le_self Real.pi_pos.le (by linarith [hm2]))⟩
     · exact ⟨by positivity, div_le_self Real.pi_pos.le (by linarith [hm2])⟩
-  have hz_polar : Complex.exp (-Complex.I * (θ : ℂ)) * z =
-      (‖z‖ : ℂ) * Complex.exp ((Complex.arg z - θ : ℝ) * Complex.I) := by
-    conv_lhs => rw [← Complex.norm_mul_exp_arg_mul_I z]
-    rw [← mul_assoc, mul_comm (Complex.exp (-Complex.I * (θ : ℂ))) (‖z‖ : ℂ), mul_assoc, ← Complex.exp_add]
+  have hz_polar : exp (-I * (θ : ℂ)) * z =
+      (‖z‖ : ℂ) * exp ((arg z - θ : ℝ) * I) := by
+    conv_lhs => rw [← norm_mul_exp_arg_mul_I z]
+    rw [← mul_assoc, mul_comm (exp (-I * (θ : ℂ))) (‖z‖ : ℂ), mul_assoc, ← exp_add]
     congr 2
     push_cast
     ring
-  have hre : (Complex.exp (-Complex.I * (θ : ℂ)) * z).re = ‖z‖ * Real.cos (Complex.arg z - θ) := by
-    rw [hz_polar, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
-      Complex.exp_ofReal_mul_I_re]
+  have hre : (exp (-I * (θ : ℂ)) * z).re = ‖z‖ * Real.cos (arg z - θ) := by
+    rw [hz_polar, mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero,
+      exp_ofReal_mul_I_re]
   rw [hre]
   exact mul_le_mul_of_nonneg_left hcos_ge (norm_nonneg z)
 
@@ -76,23 +77,23 @@ private lemma proj_hasSubgaussianMGF {Ω : Type} [MeasurableSpace Ω] (P : Measu
     [IsProbabilityMeasure P] {X : Ω → ℂ} (hm : AEMeasurable X P) {b : ℝ} (hb : 0 < b)
     (hbound : ∀ᵐ ω ∂P, ‖X ω‖ ≤ b) (θ : ℝ) :
     HasSubgaussianMGF
-      (fun ω => (Complex.exp (-Complex.I * (θ : ℂ)) * X ω).re -
-        ∫ ω', (Complex.exp (-Complex.I * (θ : ℂ)) * X ω').re ∂P)
+      (fun ω => (exp (-I * (θ : ℂ)) * X ω).re -
+        ∫ ω', (exp (-I * (θ : ℂ)) * X ω').re ∂P)
       (‖b‖₊ ^ 2) P := by
-  let f : ℂ → ℝ := fun z => (Complex.exp (-Complex.I * (θ : ℂ)) * z).re
-  have hf_meas : Measurable f := (Complex.continuous_re.comp (continuous_const.mul continuous_id)).measurable
+  let f : ℂ → ℝ := fun z => (exp (-I * (θ : ℂ)) * z).re
+  have hf_meas : Measurable f := (continuous_re.comp (continuous_const.mul continuous_id)).measurable
   have hYm : AEMeasurable (fun ω => f (X ω)) P := hf_meas.comp_aemeasurable hm
   have hYb : ∀ᵐ ω ∂P, f (X ω) ∈ Set.Icc (-b) b := by
     filter_upwards [hbound] with ω hω
     have hnorm : |f (X ω)| ≤ b := by
       calc |f (X ω)|
-          ≤ ‖Complex.exp (-Complex.I * (θ : ℂ)) * X ω‖ := Complex.abs_re_le_norm _
-        _ = ‖Complex.exp (-Complex.I * (θ : ℂ))‖ * ‖X ω‖ := norm_mul _ _
+          ≤ ‖exp (-I * (θ : ℂ)) * X ω‖ := abs_re_le_norm _
+        _ = ‖exp (-I * (θ : ℂ))‖ * ‖X ω‖ := norm_mul _ _
         _ = 1 * ‖X ω‖ := by
-            have he : -Complex.I * (θ : ℂ) = ((-θ : ℝ) : ℂ) * Complex.I := by
+            have he : -I * (θ : ℂ) = ((-θ : ℝ) : ℂ) * I := by
               push_cast
               ring
-            rw [he, Complex.norm_exp_ofReal_mul_I]
+            rw [he, norm_exp_ofReal_mul_I]
         _ = ‖X ω‖ := one_mul _
         _ ≤ b := hω
     exact abs_le.mp hnorm
@@ -122,7 +123,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_124422.main := by
         _ < Real.pi / 2 := by linarith [Real.pi_pos]
   let c_cos : ℝ := Real.cos (Real.pi / (2 * (m : ℝ)))
   let θ : Fin (2 * m) → ℝ := fun j => Real.pi * (j : ℝ) / (m : ℝ)
-  let proj : Fin (2 * m) → ℂ → ℝ := fun j z => (Complex.exp (-Complex.I * (θ j : ℂ)) * z).re
+  let proj : Fin (2 * m) → ℂ → ℝ := fun j z => (exp (-I * (θ j : ℂ)) * z).re
   let Y : Fin (2 * m) → Fin K → Ω → ℝ := fun j i ω => proj j (X i ω)
   let Z : Fin (2 * m) → Fin K → Ω → ℝ := fun j i ω => Y j i ω - ∫ ω', Y j i ω' ∂P
   have h_int_X : ∀ i, Integrable (X i) P := by
@@ -131,15 +132,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_124422.main := by
   have h_proj_int : ∀ j i, ∫ ω', Y j i ω' ∂P = proj j (∫ ω', X i ω' ∂P) := by
     intro j i
     dsimp [Y, proj]
-    have hmul : Integrable (fun ω' => Complex.exp (-Complex.I * (θ j : ℂ)) * X i ω') P :=
+    have hmul : Integrable (fun ω' => exp (-I * (θ j : ℂ)) * X i ω') P :=
       (h_int_X i).const_mul _
-    calc ∫ ω', (Complex.exp (-Complex.I * (θ j : ℂ)) * X i ω').re ∂P
-        = ∫ ω', Complex.reCLM (Complex.exp (-Complex.I * (θ j : ℂ)) * X i ω') ∂P := by
-            simp_rw [Complex.reCLM_apply]
-      _ = Complex.reCLM (∫ ω', Complex.exp (-Complex.I * (θ j : ℂ)) * X i ω' ∂P) :=
-            Complex.reCLM.integral_comp_comm hmul
-      _ = (Complex.exp (-Complex.I * (θ j : ℂ)) * ∫ ω', X i ω' ∂P).re := by
-            rw [integral_const_mul, Complex.reCLM_apply]
+    calc ∫ ω', (exp (-I * (θ j : ℂ)) * X i ω').re ∂P
+        = ∫ ω', reCLM (exp (-I * (θ j : ℂ)) * X i ω') ∂P := by
+            simp_rw [reCLM_apply]
+      _ = reCLM (∫ ω', exp (-I * (θ j : ℂ)) * X i ω' ∂P) :=
+            reCLM.integral_comp_comm hmul
+      _ = (exp (-I * (θ j : ℂ)) * ∫ ω', X i ω' ∂P).re := by
+            rw [integral_const_mul, reCLM_apply]
   have h_sub : {ω | ε < ‖(∑ i : Fin K, X i ω) / (K : ℂ) -
       (∑ i : Fin K, ∫ ω', X i ω' ∂P) / (K : ℂ)‖} ⊆
       ⋃ j : Fin (2 * m), {ω | (K : ℝ) * (ε * c_cos) ≤ ∑ i : Fin K, Z j i ω} := by
@@ -150,22 +151,22 @@ theorem OMA.solution : type_of% @OMA.S_mo_124422.main := by
     simp only [Set.mem_iUnion]
     refine ⟨j, ?_⟩
     change (K : ℝ) * (ε * c_cos) ≤ ∑ i : Fin K, Z j i ω
-    have h1 : ε * c_cos ≤ (Complex.exp (-Complex.I * ((Real.pi * (j : ℝ) / (m : ℝ) : ℝ) : ℂ)) * z).re := by
+    have h1 : ε * c_cos ≤ (exp (-I * ((Real.pi * (j : ℝ) / (m : ℝ) : ℝ) : ℂ)) * z).re := by
       have : ε * c_cos ≤ ‖z‖ * c_cos := mul_le_mul_of_nonneg_right hω.le h_angle_pos.le
       exact this.trans hj
-    have h2 : (Complex.exp (-Complex.I * ((Real.pi * (j : ℝ) / (m : ℝ) : ℝ) : ℂ)) * z).re =
+    have h2 : (exp (-I * ((Real.pi * (j : ℝ) / (m : ℝ) : ℝ) : ℂ)) * z).re =
         (K : ℝ)⁻¹ * ∑ i : Fin K, Z j i ω := by
       have hz_eq : z = ((K : ℂ)⁻¹) * ∑ i : Fin K, (X i ω - ∫ ω', X i ω' ∂P) := by
         dsimp [z]
         rw [Finset.sum_sub_distrib, ← sub_div]
         ring
-      rw [hz_eq, ← mul_assoc, mul_comm (Complex.exp (-Complex.I * ((Real.pi * (j : ℝ) / (m : ℝ) : ℝ) : ℂ))) ((K : ℂ)⁻¹),
+      rw [hz_eq, ← mul_assoc, mul_comm (exp (-I * ((Real.pi * (j : ℝ) / (m : ℝ) : ℝ) : ℂ))) ((K : ℂ)⁻¹),
         mul_assoc, Finset.mul_sum]
       have h_ofReal : ((K : ℂ)⁻¹) = (((K : ℝ)⁻¹ : ℝ) : ℂ) := by push_cast; rfl
-      rw [h_ofReal, Complex.re_ofReal_mul, Complex.re_sum]
+      rw [h_ofReal, re_ofReal_mul, re_sum]
       congr 1
       refine Finset.sum_congr rfl fun i _ => ?_
-      rw [mul_sub, Complex.sub_re]
+      rw [mul_sub, sub_re]
       dsimp [Z, Y, proj, θ]
       rw [h_proj_int j i]
     rw [h2] at h1
@@ -188,7 +189,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_124422.main := by
     let g : Fin K → ℂ → ℝ := fun i z => proj j z - ∫ ω', Y j i ω' ∂P
     have hg_meas : ∀ i, Measurable (g i) := by
       intro i
-      exact ((Complex.continuous_re.comp (continuous_const.mul continuous_id)).measurable).sub_const _
+      exact ((continuous_re.comp (continuous_const.mul continuous_id)).measurable).sub_const _
     have hZ_indep : iIndepFun (Z j) P := h_indep.comp g hg_meas
     let c₀ : ℝ≥0 := ‖b‖₊ ^ 2
     have hZ_subG : ∀ i ∈ (Finset.univ : Finset (Fin K)),
