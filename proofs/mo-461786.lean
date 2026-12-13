@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_461786
+open Complex
 
 open OMA.S_mo_461786 MeasureTheory
 open scoped Matrix Matrix.Norms.Frobenius BigOperators
@@ -66,9 +67,9 @@ private theorem accumulated_noise (A B P : Mat) (hP : A*P+P*Aᵀ = -B) (t : ℝ)
   simp [propagation, sub_eq_add_neg, add_comm]
 
 private theorem exp_linear (r t : ℂ) :
-    HasDerivAt (fun z : ℂ => Complex.exp (r*z)) (r*Complex.exp (r*t)) t := by
-  simpa only [Function.comp_def, id_eq, mul_one, mul_comm (Complex.exp (r*t)) r] using
-    (Complex.hasDerivAt_exp (r*t)).comp t ((hasDerivAt_id t).const_mul r)
+    HasDerivAt (fun z : ℂ => exp (r*z)) (r*exp (r*t)) t := by
+  simpa only [Function.comp_def, id_eq, mul_one, mul_comm (exp (r*t)) r] using
+    (hasDerivAt_exp (r*t)).comp t ((hasDerivAt_id t).const_mul r)
 
 private theorem impulse_equation (r₁ r₂ : ℂ) :
     impulse r₁ r₂ 0 = 0 ∧ impulseVel r₁ r₂ 0 = 1 ∧
@@ -77,37 +78,37 @@ private theorem impulse_equation (r₁ r₂ : ℂ) :
         ((r₁+r₂)*impulseVel r₁ r₂ t-(r₁*r₂)*impulse r₁ r₂ t) t := by
   by_cases he : r₁ = r₂
   · subst r₂
-    have hfun : impulse r₁ r₁ = fun z => z * Complex.exp (r₁*z) := by
+    have hfun : impulse r₁ r₁ = fun z => z * exp (r₁*z) := by
       funext z; simp [impulse]
-    have hvel : impulseVel r₁ r₁ = fun z => (1+r₁*z) * Complex.exp (r₁*z) := by
+    have hvel : impulseVel r₁ r₁ = fun z => (1+r₁*z) * exp (r₁*z) := by
       funext z; simp [impulseVel]
     rw [hfun,hvel]
     refine ⟨by simp, by simp, fun t => ⟨?_,?_⟩⟩
-    · have h : HasDerivAt (fun z : ℂ => z * Complex.exp (r₁*z))
-          (Complex.exp (r₁*t) + t*(r₁*Complex.exp (r₁*t))) t := by
+    · have h : HasDerivAt (fun z : ℂ => z * exp (r₁*z))
+          (exp (r₁*t) + t*(r₁*exp (r₁*t))) t := by
         have h' := (hasDerivAt_id t).mul (exp_linear r₁ t)
-        rw [show (id : ℂ → ℂ) * (fun z => Complex.exp (r₁*z)) =
-          fun z => z * Complex.exp (r₁*z) by rfl] at h'
+        rw [show (id : ℂ → ℂ) * (fun z => exp (r₁*z)) =
+          fun z => z * exp (r₁*z) by rfl] at h'
         simpa only [id_eq, one_mul] using h'
-      rwa [show Complex.exp (r₁*t) + t*(r₁*Complex.exp (r₁*t)) =
-        (1+r₁*t)*Complex.exp (r₁*t) by ring] at h
+      rwa [show exp (r₁*t) + t*(r₁*exp (r₁*t)) =
+        (1+r₁*t)*exp (r₁*t) by ring] at h
     · have h := ((hasDerivAt_id t).const_mul r₁).const_add 1
-      have h' : HasDerivAt (fun z : ℂ => (1+r₁*z)*Complex.exp (r₁*z))
-          (r₁*Complex.exp (r₁*t)+(1+r₁*t)*(r₁*Complex.exp (r₁*t))) t := by
+      have h' : HasDerivAt (fun z : ℂ => (1+r₁*z)*exp (r₁*z))
+          (r₁*exp (r₁*t)+(1+r₁*t)*(r₁*exp (r₁*t))) t := by
         have h'' := h.mul (exp_linear r₁ t)
         simp only [id_eq] at h''
-        rw [show (fun z : ℂ => 1+r₁*z) * (fun z => Complex.exp (r₁*z)) =
-          fun z => (1+r₁*z)*Complex.exp (r₁*z) by rfl] at h''
+        rw [show (fun z : ℂ => 1+r₁*z) * (fun z => exp (r₁*z)) =
+          fun z => (1+r₁*z)*exp (r₁*z) by rfl] at h''
         simpa only [id_eq, mul_one] using h''
-      have hh : r₁*Complex.exp (r₁*t)+(1+r₁*t)*(r₁*Complex.exp (r₁*t)) =
-          (r₁+r₁)*((1+r₁*t)*Complex.exp (r₁*t))-(r₁*r₁)*(t*Complex.exp (r₁*t)) := by
+      have hh : r₁*exp (r₁*t)+(1+r₁*t)*(r₁*exp (r₁*t)) =
+          (r₁+r₁)*((1+r₁*t)*exp (r₁*t))-(r₁*r₁)*(t*exp (r₁*t)) := by
         ring
       rwa [hh] at h'
   · have hfun : impulse r₁ r₂ =
-        fun z => (Complex.exp (r₁*z)-Complex.exp (r₂*z))/(r₁-r₂) := by
+        fun z => (exp (r₁*z)-exp (r₂*z))/(r₁-r₂) := by
       funext z; simp [impulse,he]
     have hvel : impulseVel r₁ r₂ =
-        fun z => (r₁*Complex.exp (r₁*z)-r₂*Complex.exp (r₂*z))/(r₁-r₂) := by
+        fun z => (r₁*exp (r₁*z)-r₂*exp (r₂*z))/(r₁-r₂) := by
       funext z; simp [impulseVel,he]
     rw [hfun,hvel]
     refine ⟨by simp, by simp [sub_ne_zero.mpr he], fun t => ⟨?_,?_⟩⟩
@@ -115,9 +116,9 @@ private theorem impulse_equation (r₁ r₂ : ℂ) :
     · have h := (((exp_linear r₁ t).const_mul r₁).sub
         ((exp_linear r₂ t).const_mul r₂)).div_const (r₁-r₂)
       have hh :
-          (r₁*(r₁*Complex.exp (r₁*t))-r₂*(r₂*Complex.exp (r₂*t)))/(r₁-r₂) =
-          (r₁+r₂)*((r₁*Complex.exp (r₁*t)-r₂*Complex.exp (r₂*t))/(r₁-r₂))-
-            (r₁*r₂)*((Complex.exp (r₁*t)-Complex.exp (r₂*t))/(r₁-r₂)) := by
+          (r₁*(r₁*exp (r₁*t))-r₂*(r₂*exp (r₂*t)))/(r₁-r₂) =
+          (r₁+r₂)*((r₁*exp (r₁*t)-r₂*exp (r₂*t))/(r₁-r₂))-
+            (r₁*r₂)*((exp (r₁*t)-exp (r₂*t))/(r₁-r₂)) := by
         field_simp [sub_ne_zero.mpr he]
         ring
       rwa [hh] at h
