@@ -1,17 +1,17 @@
 import OMAStatements.S_oeis_a085057
-import Mathlib
+open Finset
 
-theorem OMA.prodIcc (n : ℕ) : ∏ i ∈ Finset.Icc 1 n, i = n.factorial := by
+theorem OMA.prodIcc (n : ℕ) : ∏ i ∈ Icc 1 n, i = n.factorial := by
   induction n with
   | zero => simp
   | succ k ih =>
-    rw [Finset.prod_Icc_succ_top (by omega), ih, Nat.factorial_succ]
+    rw [prod_Icc_succ_top (by omega), ih, Nat.factorial_succ]
     ring
 
-theorem OMA.prodIoc (n : ℕ) : ∏ i ∈ Finset.Ioc 0 n, i = n.factorial := by
-  have h : Finset.Ioc 0 n = Finset.Icc 1 n := by
+theorem OMA.prodIoc (n : ℕ) : ∏ i ∈ Ioc 0 n, i = n.factorial := by
+  have h : Ioc 0 n = Icc 1 n := by
     ext i
-    simp only [Finset.mem_Ioc, Finset.mem_Icc]
+    simp only [mem_Ioc, mem_Icc]
     omega
   rw [h]
   exact OMA.prodIcc n
@@ -20,13 +20,13 @@ theorem OMA.prodIoc (n : ℕ) : ∏ i ∈ Finset.Ioc 0 n, i = n.factorial := by
 theorem OMA.lower (n m : ℕ) (hm : OMA.S_oeis_a085057.IsValue n m) :
     OMA.S_oeis_a085057.sqfreePart (2 * n).factorial ≤ m := by
   obtain ⟨A, hA, -, hprod⟩ := hm
-  have hF : (∏ i ∈ Finset.Icc 1 (2 * n) \ A, i) * ∏ i ∈ A, i = (2 * n).factorial := by
-    rw [Finset.prod_sdiff hA, OMA.prodIcc]
-  have hPBpos : 0 < ∏ i ∈ Finset.Icc 1 (2 * n) \ A, i := by
-    apply Finset.prod_pos
+  have hF : (∏ i ∈ Icc 1 (2 * n) \ A, i) * ∏ i ∈ A, i = (2 * n).factorial := by
+    rw [prod_sdiff hA, OMA.prodIcc]
+  have hPBpos : 0 < ∏ i ∈ Icc 1 (2 * n) \ A, i := by
+    apply prod_pos
     intro i hi
-    exact (Finset.mem_Icc.mp (Finset.mem_sdiff.mp hi).1).1
-  generalize (∏ i ∈ Finset.Icc 1 (2 * n) \ A, i) = PB at *
+    exact (mem_Icc.mp (mem_sdiff.mp hi).1).1
+  generalize (∏ i ∈ Icc 1 (2 * n) \ A, i) = PB at *
   generalize (∏ i ∈ A, i) = PA at *
   have hmF : m * PB ^ 2 = (2 * n).factorial := by
     rw [← hF, ← hprod]
@@ -47,17 +47,17 @@ theorem OMA.lower (n m : ℕ) (hm : OMA.S_oeis_a085057.IsValue n m) :
           p ^ ((2 * n).factorial.factorization p % 2)
         = ∏ p ∈ (2 * n).factorial.primeFactors.filter
             (fun p => (2 * n).factorial.factorization p % 2 = 1), p := by
-      rw [Finset.prod_filter]
-      apply Finset.prod_congr rfl
+      rw [prod_filter]
+      apply prod_congr rfl
       intro p _
       rcases Nat.mod_two_eq_zero_or_one ((2 * n).factorial.factorization p) with h | h <;>
         simp [h]
     rw [h1]
-    apply Finset.prod_primes_dvd
+    apply prod_primes_dvd
     · intro p hp
-      exact (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1).prime
+      exact (Nat.prime_of_mem_primeFactors (mem_filter.mp hp).1).prime
     · intro p hp
-      have h2 := (Finset.mem_filter.mp hp).2
+      have h2 := (mem_filter.mp hp).2
       apply Nat.dvd_of_factorization_pos
       have := hfac p
       omega
@@ -78,12 +78,12 @@ def OMA.PP (n : ℕ) : Finset ℕ :=
     (fun p => 0 < ((2 * n).choose n).factorization p / 2)
 
 theorem OMA.PP_prime {n p : ℕ} (hp : p ∈ OMA.PP n) : p.Prime :=
-  Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1
+  Nat.prime_of_mem_primeFactors (mem_filter.mp hp).1
 
 theorem OMA.qq_bounds {n p : ℕ} (hn : 1 ≤ n) (hp : p ∈ OMA.PP n) :
     2 ≤ OMA.qq n p ∧ (OMA.qq n p) ^ 2 ≤ 2 * n ∧ p ∣ OMA.qq n p := by
   have hpp := OMA.PP_prime hp
-  have hf : 0 < ((2 * n).choose n).factorization p / 2 := (Finset.mem_filter.mp hp).2
+  have hf : 0 < ((2 * n).choose n).factorization p / 2 := (mem_filter.mp hp).2
   unfold OMA.qq
   refine ⟨?_, ?_, ?_⟩
   · calc 2 ≤ p := hpp.two_le
@@ -156,8 +156,8 @@ theorem OMA.of_dvd_xx {n p r : ℕ} (hr : r.Prime) (hp : p.Prime) (h : r ∣ OMA
 
 theorem OMA.yy_inj {n : ℕ} (hn : 1 ≤ n) : Set.InjOn (OMA.yy n) (OMA.PP n) := by
   intro p hp0 p2 hp20 h
-  have hp := Finset.mem_coe.mp hp0
-  have hp2 := Finset.mem_coe.mp hp20
+  have hp := mem_coe.mp hp0
+  have hp2 := mem_coe.mp hp20
   have hpp := OMA.PP_prime hp
   have hpp2 := OMA.PP_prime hp2
   have d1 : p ∣ OMA.yy n p2 := by
@@ -174,8 +174,8 @@ theorem OMA.yy_inj {n : ℕ} (hn : 1 ≤ n) : Set.InjOn (OMA.yy n) (OMA.PP n) :=
 
 theorem OMA.xx_inj {n : ℕ} (hn : 1 ≤ n) : Set.InjOn (OMA.xx n) (OMA.PP n) := by
   intro p hp0 p2 hp20 h
-  have hp := Finset.mem_coe.mp hp0
-  have hp2 := Finset.mem_coe.mp hp20
+  have hp := mem_coe.mp hp0
+  have hp2 := mem_coe.mp hp20
   have hpp := OMA.PP_prime hp
   have hpp2 := OMA.PP_prime hp2
   have d1 : p ∣ OMA.xx n p2 := by
@@ -216,8 +216,8 @@ theorem OMA.key (n : ℕ) (hn : 1 ≤ n) :
   have ht : ∏ p ∈ OMA.PP n, OMA.qq n p
       = ∏ p ∈ (2 * n).factorial.primeFactors, OMA.qq n p := by
     unfold OMA.PP
-    rw [Finset.prod_filter]
-    apply Finset.prod_congr rfl
+    rw [prod_filter]
+    apply prod_congr rfl
     intro p _
     split_ifs with h
     · rfl
@@ -225,9 +225,9 @@ theorem OMA.key (n : ℕ) (hn : 1 ≤ n) :
       have h0 : ((2 * n).choose n).factorization p / 2 = 0 := by omega
       rw [h0, pow_zero]
   unfold OMA.S_oeis_a085057.sqfreePart
-  rw [ht, ← Finset.prod_pow, ← Finset.prod_mul_distrib]
+  rw [ht, ← prod_pow, ← prod_mul_distrib]
   conv_rhs => rw [hcprod]
-  apply Finset.prod_congr rfl
+  apply prod_congr rfl
   intro p _
   unfold OMA.qq
   rw [hpar p, ← pow_mul, ← pow_add]
@@ -243,52 +243,52 @@ theorem OMA.mem (n : ℕ) (hn : 1 ≤ n) :
   have hX : ∀ i ∈ X, n < i ∧ i ≤ 2 * n := by
     intro i hi
     rw [hXdef] at hi
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hi
+    obtain ⟨p, hp, rfl⟩ := mem_image.mp hi
     have := OMA.xy_bounds hn hp
     exact ⟨this.1, this.2.1⟩
   have hY : ∀ i ∈ Y, 1 ≤ i ∧ i ≤ n := by
     intro i hi
     rw [hYdef] at hi
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hi
+    obtain ⟨p, hp, rfl⟩ := mem_image.mp hi
     have := OMA.xy_bounds hn hp
     exact ⟨this.2.2.1, this.2.2.2⟩
-  have hXsub : X ⊆ Finset.Ioc n (2 * n) := fun i hi => Finset.mem_Ioc.mpr (hX i hi)
-  have hYsub : Y ⊆ Finset.Icc 1 n := fun i hi => Finset.mem_Icc.mpr (hY i hi)
+  have hXsub : X ⊆ Ioc n (2 * n) := fun i hi => mem_Ioc.mpr (hX i hi)
+  have hYsub : Y ⊆ Icc 1 n := fun i hi => mem_Icc.mpr (hY i hi)
   have hcardX : X.card = (OMA.PP n).card := by
     rw [hXdef]
-    exact Finset.card_image_of_injOn (OMA.xx_inj hn)
+    exact card_image_of_injOn (OMA.xx_inj hn)
   have hcardY : Y.card = (OMA.PP n).card := by
     rw [hYdef]
-    exact Finset.card_image_of_injOn (OMA.yy_inj hn)
-  have hd2 : Disjoint (Finset.Ioc n (2 * n) \ X) Y := by
-    rw [Finset.disjoint_left]
+    exact card_image_of_injOn (OMA.yy_inj hn)
+  have hd2 : Disjoint (Ioc n (2 * n) \ X) Y := by
+    rw [disjoint_left]
     intro i hi hiY
-    have h1 := Finset.mem_Ioc.mp (Finset.mem_sdiff.mp hi).1
+    have h1 := mem_Ioc.mp (mem_sdiff.mp hi).1
     have h2 := hY i hiY
     omega
-  have hd1 : Disjoint (Finset.Icc 1 n \ Y) X := by
-    rw [Finset.disjoint_left]
+  have hd1 : Disjoint (Icc 1 n \ Y) X := by
+    rw [disjoint_left]
     intro i hi hiX
-    have h1 := Finset.mem_Icc.mp (Finset.mem_sdiff.mp hi).1
+    have h1 := mem_Icc.mp (mem_sdiff.mp hi).1
     have h2 := hX i hiX
     omega
-  refine ⟨(Finset.Ioc n (2 * n) \ X) ∪ Y, ?_, ?_, ?_⟩
+  refine ⟨(Ioc n (2 * n) \ X) ∪ Y, ?_, ?_, ?_⟩
   · intro i hi
-    rcases Finset.mem_union.mp hi with h | h
-    · have := Finset.mem_Ioc.mp (Finset.mem_sdiff.mp h).1
-      exact Finset.mem_Icc.mpr ⟨by omega, this.2⟩
+    rcases mem_union.mp hi with h | h
+    · have := mem_Ioc.mp (mem_sdiff.mp h).1
+      exact mem_Icc.mpr ⟨by omega, this.2⟩
     · have := hY i h
-      exact Finset.mem_Icc.mpr ⟨this.1, by omega⟩
-  · rw [Finset.card_union_of_disjoint hd2, Finset.card_sdiff_of_subset hXsub, Nat.card_Ioc,
+      exact mem_Icc.mpr ⟨this.1, by omega⟩
+  · rw [card_union_of_disjoint hd2, card_sdiff_of_subset hXsub, Nat.card_Ioc,
       hcardX, hcardY]
     have : (OMA.PP n).card ≤ 2 * n - n := by
       rw [← hcardX, ← Nat.card_Ioc]
-      exact Finset.card_le_card hXsub
+      exact card_le_card hXsub
     omega
-  · have hcompl : Finset.Icc 1 (2 * n) \ ((Finset.Ioc n (2 * n) \ X) ∪ Y)
-        = (Finset.Icc 1 n \ Y) ∪ X := by
+  · have hcompl : Icc 1 (2 * n) \ ((Ioc n (2 * n) \ X) ∪ Y)
+        = (Icc 1 n \ Y) ∪ X := by
       ext i
-      simp only [Finset.mem_sdiff, Finset.mem_union, Finset.mem_Icc, Finset.mem_Ioc]
+      simp only [mem_sdiff, mem_union, mem_Icc, mem_Ioc]
       have h1 := hX i
       have h2 := hY i
       constructor
@@ -310,40 +310,40 @@ theorem OMA.mem (n : ℕ) (hn : 1 ≤ n) :
           · exact hnX hiX
           · have := h2 hiY2
             omega
-    rw [hcompl, Finset.prod_union hd1, Finset.prod_union hd2]
-    have eL : (∏ i ∈ Finset.Icc 1 n \ Y, i) * ∏ i ∈ Y, i = n.factorial := by
-      rw [Finset.prod_sdiff hYsub, OMA.prodIcc]
-    have eU : (∏ i ∈ Finset.Ioc n (2 * n) \ X, i) * ∏ i ∈ X, i
-        = ∏ i ∈ Finset.Ioc n (2 * n), i := Finset.prod_sdiff hXsub
-    have eUF : n.factorial * ∏ i ∈ Finset.Ioc n (2 * n), i = (2 * n).factorial := by
+    rw [hcompl, prod_union hd1, prod_union hd2]
+    have eL : (∏ i ∈ Icc 1 n \ Y, i) * ∏ i ∈ Y, i = n.factorial := by
+      rw [prod_sdiff hYsub, OMA.prodIcc]
+    have eU : (∏ i ∈ Ioc n (2 * n) \ X, i) * ∏ i ∈ X, i
+        = ∏ i ∈ Ioc n (2 * n), i := prod_sdiff hXsub
+    have eUF : n.factorial * ∏ i ∈ Ioc n (2 * n), i = (2 * n).factorial := by
       rw [← OMA.prodIoc n, ← OMA.prodIoc (2 * n)]
-      exact Finset.prod_Ioc_consecutive (fun i => i) (Nat.zero_le n) (by omega)
+      exact prod_Ioc_consecutive (fun i => i) (Nat.zero_le n) (by omega)
     have eX : ∏ i ∈ X, i = ∏ p ∈ OMA.PP n, OMA.xx n p := by
       rw [hXdef]
-      exact Finset.prod_image (OMA.xx_inj hn)
+      exact prod_image (OMA.xx_inj hn)
     have eY : ∏ i ∈ Y, i = ∏ p ∈ OMA.PP n, OMA.yy n p := by
       rw [hYdef]
-      exact Finset.prod_image (OMA.yy_inj hn)
+      exact prod_image (OMA.yy_inj hn)
     have eXY : ∏ i ∈ X, i = (∏ p ∈ OMA.PP n, OMA.qq n p) * ∏ i ∈ Y, i := by
-      rw [eX, eY, ← Finset.prod_mul_distrib]
-      exact Finset.prod_congr rfl (fun p _ => rfl)
+      rw [eX, eY, ← prod_mul_distrib]
+      exact prod_congr rfl (fun p _ => rfl)
     have hcF : (2 * n).choose n * n.factorial * n.factorial = (2 * n).factorial := by
       have := Nat.choose_mul_factorial_mul_factorial (show n ≤ 2 * n by omega)
       rwa [show 2 * n - n = n by omega] at this
     have hkey := OMA.key n hn
     have htpos : 0 < ∏ p ∈ OMA.PP n, OMA.qq n p := by
-      apply Finset.prod_pos
+      apply prod_pos
       intro p hp
       have := (OMA.qq_bounds hn hp).1
       omega
-    have hYpos : 0 < ∏ i ∈ Y, i := Finset.prod_pos (fun i hi => (hY i hi).1)
+    have hYpos : 0 < ∏ i ∈ Y, i := prod_pos (fun i hi => (hY i hi).1)
     have hfpos : 0 < n.factorial := Nat.factorial_pos n
-    generalize (∏ i ∈ Finset.Icc 1 n \ Y, i) = L1 at *
-    generalize (∏ i ∈ Finset.Ioc n (2 * n) \ X, i) = U1 at *
+    generalize (∏ i ∈ Icc 1 n \ Y, i) = L1 at *
+    generalize (∏ i ∈ Ioc n (2 * n) \ X, i) = U1 at *
     generalize (∏ i ∈ X, i) = PX at *
     generalize (∏ i ∈ Y, i) = PY at *
     generalize (∏ p ∈ OMA.PP n, OMA.qq n p) = t at *
-    generalize (∏ i ∈ Finset.Ioc n (2 * n), i) = U at *
+    generalize (∏ i ∈ Ioc n (2 * n), i) = U at *
     generalize OMA.S_oeis_a085057.sqfreePart (2 * n).factorial = s at *
     generalize (2 * n).choose n = c at *
     generalize (2 * n).factorial = F at *
