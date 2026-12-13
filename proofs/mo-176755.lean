@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_176755
+open Submodule
 
 /-!
 The infimum `inf_t ‖x - t • a‖` is the quotient norm of the class of `x` in `E ⧸ ℝ a`, so the
@@ -15,30 +16,30 @@ open OMA.S_mo_176755
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 theorem sInf_eq (a x : E) :
-    sInf (Set.range fun t : ℝ => ‖x - t • a‖) = ‖(Submodule.span ℝ {a}).mkQ x‖ := by
-  have h := quotient_norm_mk_eq (Submodule.span ℝ {a}).toAddSubgroup x
-  have hset : (fun s : E => ‖x + s‖) '' ((Submodule.span ℝ {a}).toAddSubgroup : Set E)
+    sInf (Set.range fun t : ℝ => ‖x - t • a‖) = ‖(span ℝ {a}).mkQ x‖ := by
+  have h := quotient_norm_mk_eq (span ℝ {a}).toAddSubgroup x
+  have hset : (fun s : E => ‖x + s‖) '' ((span ℝ {a}).toAddSubgroup : Set E)
       = Set.range fun t : ℝ => ‖x - t • a‖ := by
     ext r
     constructor
     · rintro ⟨s, hs, rfl⟩
-      have hs' : s ∈ Submodule.span ℝ {a} := hs
-      obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hs'
+      have hs' : s ∈ span ℝ {a} := hs
+      obtain ⟨c, rfl⟩ := mem_span_singleton.mp hs'
       exact ⟨-c, by simp [sub_eq_add_neg]⟩
     · rintro ⟨t, rfl⟩
       refine ⟨(-t) • a, ?_, by simp [sub_eq_add_neg]⟩
-      exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self a)
+      exact smul_mem _ _ (mem_span_singleton_self a)
   rw [← hset]
   exact h.symm
 
 theorem N_eq (ℓ : E →ₗ[ℝ] ℝ) (a x : E) :
-    konigWittstockNorm ℓ a x = |ℓ x| + ‖(Submodule.span ℝ {a}).mkQ x‖ := by
+    konigWittstockNorm ℓ a x = |ℓ x| + ‖(span ℝ {a}).mkQ x‖ := by
   unfold konigWittstockNorm
   rw [sInf_eq]
 
-theorem mkQ_self (a : E) : (Submodule.span ℝ {a}).mkQ a = 0 := by
-  rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-  exact Submodule.mem_span_singleton_self a
+theorem mkQ_self (a : E) : (span ℝ {a}).mkQ a = 0 := by
+  rw [mkQ_apply, Quotient.mk_eq_zero]
+  exact mem_span_singleton_self a
 
 theorem isRealNorm (ℓ : E →ₗ[ℝ] ℝ) (a : E) (ha : ℓ a = 1) :
     IsRealNorm (konigWittstockNorm ℓ a) := by
@@ -52,19 +53,19 @@ theorem isRealNorm (ℓ : E →ₗ[ℝ] ℝ) (a : E) (ha : ℓ a = 1) :
     · intro h
       have h1 : |ℓ x| = 0 := by
         have := abs_nonneg (ℓ x)
-        have := norm_nonneg ((Submodule.span ℝ {a}).mkQ x)
+        have := norm_nonneg ((span ℝ {a}).mkQ x)
         linarith
-      have h2 : ‖(Submodule.span ℝ {a}).mkQ x‖ = 0 := by
+      have h2 : ‖(span ℝ {a}).mkQ x‖ = 0 := by
         have := abs_nonneg (ℓ x)
-        have := norm_nonneg ((Submodule.span ℝ {a}).mkQ x)
+        have := norm_nonneg ((span ℝ {a}).mkQ x)
         linarith
-      have hcl : IsClosed ((Submodule.span ℝ {a}).toAddSubgroup : Set E) :=
-        Submodule.closed_of_finiteDimensional (Submodule.span ℝ {a})
-      have hmem : x ∈ closure ((Submodule.span ℝ {a}).toAddSubgroup : Set E) :=
+      have hcl : IsClosed ((span ℝ {a}).toAddSubgroup : Set E) :=
+        closed_of_finiteDimensional (span ℝ {a})
+      have hmem : x ∈ closure ((span ℝ {a}).toAddSubgroup : Set E) :=
         QuotientAddGroup.norm_mk_eq_zero_iff_mem_closure.mp h2
       rw [hcl.closure_eq] at hmem
-      have hmem' : x ∈ Submodule.span ℝ {a} := hmem
-      obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hmem'
+      have hmem' : x ∈ span ℝ {a} := hmem
+      obtain ⟨c, rfl⟩ := mem_span_singleton.mp hmem'
       have hc : c = 0 := by
         have h3 : ℓ (c • a) = 0 := abs_eq_zero.mp h1
         rw [map_smul, ha, smul_eq_mul, mul_one] at h3
@@ -78,14 +79,14 @@ theorem isRealNorm (ℓ : E →ₗ[ℝ] ℝ) (a : E) (ha : ℓ a = 1) :
   · intro x y
     rw [N_eq, N_eq, N_eq, map_add, map_add]
     have h1 := abs_add_le (ℓ x) (ℓ y)
-    have h2 := norm_add_le ((Submodule.span ℝ {a}).mkQ x) ((Submodule.span ℝ {a}).mkQ y)
+    have h2 := norm_add_le ((span ℝ {a}).mkQ x) ((span ℝ {a}).mkQ y)
     linarith
 
 theorem isCompleteNorm [CompleteSpace E] (ℓ : E →ₗ[ℝ] ℝ) (a : E) (ha : ℓ a = 1) :
     IsCompleteNorm (konigWittstockNorm ℓ a) := by
   intro x hx
   have hx' : ∀ ε > 0, ∃ K, ∀ m ≥ K, ∀ n ≥ K,
-      |ℓ (x m) - ℓ (x n)| + ‖(Submodule.span ℝ {a}).mkQ (x m) - (Submodule.span ℝ {a}).mkQ (x n)‖
+      |ℓ (x m) - ℓ (x n)| + ‖(span ℝ {a}).mkQ (x m) - (span ℝ {a}).mkQ (x n)‖
         < ε := by
     intro ε hε
     obtain ⟨K, hK⟩ := hx ε hε
@@ -100,9 +101,9 @@ theorem isCompleteNorm [CompleteSpace E] (ℓ : E →ₗ[ℝ] ℝ) (a : E) (ha :
     refine ⟨K, fun m hm n hn => ?_⟩
     rw [Real.dist_eq]
     have h := hK m hm n hn
-    have := norm_nonneg ((Submodule.span ℝ {a}).mkQ (x m) - (Submodule.span ℝ {a}).mkQ (x n))
+    have := norm_nonneg ((span ℝ {a}).mkQ (x m) - (span ℝ {a}).mkQ (x n))
     linarith
-  have hc2 : CauchySeq fun n => (Submodule.span ℝ {a}).mkQ (x n) := by
+  have hc2 : CauchySeq fun n => (span ℝ {a}).mkQ (x n) := by
     rw [Metric.cauchySeq_iff]
     intro ε hε
     obtain ⟨K, hK⟩ := hx' ε hε
@@ -113,7 +114,7 @@ theorem isCompleteNorm [CompleteSpace E] (ℓ : E →ₗ[ℝ] ℝ) (a : E) (ha :
     linarith
   obtain ⟨c, hc⟩ := cauchySeq_tendsto_of_complete hc1
   obtain ⟨q, hq⟩ := cauchySeq_tendsto_of_complete hc2
-  obtain ⟨y, rfl⟩ := (Submodule.span ℝ {a}).mkQ_surjective q
+  obtain ⟨y, rfl⟩ := (span ℝ {a}).mkQ_surjective q
   refine ⟨y + (c - ℓ y) • a, ?_⟩
   intro ε hε
   obtain ⟨K1, hK1⟩ := Metric.tendsto_atTop.mp hc (ε / 2) (by linarith)
