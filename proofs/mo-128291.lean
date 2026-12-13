@@ -1,24 +1,25 @@
 import OMAStatements.S_mo_128291
+open Finset
 
 namespace OMA.mo_128291_proof
 
 private lemma sum_choose_mul_pow (r : ℕ) (x : ℚ) :
-    ∑ t ∈ Finset.range (r + 1), (r.choose t : ℚ) * x ^ t = (1 + x) ^ r := by
+    ∑ t ∈ range (r + 1), (r.choose t : ℚ) * x ^ t = (1 + x) ^ r := by
   have h := add_pow x 1 r
   simp only [one_pow, mul_one] at h
   rw [add_comm 1 x, h]
-  refine Finset.sum_congr rfl fun t _ => ?_
+  refine sum_congr rfl fun t _ => ?_
   ring
 
 private lemma sum_mul_choose_mul_pow (r : ℕ) (x : ℚ) :
-    ∑ t ∈ Finset.range (r + 1), (t : ℚ) * (r.choose t : ℚ) * x ^ t =
+    ∑ t ∈ range (r + 1), (t : ℚ) * (r.choose t : ℚ) * x ^ t =
       (r : ℚ) * x * (1 + x) ^ (r - 1) := by
   cases r with
   | zero => simp
   | succ r' =>
-    rw [Finset.sum_range_succ']
+    rw [sum_range_succ']
     simp only [Nat.cast_zero, zero_mul, add_zero, Nat.succ_sub_succ_eq_sub, tsub_zero]
-    have hstep : ∀ t ∈ Finset.range (r' + 1),
+    have hstep : ∀ t ∈ range (r' + 1),
         ((t + 1 : ℕ) : ℚ) * ((r' + 1).choose (t + 1) : ℚ) * x ^ (t + 1) =
           ((r' + 1 : ℕ) : ℚ) * x * ((r'.choose t : ℚ) * x ^ t) := by
       intro t _
@@ -32,19 +33,19 @@ private lemma sum_mul_choose_mul_pow (r : ℕ) (x : ℚ) :
             = (((r' + 1 : ℕ) : ℚ) * (r'.choose t : ℚ)) * (x * x ^ t) := by
               rw [hq, pow_succ']
         _ = ((r' + 1 : ℕ) : ℚ) * x * ((r'.choose t : ℚ) * x ^ t) := by ring
-    rw [Finset.sum_congr rfl hstep, ← Finset.mul_sum, sum_choose_mul_pow]
+    rw [sum_congr rfl hstep, ← mul_sum, sum_choose_mul_pow]
 
 private lemma sum_mul_pred_choose_mul_pow (r : ℕ) (x : ℚ) :
-    ∑ t ∈ Finset.range (r + 1), (t : ℚ) * ((t : ℚ) - 1) * (r.choose t : ℚ) * x ^ t =
+    ∑ t ∈ range (r + 1), (t : ℚ) * ((t : ℚ) - 1) * (r.choose t : ℚ) * x ^ t =
       (r : ℚ) * ((r : ℚ) - 1) * x ^ 2 * (1 + x) ^ (r - 2) := by
   rcases r with _ | _ | r'
   · simp
-  · simp [Finset.sum_range_succ]
-  · rw [Finset.sum_range_succ']
+  · simp [sum_range_succ]
+  · rw [sum_range_succ']
     simp only [Nat.cast_zero, zero_mul, add_zero]
-    rw [Finset.sum_range_succ']
+    rw [sum_range_succ']
     simp only [Nat.zero_add, Nat.cast_one, sub_self, mul_zero, zero_mul, add_zero]
-    have hstep : ∀ t ∈ Finset.range (r' + 1),
+    have hstep : ∀ t ∈ range (r' + 1),
         ((t + 1 + 1 : ℕ) : ℚ) * (((t + 1 + 1 : ℕ) : ℚ) - 1) *
             ((r' + 2).choose (t + 1 + 1) : ℚ) * x ^ (t + 1 + 1) =
           ((r' + 2 : ℕ) : ℚ) * (((r' + 2 : ℕ) : ℚ) - 1) * x ^ 2 *
@@ -77,22 +78,22 @@ private lemma sum_mul_pred_choose_mul_pow (r : ℕ) (x : ℚ) :
               (x ^ 2 * x ^ t) := by rw [hq]
         _ = ((r' + 2 : ℕ) : ℚ) * ((r' + 1 : ℕ) : ℚ) * x ^ 2 * ((r'.choose t : ℚ) * x ^ t) := by
               ring
-    rw [Finset.sum_congr rfl hstep, ← Finset.mul_sum, sum_choose_mul_pow]
+    rw [sum_congr rfl hstep, ← mul_sum, sum_choose_mul_pow]
     rw [show r' + 1 + 1 - 2 = r' from rfl]
 
 private lemma quad_choose_sum (n j m r : ℕ) (hn : (n : ℚ) ≠ 0) (hjr : j + r = n) (hr : 1 ≤ r) :
-    ∑ t ∈ Finset.range (r + 1),
+    ∑ t ∈ range (r + 1),
         (((j : ℚ) + t + m) * ((j : ℚ) + t) * (r.choose t : ℚ) * (-(j : ℚ) / n) ^ t) =
       -(j : ℚ) * ((r : ℚ) / n) ^ (r - 1) := by
-  have hpoly : ∀ t ∈ Finset.range (r + 1),
+  have hpoly : ∀ t ∈ range (r + 1),
       ((j : ℚ) + t + m) * ((j : ℚ) + t) * (r.choose t : ℚ) * (-(j : ℚ) / n) ^ t =
         ((j : ℚ) * ((j : ℚ) + m)) * ((r.choose t : ℚ) * (-(j : ℚ) / n) ^ t) +
         (2 * (j : ℚ) + m + 1) * ((t : ℚ) * (r.choose t : ℚ) * (-(j : ℚ) / n) ^ t) +
         ((t : ℚ) * ((t : ℚ) - 1) * (r.choose t : ℚ) * (-(j : ℚ) / n) ^ t) := by
     intro t _
     ring
-  rw [Finset.sum_congr rfl hpoly, Finset.sum_add_distrib, Finset.sum_add_distrib,
-    ← Finset.mul_sum, ← Finset.mul_sum,
+  rw [sum_congr rfl hpoly, sum_add_distrib, sum_add_distrib,
+    ← mul_sum, ← mul_sum,
     sum_choose_mul_pow, sum_mul_choose_mul_pow, sum_mul_pred_choose_mul_pow]
   have h1x : (1 : ℚ) + -(j : ℚ) / n = (r : ℚ) / n := by
     have hq : (j : ℚ) + r = n := by exact_mod_cast hjr
@@ -147,88 +148,88 @@ theorem OMA.solution : type_of% @OMA.S_mo_128291.main := by
       ((-1 : ℚ) ^ (s - j) * (s.choose j : ℚ) * ((j : ℚ) / n) ^ (s + m - 1)) * (s : ℚ) / n
   -- Step 1: reindex inner sum via j = s - i and drop j = 0
   have hlhs1 :
-      (∑ s ∈ Finset.Icc 1 n, ((s : ℚ) + m) * (n.choose s : ℚ) *
-        (∑ i ∈ Finset.range (s + 1), (-1 : ℚ) ^ i * (s.choose i : ℚ) *
+      (∑ s ∈ Icc 1 n, ((s : ℚ) + m) * (n.choose s : ℚ) *
+        (∑ i ∈ range (s + 1), (-1 : ℚ) ^ i * (s.choose i : ℚ) *
           (((s - i : ℕ) : ℚ) / n) ^ (s + m - 1)) * (s : ℚ) / n) =
-      ∑ s ∈ Finset.Icc 1 n, ∑ j ∈ Finset.Icc 1 s, F s j := by
-    refine Finset.sum_congr rfl fun s hs => ?_
-    have hs1 : 1 ≤ s := (Finset.mem_Icc.mp hs).1
+      ∑ s ∈ Icc 1 n, ∑ j ∈ Icc 1 s, F s j := by
+    refine sum_congr rfl fun s hs => ?_
+    have hs1 : 1 ≤ s := (mem_Icc.mp hs).1
     let g : ℕ → ℚ := fun j => (-1 : ℚ) ^ (s - j) * (s.choose j : ℚ) * ((j : ℚ) / n) ^ (s + m - 1)
     have h1 :
-        (∑ i ∈ Finset.range (s + 1), (-1 : ℚ) ^ i * (s.choose i : ℚ) *
+        (∑ i ∈ range (s + 1), (-1 : ℚ) ^ i * (s.choose i : ℚ) *
           (((s - i : ℕ) : ℚ) / n) ^ (s + m - 1)) =
-        ∑ i ∈ Finset.range (s + 1), g (s + 1 - 1 - i) := by
-      refine Finset.sum_congr rfl fun i hi => ?_
-      have his : i ≤ s := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+        ∑ i ∈ range (s + 1), g (s + 1 - 1 - i) := by
+      refine sum_congr rfl fun i hi => ?_
+      have his : i ≤ s := Nat.lt_succ_iff.mp (mem_range.mp hi)
       have hsub1 : s + 1 - 1 - i = s - i := by omega
       dsimp only [g]
       rw [hsub1, Nat.sub_sub_self his, Nat.choose_symm his]
-    have h2 : ∑ i ∈ Finset.range (s + 1), g (s + 1 - 1 - i) = ∑ j ∈ Finset.range (s + 1), g j :=
-      Finset.sum_range_reflect g (s + 1)
-    have h3 : ∑ j ∈ Finset.range (s + 1), g j = ∑ j ∈ Finset.Icc 1 s, g j := by
-      rw [← Nat.Ico_zero_eq_range, Finset.sum_eq_sum_Ico_succ_bot (Nat.zero_lt_succ s)]
+    have h2 : ∑ i ∈ range (s + 1), g (s + 1 - 1 - i) = ∑ j ∈ range (s + 1), g j :=
+      sum_range_reflect g (s + 1)
+    have h3 : ∑ j ∈ range (s + 1), g j = ∑ j ∈ Icc 1 s, g j := by
+      rw [← Nat.Ico_zero_eq_range, sum_eq_sum_Ico_succ_bot (Nat.zero_lt_succ s)]
       have hg0 : g 0 = 0 := by
         dsimp only [g]
         simp [zero_pow (by omega : s + m - 1 ≠ 0)]
       rw [hg0, zero_add]
-      have hIco : Finset.Ico 1 (s + 1) = Finset.Icc 1 s := by
+      have hIco : Ico 1 (s + 1) = Icc 1 s := by
         ext x
-        simp only [Finset.mem_Ico, Finset.mem_Icc]
+        simp only [mem_Ico, mem_Icc]
         omega
       rw [hIco]
-    rw [h1, h2, h3, Finset.mul_sum, Finset.sum_mul, Finset.sum_div]
+    rw [h1, h2, h3, mul_sum, sum_mul, sum_div]
   -- Step 2: swap the two sums
   have hlhs2 :
-      (∑ s ∈ Finset.Icc 1 n, ∑ j ∈ Finset.Icc 1 s, F s j) =
-      ∑ j ∈ Finset.Icc 1 n, ∑ s ∈ Finset.Icc j n, F s j := by
-    have hite : ∀ s ∈ Finset.Icc 1 n,
-        ∑ j ∈ Finset.Icc 1 s, F s j = ∑ j ∈ Finset.Icc 1 n, if j ≤ s then F s j else 0 := by
+      (∑ s ∈ Icc 1 n, ∑ j ∈ Icc 1 s, F s j) =
+      ∑ j ∈ Icc 1 n, ∑ s ∈ Icc j n, F s j := by
+    have hite : ∀ s ∈ Icc 1 n,
+        ∑ j ∈ Icc 1 s, F s j = ∑ j ∈ Icc 1 n, if j ≤ s then F s j else 0 := by
       intro s hs
-      rw [← Finset.sum_filter]
+      rw [← sum_filter]
       congr 1
       ext x
-      simp only [Finset.mem_filter, Finset.mem_Icc]
-      have hsn : s ≤ n := (Finset.mem_Icc.mp hs).2
+      simp only [mem_filter, mem_Icc]
+      have hsn : s ≤ n := (mem_Icc.mp hs).2
       omega
-    rw [Finset.sum_congr rfl hite, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun j hj => ?_
-    have hj1 : 1 ≤ j := (Finset.mem_Icc.mp hj).1
-    rw [← Finset.sum_filter]
+    rw [sum_congr rfl hite, sum_comm]
+    refine sum_congr rfl fun j hj => ?_
+    have hj1 : 1 ≤ j := (mem_Icc.mp hj).1
+    rw [← sum_filter]
     congr 1
     ext x
-    simp only [Finset.mem_filter, Finset.mem_Icc]
+    simp only [mem_filter, mem_Icc]
     omega
   -- Step 3: reindex s = j + t and evaluate inner sum for each j
-  have hlhs3 : ∀ j ∈ Finset.Icc 1 n,
-      (∑ s ∈ Finset.Icc j n, F s j) =
+  have hlhs3 : ∀ j ∈ Icc 1 n,
+      (∑ s ∈ Icc j n, F s j) =
       (n.choose j : ℚ) * ((j : ℚ) / n) ^ (j + m - 1) / n *
-        ∑ t ∈ Finset.range (n - j + 1),
+        ∑ t ∈ range (n - j + 1),
           ((j : ℚ) + t + m) * ((j : ℚ) + t) * ((n - j).choose t : ℚ) * (-(j : ℚ) / n) ^ t := by
     intro j hj
-    have hj1 : 1 ≤ j := (Finset.mem_Icc.mp hj).1
-    have hjn : j ≤ n := (Finset.mem_Icc.mp hj).2
+    have hj1 : 1 ≤ j := (mem_Icc.mp hj).1
+    have hjn : j ≤ n := (mem_Icc.mp hj).2
     have hbij :
-        ∑ s ∈ Finset.Icc j n, F s j =
-        ∑ t ∈ Finset.range (n - j + 1), F (j + t) j := by
+        ∑ s ∈ Icc j n, F s j =
+        ∑ t ∈ range (n - j + 1), F (j + t) j := by
       symm
-      refine Finset.sum_bij (fun t _ => j + t) ?_ ?_ ?_ ?_
+      refine sum_bij (fun t _ => j + t) ?_ ?_ ?_ ?_
       · intro t ht
-        simp only [Finset.mem_range] at ht
-        simp only [Finset.mem_Icc]
+        simp only [mem_range] at ht
+        simp only [mem_Icc]
         omega
       · intro t1 _ t2 _ h
         omega
       · intro s hs
-        simp only [Finset.mem_Icc] at hs
+        simp only [mem_Icc] at hs
         refine ⟨s - j, ?_, by omega⟩
-        simp only [Finset.mem_range]
+        simp only [mem_range]
         omega
       · intro t _
         rfl
-    rw [hbij, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun t ht => ?_
+    rw [hbij, mul_sum]
+    refine sum_congr rfl fun t ht => ?_
     have htn : j + t ≤ n := by
-      simp only [Finset.mem_range] at ht
+      simp only [mem_range] at ht
       omega
     have hchoose : n.choose (j + t) * (j + t).choose j = n.choose j * (n - j).choose t := by
       have hc := Nat.choose_mul (n := n) (k := j + t) (s := j) (by omega)
@@ -262,32 +263,32 @@ theorem OMA.solution : type_of% @OMA.S_mo_128291.main := by
             (((j : ℚ) + t + m) * ((j : ℚ) + t) * ((n - j).choose t : ℚ) * (-(j : ℚ) / n) ^ t) := by
             ring
   -- Step 4: split j = n and j ∈ Ico 1 n
-  have hIcc_split : Finset.Icc 1 n = insert n (Finset.Ico 1 n) := by
+  have hIcc_split : Icc 1 n = insert n (Ico 1 n) := by
     ext x
-    simp only [Finset.mem_insert, Finset.mem_Icc, Finset.mem_Ico]
+    simp only [mem_insert, mem_Icc, mem_Ico]
     omega
-  rw [hlhs1, hlhs2, Finset.sum_congr rfl hlhs3]
+  rw [hlhs1, hlhs2, sum_congr rfl hlhs3]
   nth_rw 1 [hIcc_split]
-  rw [Finset.sum_insert (by simp)]
+  rw [sum_insert (by simp)]
   have hjn_term :
       (n.choose n : ℚ) * ((n : ℚ) / n) ^ (n + m - 1) / n *
-        ∑ t ∈ Finset.range (n - n + 1),
+        ∑ t ∈ range (n - n + 1),
           ((n : ℚ) + t + m) * ((n : ℚ) + t) * ((n - n).choose t : ℚ) * (-(n : ℚ) / n) ^ t =
       (n : ℚ) + m := by
-    simp only [Nat.sub_self, zero_add, Finset.sum_range_one, Nat.cast_zero, add_zero,
+    simp only [Nat.sub_self, zero_add, sum_range_one, Nat.cast_zero, add_zero,
       Nat.cast_one, pow_zero, mul_one, Nat.choose_self]
     rw [div_self hn0, one_pow, mul_one]
     field_simp
   rw [hjn_term]
-  have hico_eval : ∀ j ∈ Finset.Ico 1 n,
+  have hico_eval : ∀ j ∈ Ico 1 n,
       (n.choose j : ℚ) * ((j : ℚ) / n) ^ (j + m - 1) / n *
-        ∑ t ∈ Finset.range (n - j + 1),
+        ∑ t ∈ range (n - j + 1),
           ((j : ℚ) + t + m) * ((j : ℚ) + t) * ((n - j).choose t : ℚ) * (-(j : ℚ) / n) ^ t =
       -(((n - j : ℕ) : ℚ) ^ (n - j - 1) * (n.choose (n - j) : ℚ) *
         (j : ℚ) ^ (j + m) / (n : ℚ) ^ (n + m - 1)) := by
     intro j hj
-    have hj1 : 1 ≤ j := (Finset.mem_Ico.mp hj).1
-    have hjn : j < n := (Finset.mem_Ico.mp hj).2
+    have hj1 : 1 ≤ j := (mem_Ico.mp hj).1
+    have hjn : j < n := (mem_Ico.mp hj).2
     rw [OMA.mo_128291_proof.quad_choose_sum n j m (n - j) hn0 (by omega) (by omega)]
     rw [← Nat.choose_symm (by omega : j ≤ n)]
     have hj_pow : (j : ℚ) ^ (j + m) = (j : ℚ) ^ (j + m - 1) * (j : ℚ) := by
@@ -298,39 +299,39 @@ theorem OMA.solution : type_of% @OMA.S_mo_128291.main := by
       rw [← pow_succ, ← pow_add, show (j + m - 1) + 1 + (n - j - 1) = n + m - 1 by omega]
     rw [div_pow, div_pow, hj_pow, hn_pow]
     field_simp
-  rw [Finset.sum_congr rfl hico_eval, Finset.sum_neg_distrib]
+  rw [sum_congr rfl hico_eval, sum_neg_distrib]
   -- Step 5: reindex k = n - j and add k = n term (which is 0)
   have hreidx_k :
-      (∑ j ∈ Finset.Ico 1 n,
+      (∑ j ∈ Ico 1 n,
         ((n - j : ℕ) : ℚ) ^ (n - j - 1) * (n.choose (n - j) : ℚ) *
           (j : ℚ) ^ (j + m) / (n : ℚ) ^ (n + m - 1)) =
-      ∑ k ∈ Finset.Ico 1 n,
+      ∑ k ∈ Ico 1 n,
         (k : ℚ) ^ (k - 1) * (n.choose k : ℚ) *
           ((n - k : ℕ) : ℚ) ^ (n + m - k) / (n : ℚ) ^ (n + m - 1) := by
-    refine Finset.sum_bij (fun j _ => n - j) ?_ ?_ ?_ ?_
+    refine sum_bij (fun j _ => n - j) ?_ ?_ ?_ ?_
     · intro j hj
-      simp only [Finset.mem_Ico] at hj ⊢
+      simp only [mem_Ico] at hj ⊢
       omega
     · intro j1 hj1 j2 hj2 h
-      simp only [Finset.mem_Ico] at hj1 hj2
+      simp only [mem_Ico] at hj1 hj2
       omega
     · intro k hk
-      simp only [Finset.mem_Ico] at hk
-      refine ⟨n - k, by simp only [Finset.mem_Ico]; omega, by omega⟩
+      simp only [mem_Ico] at hk
+      refine ⟨n - k, by simp only [mem_Ico]; omega, by omega⟩
     · intro j hj
-      have hj1 : 1 ≤ j := (Finset.mem_Ico.mp hj).1
-      have hjn : j < n := (Finset.mem_Ico.mp hj).2
+      have hj1 : 1 ≤ j := (mem_Ico.mp hj).1
+      have hjn : j < n := (mem_Ico.mp hj).2
       have h1 : n - (n - j) = j := by omega
       have h2 : n + m - (n - j) = j + m := by omega
       rw [h1, h2]
   have hrhs_split :
-      (∑ k ∈ Finset.Icc 1 n,
+      (∑ k ∈ Icc 1 n,
         (k : ℚ) ^ (k - 1) * (n.choose k : ℚ) *
           ((n - k : ℕ) : ℚ) ^ (n + m - k) / (n : ℚ) ^ (n + m - 1)) =
-      ∑ k ∈ Finset.Ico 1 n,
+      ∑ k ∈ Ico 1 n,
         (k : ℚ) ^ (k - 1) * (n.choose k : ℚ) *
           ((n - k : ℕ) : ℚ) ^ (n + m - k) / (n : ℚ) ^ (n + m - 1) := by
-    rw [hIcc_split, Finset.sum_insert (by simp)]
+    rw [hIcc_split, sum_insert (by simp)]
     rw [Nat.sub_self, Nat.add_sub_cancel_left]
     simp [zero_pow hm0]
   rw [hreidx_k, ← hrhs_split, ← sub_eq_add_neg]
