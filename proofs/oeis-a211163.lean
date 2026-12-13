@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a211163
+open Complex
 
 /-!
 # Alcover’s logarithmic moment conjecture (OEIS A211163)
@@ -16,19 +17,19 @@ open OMA.S_oeis_a211163
 
 /-- The principal logarithm has a constant imaginary part along the integration interval. -/
 theorem branch_identity {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
-    Complex.log (1 - 1 / (x : ℂ)) =
-      (Real.log ((1 - x) / x) : ℂ) + Real.pi * Complex.I := by
+    log (1 - 1 / (x : ℂ)) =
+      (Real.log ((1 - x) / x) : ℂ) + Real.pi * I := by
   have hr : 0 < (1 - x) / x := div_pos (sub_pos.mpr hx.2) hx.1
   have h : 1 - 1 / (x : ℂ) = (((1 - x) / x : ℝ) : ℂ) * (-1) := by
     push_cast
     field_simp [show (x : ℂ) ≠ 0 by exact_mod_cast hx.1.ne']
     ring
-  rw [h, Complex.log_ofReal_mul hr (by norm_num), Complex.log_neg_one]
+  rw [h, log_ofReal_mul hr (by norm_num), log_neg_one]
 
 /-- This rewrite applies to every moment, including those where the endpoints are singular. -/
 theorem integral_branch (n : ℕ) :
-    (∫ x in (0 : ℝ)..1, Complex.log (1 - 1 / (x : ℂ)) ^ n) =
-      ∫ x in (0 : ℝ)..1, ((Real.log ((1 - x) / x) : ℂ) + Real.pi * Complex.I) ^ n := by
+    (∫ x in (0 : ℝ)..1, log (1 - 1 / (x : ℂ)) ^ n) =
+      ∫ x in (0 : ℝ)..1, ((Real.log ((1 - x) / x) : ℂ) + Real.pi * I) ^ n := by
   apply intervalIntegral.integral_congr_Ioo_of_le (by norm_num)
   intro x hx
   exact congrArg (· ^ n) (branch_identity hx)
@@ -138,80 +139,80 @@ theorem bernoulli_denominator {n : ℕ} (hn : 2 ≤ n) :
 
 /-- The bilateral Laplace transform of the principal logarithm on the unit interval. -/
 theorem laplace_moment {z : ℂ} (hlo : -1 < z.re) (hhi : z.re < 1) (hz : z ≠ 0) :
-    (∫ x in (0 : ℝ)..1, Complex.exp (z * Complex.log (1 - 1 / (x : ℂ)))) =
-      Complex.exp (z * (Real.pi * Complex.I)) *
-        (z * (Real.pi / Complex.sin (Real.pi * z))) := by
-  let c := Complex.exp (z * (Real.pi * Complex.I))
-  have hbeta : (∫ x in (0 : ℝ)..1, Complex.exp (z * Complex.log (1 - 1 / (x : ℂ)))) =
-      c * Complex.betaIntegral (1-z) (1+z) := by
-    rw [Complex.betaIntegral, ← intervalIntegral.integral_const_mul]
+    (∫ x in (0 : ℝ)..1, exp (z * log (1 - 1 / (x : ℂ)))) =
+      exp (z * (Real.pi * I)) *
+        (z * (Real.pi / sin (Real.pi * z))) := by
+  let c := exp (z * (Real.pi * I))
+  have hbeta : (∫ x in (0 : ℝ)..1, exp (z * log (1 - 1 / (x : ℂ)))) =
+      c * betaIntegral (1-z) (1+z) := by
+    rw [betaIntegral, ← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr_Ioo_of_le (by norm_num)
     intro x hx
     have hpos : 0 < 1-x := sub_pos.mpr hx.2
     have hne : (1 - (x : ℂ)) ≠ 0 := by exact_mod_cast hpos.ne'
     have hxne : (x : ℂ) ≠ 0 := by exact_mod_cast hx.1.ne'
-    change Complex.exp _ = c * ((x : ℂ) ^ ((1-z)-1) * (1-(x : ℂ)) ^ ((1+z)-1))
-    rw [branch_identity hx, Real.log_div hpos.ne' hx.1.ne', Complex.ofReal_sub,
-      Complex.cpow_def_of_ne_zero hxne, Complex.cpow_def_of_ne_zero hne]
-    have hlog : Complex.log (1 - (x : ℂ)) = (Real.log (1-x) : ℂ) := by
-      simpa using (Complex.ofReal_log hpos.le).symm
-    rw [hlog, ← Complex.ofReal_log hx.1.le]
+    change exp _ = c * ((x : ℂ) ^ ((1-z)-1) * (1-(x : ℂ)) ^ ((1+z)-1))
+    rw [branch_identity hx, Real.log_div hpos.ne' hx.1.ne', ofReal_sub,
+      cpow_def_of_ne_zero hxne, cpow_def_of_ne_zero hne]
+    have hlog : log (1 - (x : ℂ)) = (Real.log (1-x) : ℂ) := by
+      simpa using (ofReal_log hpos.le).symm
+    rw [hlog, ← ofReal_log hx.1.le]
     dsimp [c]
-    rw [← Complex.exp_add, ← Complex.exp_add]
+    rw [← exp_add, ← exp_add]
     congr 1
     ring
-  rw [hbeta, Complex.betaIntegral_eq_Gamma_mul_div _ _ (by simp; linarith) (by simp; linarith)]
+  rw [hbeta, betaIntegral_eq_Gamma_mul_div _ _ (by simp; linarith) (by simp; linarith)]
   congr 1
-  rw [show (1-z)+(1+z) = 1+1 by ring, Complex.Gamma_add_one 1 one_ne_zero,
-    Complex.Gamma_one, one_mul, div_one, add_comm 1 z, Complex.Gamma_add_one z hz,
-    ← Complex.Gamma_mul_Gamma_one_sub]
+  rw [show (1-z)+(1+z) = 1+1 by ring, Gamma_add_one 1 one_ne_zero,
+    Gamma_one, one_mul, div_one, add_comm 1 z, Gamma_add_one z hz,
+    ← Gamma_mul_Gamma_one_sub]
   ring
 
 /-- The transform in the form used by the Bernoulli exponential generating function. -/
 theorem laplace_bernoulli_form {z : ℂ} (hlo : -1 < z.re) (hhi : z.re < 1) (hz : z ≠ 0) :
-    (∫ x in (0 : ℝ)..1, Complex.exp (z * Complex.log (1 - 1 / (x : ℂ)))) =
-      (2 * Real.pi * Complex.I * z) * Complex.exp (2 * Real.pi * Complex.I * z) /
-        (Complex.exp (2 * Real.pi * Complex.I * z) - 1) := by
+    (∫ x in (0 : ℝ)..1, exp (z * log (1 - 1 / (x : ℂ)))) =
+      (2 * Real.pi * I * z) * exp (2 * Real.pi * I * z) /
+        (exp (2 * Real.pi * I * z) - 1) := by
   rw [laplace_moment hlo hhi hz]
-  let t : ℂ := Real.pi * z * Complex.I
-  have h1 : 2 * Real.pi * Complex.I * z = t+t := by dsimp [t]; ring
-  have h2 : z * (Real.pi * Complex.I) = t := by dsimp [t]; ring
-  have h3 : -(Real.pi * z) * Complex.I = -t := by dsimp [t]; ring
-  rw [h1, h2, Complex.exp_add, Complex.sin, h3, Complex.exp_neg]
-  change Complex.exp t * (z * (Real.pi / (((Complex.exp t)⁻¹ - Complex.exp t) * Complex.I / 2))) =
-    (t+t) * (Complex.exp t * Complex.exp t) / (Complex.exp t * Complex.exp t - 1)
-  let e := Complex.exp t
-  have he : e ≠ 0 := Complex.exp_ne_zero t
+  let t : ℂ := Real.pi * z * I
+  have h1 : 2 * Real.pi * I * z = t+t := by dsimp [t]; ring
+  have h2 : z * (Real.pi * I) = t := by dsimp [t]; ring
+  have h3 : -(Real.pi * z) * I = -t := by dsimp [t]; ring
+  rw [h1, h2, exp_add, sin, h3, exp_neg]
+  change exp t * (z * (Real.pi / (((exp t)⁻¹ - exp t) * I / 2))) =
+    (t+t) * (exp t * exp t) / (exp t * exp t - 1)
+  let e := exp t
+  have he : e ≠ 0 := exp_ne_zero t
   by_cases h : e*e = 1
   · have hh : e⁻¹ = e := (mul_eq_one_iff_inv_eq₀ he).mp h
-    change e * (z * (Real.pi / ((e⁻¹-e) * Complex.I / 2))) = (t+t)*(e*e)/(e*e-1)
+    change e * (z * (Real.pi / ((e⁻¹-e) * I / 2))) = (t+t)*(e*e)/(e*e-1)
     simp [hh,h]
   · have hne : e*e-1 ≠ 0 := sub_ne_zero.mpr h
     have hd : e⁻¹-e ≠ 0 := sub_ne_zero.mpr (fun eq => h ((mul_eq_one_iff_inv_eq₀ he).mpr eq))
-    change e * (z * (Real.pi / ((e⁻¹-e) * Complex.I / 2))) = (t+t)*(e*e)/(e*e-1)
+    change e * (z * (Real.pi / ((e⁻¹-e) * I / 2))) = (t+t)*(e*e)/(e*e-1)
     dsimp only [t]
-    field_simp [he,hd,hne,Complex.I_ne_zero]
+    field_simp [he,hd,hne,I_ne_zero]
     ring_nf
-    simp [Complex.I_sq]
+    simp [I_sq]
     rw [show (1-e^2) = -(-1+e^2) by ring, inv_neg]
     ring
 
 open MeasureTheory in
 theorem log_aemeasurable :
-    AEStronglyMeasurable (fun x : ℝ => Complex.log (1-1/(x:ℂ)))
+    AEStronglyMeasurable (fun x : ℝ => log (1-1/(x:ℂ)))
       (volume.restrict (Set.uIoc (0:ℝ) 1)) := by
   rw [Set.uIoc_of_le (by norm_num : (0:ℝ) ≤ 1), ← Measure.restrict_congr_set Ioo_ae_eq_Ioc]
-  have h : Measurable (fun x : ℝ => (Real.log ((1-x)/x) : ℂ) + Real.pi * Complex.I) := by fun_prop
+  have h : Measurable (fun x : ℝ => (Real.log ((1-x)/x) : ℂ) + Real.pi * I) := by fun_prop
   apply h.aestronglyMeasurable.congr
   filter_upwards [ae_restrict_mem (μ:=volume) (measurableSet_Ioo (a:=(0:ℝ)) (b:=1))] with x hx
   exact (branch_identity hx).symm
 
 open MeasureTheory in
 theorem log_exp_majorant {z : ℂ} (hz : ‖z‖ < 1) :
-    IntervalIntegrable (fun x : ℝ => Real.exp ‖z * Complex.log (1-1/(x:ℂ))‖) volume 0 1 := by
+    IntervalIntegrable (fun x : ℝ => Real.exp ‖z * log (1-1/(x:ℂ))‖) volume 0 1 := by
   let u : ℂ := 1 - (‖z‖:ℂ)
   have hu : 0 < u.re := by simpa [u] using sub_pos.mpr hz
-  have hb := (Complex.betaIntegral_convergent (u:=u) (v:=u) hu hu).norm.const_mul
+  have hb := (betaIntegral_convergent (u:=u) (v:=u) hu hu).norm.const_mul
     (Real.exp (‖z‖ * Real.pi))
   have hm := log_aemeasurable
   apply hb.mono_fun' (Real.continuous_exp.comp_aestronglyMeasurable (hm.const_mul z).norm)
@@ -221,19 +222,19 @@ theorem log_exp_majorant {z : ℂ} (hz : ‖z‖ < 1) :
   change ‖Real.exp _‖ ≤ Real.exp _ * ‖(x:ℂ)^(u-1) * (1-(x:ℂ))^(u-1)‖
   rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), norm_mul, branch_identity hx,
     Real.log_div hy.ne' hx.1.ne', norm_mul,
-    Complex.norm_cpow_eq_rpow_re_of_pos hx.1,
-    ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_cpow_eq_rpow_re_of_pos hy]
+    norm_cpow_eq_rpow_re_of_pos hx.1,
+    ← ofReal_one, ← ofReal_sub, norm_cpow_eq_rpow_re_of_pos hy]
   rw [Real.rpow_def_of_pos hx.1, Real.rpow_def_of_pos hy, ← Real.exp_add, ← Real.exp_add]
   apply Real.exp_le_exp.mpr
   have hxlog : Real.log x ≤ 0 := Real.log_nonpos hx.1.le hx.2.le
   have hylog : Real.log (1-x) ≤ 0 := Real.log_nonpos hy.le (by linarith [hx.1])
-  have hn := norm_add_le ((Real.log (1-x)-Real.log x : ℝ):ℂ) ((Real.pi:ℂ)*Complex.I)
-  rw [Complex.norm_real, Real.norm_eq_abs, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_pos Real.pi_pos, Complex.norm_I, mul_one] at hn
+  have hn := norm_add_le ((Real.log (1-x)-Real.log x : ℝ):ℂ) ((Real.pi:ℂ)*I)
+  rw [norm_real, Real.norm_eq_abs, norm_mul, norm_real, Real.norm_eq_abs,
+    abs_of_pos Real.pi_pos, norm_I, mul_one] at hn
   have ha : |Real.log (1-x)-Real.log x| ≤ -Real.log x - Real.log (1-x) := by
     rw [abs_le]; constructor <;> linarith
   have he : (u-1).re = - ‖z‖ := by simp [u]
-  simp only [Complex.ofReal_one,he]
+  simp only [ofReal_one,he]
   calc
     _ ≤ ‖z‖ * (-Real.log x - Real.log (1-x) + Real.pi) :=
       mul_le_mul_of_nonneg_left (le_trans hn (by linarith)) (norm_nonneg _)
@@ -243,19 +244,19 @@ open MeasureTheory in
 theorem hasSum_moments_of_majorant (f : ℝ → ℂ) (hf : AEStronglyMeasurable f (volume.restrict (Set.uIoc (0:ℝ) 1))) (z : ℂ)
     (hdom : IntervalIntegrable (fun x => Real.exp ‖z * f x‖) volume 0 1) :
     HasSum (fun n => (z ^ n / n.factorial) * ∫ x in (0:ℝ)..1, (f x)^n)
-      (∫ x in (0:ℝ)..1, Complex.exp (z * f x)) := by
+      (∫ x in (0:ℝ)..1, exp (z * f x)) := by
   let bound := fun (n : ℕ) (x : ℝ) => ‖z * f x‖ ^ n / n.factorial
   have hsum (x : ℝ) : HasSum (fun n => bound n x) (Real.exp ‖z * f x‖) := by
     simpa [bound, Real.exp_eq_exp_ℝ] using NormedSpace.expSeries_div_hasSum_exp ‖z * f x‖
   have h := intervalIntegral.hasSum_integral_of_dominated_convergence
     (a:= (0:ℝ)) (b:=1) (μ:=volume) (F := fun n x => (z * f x)^n / (n.factorial : ℂ))
-    (f := fun x => Complex.exp (z * f x)) bound
+    (f := fun x => exp (z * f x)) bound
     (fun n => by simpa only [Pi.pow_apply, div_eq_mul_inv] using ((hf.const_mul z).pow n).mul_const ((n.factorial : ℂ)⁻¹))
     (fun n => Filter.Eventually.of_forall fun x _ => by simp [bound, norm_pow])
     (Filter.Eventually.of_forall fun x _ => (hsum x).summable)
     (by simpa only [(hsum _).tsum_eq] using hdom)
     (Filter.Eventually.of_forall fun x _ => by
-      simpa [Complex.exp_eq_exp_ℂ] using NormedSpace.expSeries_div_hasSum_exp (z*f x))
+      simpa [exp_eq_exp_ℂ] using NormedSpace.expSeries_div_hasSum_exp (z*f x))
   apply h.congr_fun
   intro n
   rw [← intervalIntegral.integral_const_mul]
@@ -304,10 +305,10 @@ private theorem represents_mul {P Q : PowerSeries ℂ} {f g : ℂ → ℂ}
   rw [← h, pow_add]
   ring
 
-private theorem represents_exp : Represents (exp ℂ) Complex.exp := by
+private theorem represents_exp : Represents (exp ℂ) exp := by
   apply Eventually.of_forall
   intro z
-  simpa [coeff_exp, Complex.exp_eq_exp_ℂ,div_eq_mul_inv] using NormedSpace.expSeries_div_hasSum_exp z
+  simpa [coeff_exp, exp_eq_exp_ℂ,div_eq_mul_inv] using NormedSpace.expSeries_div_hasSum_exp z
 
 private theorem represents_one : Represents 1 (fun _ => 1) := by
   apply Eventually.of_forall
@@ -323,12 +324,12 @@ private theorem represents_X : Represents X id := by
   intro n
   by_cases hn : n=1 <;> simp [coeff_X,hn]
 
-private theorem represents_exp_sub_one : Represents (exp ℂ-1) (fun z => Complex.exp z-1) := by
+private theorem represents_exp_sub_one : Represents (exp ℂ-1) (fun z => exp z-1) := by
   filter_upwards [represents_exp, represents_one] with z hz hw
   simpa only [map_sub,mul_sub] using hz.sub hw
 
 theorem bernoulli_coefficients {P : PowerSeries ℂ} {f : ℂ → ℂ} (hp : Represents P f)
-    (hfe : (fun z => f z * (Complex.exp z-1)) =ᶠ[𝓝 0] (fun z => z * Complex.exp z)) :
+    (hfe : (fun z => f z * (exp z-1)) =ᶠ[𝓝 0] (fun z => z * exp z)) :
     P = bernoulli'PowerSeries ℂ := by
   have he := represents_unique (represents_mul hp represents_exp_sub_one)
     (represents_mul represents_X represents_exp) hfe
@@ -340,18 +341,18 @@ theorem bernoulli_coefficients {P : PowerSeries ℂ} {f : ℂ → ℂ} (hp : Rep
 
 open MeasureTheory in
 theorem logarithmic_moment {n : ℕ} (hn : 2 ≤ n) :
-    (∫ x in (0:ℝ)..1, Complex.log (1 - 1 / (x:ℂ)) ^ n) =
-      (2 * (Real.pi:ℂ) * Complex.I)^n * (bernoulli n : ℂ) := by
+    (∫ x in (0:ℝ)..1, log (1 - 1 / (x:ℂ)) ^ n) =
+      (2 * (Real.pi:ℂ) * I)^n * (bernoulli n : ℂ) := by
   classical
-  let L : ℝ → ℂ := fun x => Complex.log (1-1/(x:ℂ))
-  let c : ℂ := 2 * Real.pi * Complex.I
-  have hc : c ≠ 0 := mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)) Complex.I_ne_zero
+  let L : ℝ → ℂ := fun x => log (1-1/(x:ℂ))
+  let c : ℂ := 2 * Real.pi * I
+  have hc : c ≠ 0 := mul_ne_zero (mul_ne_zero (by norm_num) (ofReal_ne_zero.mpr Real.pi_ne_zero)) I_ne_zero
   have hcn : 1 < ‖c‖ := by
-    dsimp [c]; rw [norm_mul,norm_mul,Complex.norm_I,Complex.norm_real]
+    dsimp [c]; rw [norm_mul,norm_mul,norm_I,norm_real]
     norm_num [abs_of_pos Real.pi_pos, Real.norm_eq_abs]; linarith [Real.pi_gt_three]
   let P : PowerSeries ℂ := PowerSeries.mk (fun j =>
     (∫ x in (0:ℝ)..1, L x ^ j) / (j.factorial * c ^ j))
-  let M := fun w : ℂ => ∫ x in (0:ℝ)..1, Complex.exp ((w/c) * L x)
+  let M := fun w : ℂ => ∫ x in (0:ℝ)..1, exp ((w/c) * L x)
   have small {w : ℂ} (hw : ‖w‖ < 1) : ‖w/c‖ < 1 := by
     rw [norm_div, div_lt_one (norm_pos_iff.mpr hc)]
     exact hw.trans hcn
@@ -363,22 +364,22 @@ theorem logarithmic_moment {n : ℕ} (hn : 2 ≤ n) :
     intro j
     simp only [P, PowerSeries.coeff_mk, div_pow]
     ring
-  have hfe : (fun w => M w * (Complex.exp w-1)) =ᶠ[𝓝 0] (fun w => w * Complex.exp w) := by
+  have hfe : (fun w => M w * (exp w-1)) =ᶠ[𝓝 0] (fun w => w * exp w) := by
     filter_upwards [Metric.ball_mem_nhds (0:ℂ) (show (0:ℝ)<1 by norm_num)] with w hw
     have hw' : ‖w‖ < 1 := by simpa using hw
     by_cases hw0 : w = 0
     · simp [hw0]
-    have hab := abs_lt.mp ((Complex.abs_re_le_norm _).trans_lt (small hw'))
+    have hab := abs_lt.mp ((abs_re_le_norm _).trans_lt (small hw'))
     have h := laplace_bernoulli_form hab.1 hab.2 (div_ne_zero hw0 hc)
-    have hcw : 2 * (Real.pi:ℂ) * Complex.I * (w/c) = w := by change c * (w/c) = w; field_simp
+    have hcw : 2 * (Real.pi:ℂ) * I * (w/c) = w := by change c * (w/c) = w; field_simp
     rw [hcw] at h
-    change (∫ x in (0:ℝ)..1, Complex.exp (w/c * Complex.log (1-1/(x:ℂ)))) * _ = _
+    change (∫ x in (0:ℝ)..1, exp (w/c * log (1-1/(x:ℂ)))) * _ = _
     rw [h, div_mul_cancel₀]
     intro he
     have hwe := sub_eq_zero.mp he
     apply hw0
-    have him := abs_lt.mp ((Complex.abs_im_le_norm w).trans_lt hw')
-    have hwlog := Complex.log_exp (x:=w) (by linarith [him.1,Real.pi_gt_three]) (by linarith [him.2,Real.pi_gt_three])
+    have him := abs_lt.mp ((abs_im_le_norm w).trans_lt hw')
+    have hwlog := log_exp (x:=w) (by linarith [him.1,Real.pi_gt_three]) (by linarith [him.2,Real.pi_gt_three])
     simpa [hwe] using hwlog.symm
   have he := congrArg (PowerSeries.coeff (R:=ℂ) n) (bernoulli_coefficients hp hfe)
   simp only [P, PowerSeries.coeff_mk, bernoulli'PowerSeries] at he
@@ -395,22 +396,22 @@ namespace OMA.A211163Steps
 For even indices the power of i is a sign. Odd Bernoulli numbers vanish here. -/
 theorem finish_of_moments
     (hm : ∀ n : ℕ, 2 ≤ n →
-      (∫ x in (0 : ℝ)..1, Complex.log (1 - 1 / (x : ℂ)) ^ n) =
-        (2 * (Real.pi : ℂ) * Complex.I) ^ n * (bernoulli n : ℂ)) :
+      (∫ x in (0 : ℝ)..1, log (1 - 1 / (x : ℂ)) ^ n) =
+        (2 * (Real.pi : ℂ) * I) ^ n * (bernoulli n : ℂ)) :
     type_of% @OMA.S_oeis_a211163.main := by
   intro n hn
   rw [hm n hn]
   have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   have hcancel : (-1 / (Real.pi : ℂ)^n) *
-      ((2 * (Real.pi : ℂ) * Complex.I)^n * (bernoulli n : ℂ)) =
-      -((2 : ℂ)^n * Complex.I^n * (bernoulli n : ℂ)) := by
+      ((2 * (Real.pi : ℂ) * I)^n * (bernoulli n : ℂ)) =
+      -((2 : ℂ)^n * I^n * (bernoulli n : ℂ)) := by
     simp only [mul_pow]
     field_simp
   have hd := bernoulli_denominator hn
   rw [hcancel]
   rcases Nat.even_or_odd n with ⟨k, hk⟩ | ho
   · have he : n = 2*k := by omega
-    have hi : Complex.I^n = (-1:ℂ)^k := by rw [he, pow_mul, Complex.I_sq]
+    have hi : I^n = (-1:ℂ)^k := by rw [he, pow_mul, I_sq]
     rw [hi]
     refine ⟨-((2:ℚ)^n * (-1:ℚ)^k * bernoulli n), by push_cast; ring, ?_⟩
     rw [← Rat.den_abs_eq_den]
