@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_334424
-import Mathlib
+open MvPolynomial
 
 open OMA.S_mo_334424
 
@@ -25,13 +25,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_334424.main := by
   · intro d
     refine ⟨?_,?_,?_⟩
     · intro c h
-      have h0 := congrArg (MvPolynomial.eval (fun _ : Fin (d+1) => (0:ℤ))) h
-      have h1 := congrArg (MvPolynomial.eval (fun _ : Fin (d+1) => (1:ℤ))) h
+      have h0 := congrArg (eval (fun _ : Fin (d+1) => (0:ℤ))) h
+      have h1 := congrArg (eval (fun _ : Fin (d+1) => (1:ℤ))) h
       simp [exampleDen] at h0 h1
       omega
     · intro x
-      simp only [exampleDen, MvPolynomial.eval₂_add,MvPolynomial.eval₂_pow,
-        MvPolynomial.eval₂_X,MvPolynomial.eval₂_one]
+      simp only [exampleDen, eval₂_add,eval₂_pow,
+        eval₂_X,eval₂_one]
       positivity
     · intro X
       have all : hits (rationalValue (fun _ : Fin 1 => exampleDen d) (fun _ : Fin 1 => exampleDen d)) X =
@@ -39,8 +39,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_334424.main := by
         apply Finset.filter_true_of_mem
         rintro ⟨x,t⟩ _
         refine ⟨t,?_⟩
-        have hn : ((MvPolynomial.eval x (exampleDen d) : ℤ) : ℚ) ≠ 0 := by
-          exact_mod_cast (show (MvPolynomial.eval x (exampleDen d) : ℤ) ≠ 0 by
+        have hn : ((eval x (exampleDen d) : ℤ) : ℚ) ≠ 0 := by
+          exact_mod_cast (show (eval x (exampleDen d) : ℤ) ≠ 0 by
             simp [exampleDen]; positivity)
         simp [rationalValue,Fin.sum_univ_one,hn]
       rw [all,Finset.card_product,cb,ci]
