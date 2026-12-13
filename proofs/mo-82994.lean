@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_82994
+open MvPolynomial
 
 -- Problem: Approximating smooth functions with polynomials subject to constraints (MathOverflow 82994)
 -- Counterexample from the comments and answers on MathOverflow: m = n = 1, F(x) = x, G(x) = x + 1,
@@ -16,12 +17,12 @@ theorem hC_smooth : ContDiff ℝ ∞ hC := by
   unfold hC; fun_prop
 
 noncomputable def toU (P : MvPolynomial (Fin 1) ℝ) : Polynomial ℝ :=
-  MvPolynomial.aeval (fun _ => Polynomial.X) P
+  aeval (fun _ => Polynomial.X) P
 
 theorem toU_eval (P : MvPolynomial (Fin 1) ℝ) (t : ℝ) :
-    (toU P).eval t = MvPolynomial.eval (fun _ => t) P := by
+    (toU P).eval t = eval (fun _ => t) P := by
   unfold toU
-  induction P using MvPolynomial.induction_on with
+  induction P using induction_on with
   | C a => simp
   | add p q hp hq => simp [hp, hq]
   | mul_X p i hp => simp [hp]
@@ -58,20 +59,20 @@ open OMA.P82994 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_82994.main) := by
   intro H
   have hfun : ∀ x : Fin 1 → ℝ,
-      hC (fun i => MvPolynomial.eval x ((fun _ => MvPolynomial.X 0 : Fin 1 → MvPolynomial (Fin 1) ℝ) i)) =
-        hC (fun i => MvPolynomial.eval x
-          ((fun _ => MvPolynomial.X 0 + 1 : Fin 1 → MvPolynomial (Fin 1) ℝ) i)) := by
+      hC (fun i => eval x ((fun _ => X 0 : Fin 1 → MvPolynomial (Fin 1) ℝ) i)) =
+        hC (fun i => eval x
+          ((fun _ => X 0 + 1 : Fin 1 → MvPolynomial (Fin 1) ℝ) i)) := by
     intro x
-    simp only [MvPolynomial.eval_X, map_add, map_one]
+    simp only [eval_X, map_add, map_one]
     unfold hC
     rw [show 2 * Real.pi * (x 0 + 1) = 2 * Real.pi * x 0 + 2 * Real.pi by ring, Real.sin_add_two_pi]
-  obtain ⟨P, hP, happ⟩ := H 1 1 (fun _ => MvPolynomial.X 0) (fun _ => MvPolynomial.X 0 + 1) hC
+  obtain ⟨P, hP, happ⟩ := H 1 1 (fun _ => X 0) (fun _ => X 0 + 1) hC
     hC_smooth hfun (Set.univ.pi fun _ => Set.Icc (0 : ℝ) 1)
     (isCompact_univ_pi fun _ => isCompact_Icc) 1 one_pos
   have hper : ∀ t, (toU P).eval (t + 1) = (toU P).eval t := by
     intro t
     have := hP (fun _ => t)
-    simp only [MvPolynomial.eval_X, map_add, map_one] at this
+    simp only [eval_X, map_add, map_one] at this
     rw [toU_eval, toU_eval]
     exact this.symm
   have hc := periodic_const _ hper
