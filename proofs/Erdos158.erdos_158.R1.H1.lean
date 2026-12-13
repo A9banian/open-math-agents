@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos158_erdos_158_R1
+open Finset
 
 /-!
 # Proof of `Erdos158.erdos_158.R1.H1`
@@ -28,10 +29,10 @@ open Filter Real
 open scoped Classical
 
 private noncomputable def prefixFin (A : Set ℕ) (N : ℕ) : Finset ℕ :=
-  (Finset.range N).filter (· ∈ A)
+  (range N).filter (· ∈ A)
 
 private noncomputable def blockFin (A : Set ℕ) (D m : ℕ) : Finset ℕ :=
-  (Finset.Ico (m * D) ((m + 1) * D)).filter (· ∈ A)
+  (Ico (m * D) ((m + 1) * D)).filter (· ∈ A)
 
 private noncomputable def orderedPairs (S : Finset ℕ) : Finset (ℕ × ℕ) :=
   S.offDiag.filter (fun p => p.1 < p.2)
@@ -49,7 +50,7 @@ private lemma card_sq_eq_two_mul_orderedPairs_add_card (S : Finset ℕ) :
   let gtSet := S.offDiag.filter (fun p => p.2 < p.1)
   have hunion : S.offDiag = ltSet ∪ gtSet := by
     ext p
-    simp only [ltSet, gtSet, Finset.mem_union, Finset.mem_filter, Finset.mem_offDiag]
+    simp only [ltSet, gtSet, mem_union, mem_filter, mem_offDiag]
     constructor
     · rintro ⟨h1, h2, hne⟩
       rcases lt_or_gt_of_ne hne with h | h
@@ -57,23 +58,23 @@ private lemma card_sq_eq_two_mul_orderedPairs_add_card (S : Finset ℕ) :
       · exact Or.inr ⟨⟨h1, h2, hne⟩, h⟩
     · rintro (⟨h, _⟩ | ⟨h, _⟩) <;> exact h
   have hdisj : Disjoint ltSet gtSet :=
-    Finset.disjoint_filter.mpr (fun _ _ h1 h2 => by omega)
+    disjoint_filter.mpr (fun _ _ h1 h2 => by omega)
   have hswap : ltSet.card = gtSet.card := by
-    refine Finset.card_bij (fun p _ => p.swap) ?_ ?_ ?_
+    refine card_bij (fun p _ => p.swap) ?_ ?_ ?_
     · intro p hp
-      simp only [ltSet, gtSet, Finset.mem_filter, Finset.mem_offDiag] at hp ⊢
+      simp only [ltSet, gtSet, mem_filter, mem_offDiag] at hp ⊢
       exact ⟨⟨hp.1.2.1, hp.1.1, hp.1.2.2.symm⟩, hp.2⟩
     · intro p _ q _ h
       exact Prod.swap_inj.mp h
     · intro p hp
       refine ⟨p.swap, ?_, Prod.swap_swap p⟩
-      simp only [ltSet, gtSet, Finset.mem_filter, Finset.mem_offDiag] at hp ⊢
+      simp only [ltSet, gtSet, mem_filter, mem_offDiag] at hp ⊢
       exact ⟨⟨hp.1.2.1, hp.1.1, hp.1.2.2.symm⟩, hp.2⟩
   have hoff : S.offDiag.card = 2 * (orderedPairs S).card := by
-    rw [hunion, Finset.card_union_of_disjoint hdisj, ← hswap]
+    rw [hunion, card_union_of_disjoint hdisj, ← hswap]
     change ltSet.card + ltSet.card = 2 * ltSet.card
     omega
-  have hcard : S.offDiag.card = S.card * S.card - S.card := Finset.offDiag_card S
+  have hcard : S.offDiag.card = S.card * S.card - S.card := offDiag_card S
   have hle : S.card ≤ S.card * S.card := Nat.le_mul_self S.card
   omega
 
@@ -81,9 +82,9 @@ private lemma blockFin_pairwiseDisjoint (A : Set ℕ) (D : ℕ) :
     Set.PairwiseDisjoint (Set.univ : Set ℕ) (blockFin A D) := by
   intro m₁ _ m₂ _ hne
   dsimp only [Function.onFun]
-  rw [Finset.disjoint_left]
+  rw [disjoint_left]
   intro x hx₁ hx₂
-  simp only [blockFin, Finset.mem_filter, Finset.mem_Ico] at hx₁ hx₂
+  simp only [blockFin, mem_filter, mem_Ico] at hx₁ hx₂
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · have hle : (m₁ + 1) * D ≤ m₂ * D := Nat.mul_le_mul_right D (by omega)
     omega
@@ -91,10 +92,10 @@ private lemma blockFin_pairwiseDisjoint (A : Set ℕ) (D : ℕ) :
     omega
 
 private lemma prefixFin_eq_biUnion_blockFin (A : Set ℕ) {D : ℕ} (hD : 0 < D) (M : ℕ) :
-    prefixFin A (M * D) = (Finset.range M).biUnion (blockFin A D) := by
+    prefixFin A (M * D) = (range M).biUnion (blockFin A D) := by
   ext x
-  simp only [prefixFin, blockFin, Finset.mem_filter, Finset.mem_range, Finset.mem_biUnion,
-    Finset.mem_Ico]
+  simp only [prefixFin, blockFin, mem_filter, mem_range, mem_biUnion,
+    mem_Ico]
   constructor
   · rintro ⟨hxM, hxA⟩
     refine ⟨x / D, ?_, ?_, hxA⟩
@@ -110,35 +111,35 @@ private lemma prefixFin_eq_biUnion_blockFin (A : Set ℕ) {D : ℕ} (hD : 0 < D)
     exact ⟨lt_of_lt_of_le hxu hle, hxA⟩
 
 private lemma card_prefixFin_eq_sum_blockFin (A : Set ℕ) {D : ℕ} (hD : 0 < D) (M : ℕ) :
-    (prefixFin A (M * D)).card = ∑ m ∈ Finset.range M, (blockFin A D m).card := by
+    (prefixFin A (M * D)).card = ∑ m ∈ range M, (blockFin A D m).card := by
   rw [prefixFin_eq_biUnion_blockFin A hD M]
-  exact Finset.card_biUnion (fun m₁ _ m₂ _ hne =>
+  exact card_biUnion (fun m₁ _ m₂ _ hne =>
     blockFin_pairwiseDisjoint A D (Set.mem_univ m₁) (Set.mem_univ m₂) hne)
 
 private lemma sidon_sum_sq_blockFin_le {A : Set ℕ} (hAsid : IsSidon A)
     {D : ℕ} (hD : 0 < D) (M : ℕ) :
-    ∑ m ∈ Finset.range M, (blockFin A D m).card ^ 2 ≤
+    ∑ m ∈ range M, (blockFin A D m).card ^ 2 ≤
       2 * D + (prefixFin A (M * D)).card := by
-  let U : Finset (ℕ × ℕ) := (Finset.range M).biUnion (fun m => orderedPairs (blockFin A D m))
+  let U : Finset (ℕ × ℕ) := (range M).biUnion (fun m => orderedPairs (blockFin A D m))
   have hdisj_pairs :
-      (↑(Finset.range M) : Set ℕ).PairwiseDisjoint (fun m => orderedPairs (blockFin A D m)) := by
+      (↑(range M) : Set ℕ).PairwiseDisjoint (fun m => orderedPairs (blockFin A D m)) := by
     intro m₁ _ m₂ _ hne
     dsimp only [Function.onFun]
-    rw [Finset.disjoint_left]
+    rw [disjoint_left]
     intro p hp₁ hp₂
-    simp only [orderedPairs, Finset.mem_filter, Finset.mem_offDiag] at hp₁ hp₂
-    exact Finset.disjoint_left.mp
+    simp only [orderedPairs, mem_filter, mem_offDiag] at hp₁ hp₂
+    exact disjoint_left.mp
       (blockFin_pairwiseDisjoint A D (Set.mem_univ m₁) (Set.mem_univ m₂) hne)
       hp₁.1.1 hp₂.1.1
-  have hU_card : U.card = ∑ m ∈ Finset.range M, (orderedPairs (blockFin A D m)).card :=
-    Finset.card_biUnion hdisj_pairs
+  have hU_card : U.card = ∑ m ∈ range M, (orderedPairs (blockFin A D m)).card :=
+    card_biUnion hdisj_pairs
   have hU_le : U.card ≤ D := by
-    have hsub : U.image (fun p => p.2 - p.1) ⊆ Finset.Ico 1 D := by
+    have hsub : U.image (fun p => p.2 - p.1) ⊆ Ico 1 D := by
       intro d hd
-      rcases Finset.mem_image.mp hd with ⟨p, hp, rfl⟩
-      rcases Finset.mem_biUnion.mp hp with ⟨m, _, hpm⟩
-      simp only [orderedPairs, blockFin, Finset.mem_filter, Finset.mem_offDiag, Finset.mem_Ico] at hpm
-      simp only [Finset.mem_Ico]
+      rcases mem_image.mp hd with ⟨p, hp, rfl⟩
+      rcases mem_biUnion.mp hp with ⟨m, _, hpm⟩
+      simp only [orderedPairs, blockFin, mem_filter, mem_offDiag, mem_Ico] at hpm
+      simp only [mem_Ico]
       have h1 : m * D ≤ p.1 := hpm.1.1.1.1
       have h2 : p.2 < (m + 1) * D := hpm.1.2.1.1.2
       have hlt : p.1 < p.2 := hpm.2
@@ -146,9 +147,9 @@ private lemma sidon_sum_sq_blockFin_le {A : Set ℕ} (hAsid : IsSidon A)
       omega
     have hinj : Set.InjOn (fun p : ℕ × ℕ => p.2 - p.1) (↑U : Set (ℕ × ℕ)) := by
       intro p hp q hq heq
-      rcases Finset.mem_biUnion.mp hp with ⟨mp, _, hpm⟩
-      rcases Finset.mem_biUnion.mp hq with ⟨mq, _, hqm⟩
-      simp only [orderedPairs, blockFin, Finset.mem_filter, Finset.mem_offDiag] at hpm hqm
+      rcases mem_biUnion.mp hp with ⟨mp, _, hpm⟩
+      rcases mem_biUnion.mp hq with ⟨mq, _, hqm⟩
+      simp only [orderedPairs, blockFin, mem_filter, mem_offDiag] at hpm hqm
       have hp1A : p.1 ∈ A := hpm.1.1.2
       have hp2A : p.2 ∈ A := hpm.1.2.1.2
       have hq1A : q.1 ∈ A := hqm.1.1.2
@@ -162,17 +163,17 @@ private lemma sidon_sum_sq_blockFin_le {A : Set ℕ} (hAsid : IsSidon A)
       · exact Prod.ext h2.symm h1
       · omega
     have himg_card : (U.image (fun p => p.2 - p.1)).card = U.card :=
-      Finset.card_image_of_injOn hinj
-    have hle_ico : U.card ≤ (Finset.Ico 1 D).card := by
+      card_image_of_injOn hinj
+    have hle_ico : U.card ≤ (Ico 1 D).card := by
       rw [← himg_card]
-      exact Finset.card_le_card hsub
+      exact card_le_card hsub
     simp only [Nat.card_Ico] at hle_ico
     omega
   have hsum_sq :
-      ∑ m ∈ Finset.range M, (blockFin A D m).card ^ 2 =
+      ∑ m ∈ range M, (blockFin A D m).card ^ 2 =
         2 * U.card + (prefixFin A (M * D)).card := by
-    rw [hU_card, card_prefixFin_eq_sum_blockFin A hD M, Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
+    rw [hU_card, card_prefixFin_eq_sum_blockFin A hD M, mul_sum, ← sum_add_distrib]
+    apply sum_congr rfl
     intro m _
     rw [sq, card_sq_eq_two_mul_orderedPairs_add_card]
   omega
@@ -181,7 +182,7 @@ private lemma sidon_prefixFin_le_two_sqrt {A : Set ℕ} (hAsid : IsSidon A)
     {N : ℕ} (hN : 1 ≤ N) :
     ((prefixFin A N).card : ℝ) ≤ 2 * Real.sqrt N := by
   have h1 := sidon_sum_sq_blockFin_le hAsid (by omega : 0 < N) 1
-  simp only [Finset.range_one, Finset.sum_singleton, one_mul] at h1
+  simp only [range_one, sum_singleton, one_mul] at h1
   have hblk : blockFin A N 0 = prefixFin A N := by
     ext x
     simp [blockFin, prefixFin]
@@ -200,17 +201,17 @@ private lemma sidon_prefixFin_le_two_sqrt {A : Set ℕ} (hAsid : IsSidon A)
   nlinarith
 
 private lemma sum_blockFin_Ico {A : Set ℕ} {D : ℕ} (hD : 0 < D) {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂) :
-    (∑ m ∈ Finset.Ico M₁ M₂, ((blockFin A D m).card : ℝ)) =
+    (∑ m ∈ Ico M₁ M₂, ((blockFin A D m).card : ℝ)) =
       ((prefixFin A (M₂ * D)).card : ℝ) - ((prefixFin A (M₁ * D)).card : ℝ) := by
   have hnat :
-      ∑ m ∈ Finset.range M₁, (blockFin A D m).card +
-        ∑ m ∈ Finset.Ico M₁ M₂, (blockFin A D m).card =
-      ∑ m ∈ Finset.range M₂, (blockFin A D m).card :=
-    Finset.sum_range_add_sum_Ico (fun m => (blockFin A D m).card) hM
+      ∑ m ∈ range M₁, (blockFin A D m).card +
+        ∑ m ∈ Ico M₁ M₂, (blockFin A D m).card =
+      ∑ m ∈ range M₂, (blockFin A D m).card :=
+    sum_range_add_sum_Ico (fun m => (blockFin A D m).card) hM
   rw [← card_prefixFin_eq_sum_blockFin A hD M₁, ← card_prefixFin_eq_sum_blockFin A hD M₂] at hnat
   have hreal :
       ((prefixFin A (M₁ * D)).card : ℝ) +
-        ∑ m ∈ Finset.Ico M₁ M₂, ((blockFin A D m).card : ℝ) =
+        ∑ m ∈ Ico M₁ M₂, ((blockFin A D m).card : ℝ) =
       ((prefixFin A (M₂ * D)).card : ℝ) := by
     exact_mod_cast hnat
   linarith
@@ -271,9 +272,9 @@ private lemma erdos_158_sidon {A : Set ℕ} (hAsid : IsSidon A) :
     have hnn : 0 ≤ c * Real.sqrt (K : ℝ) := mul_nonneg (le_of_lt hc_pos) (Real.sqrt_nonneg _)
     nlinarith
   have hupper_total :
-      ∑ m ∈ Finset.range (K ^ J), ((blockFin A D m).card : ℝ) ^ 2 ≤ 4 * (D : ℝ) := by
+      ∑ m ∈ range (K ^ J), ((blockFin A D m).card : ℝ) ^ 2 ≤ 4 * (D : ℝ) := by
     have hsid :
-        ∑ m ∈ Finset.range (K ^ J), ((blockFin A D m).card : ℝ) ^ 2 ≤
+        ∑ m ∈ range (K ^ J), ((blockFin A D m).card : ℝ) ^ 2 ≤
           2 * (D : ℝ) + ((prefixFin A (K ^ J * D)).card : ℝ) := by
       exact_mod_cast sidon_sum_sq_blockFin_le hAsid hD_pos (K ^ J)
     have hKJ_pos : 1 ≤ K ^ J := Nat.one_le_pow J K hK1
@@ -290,11 +291,11 @@ private lemma erdos_158_sidon {A : Set ℕ} (hAsid : IsSidon A) :
         _ = (D : ℝ) := Real.sqrt_sq (Nat.cast_nonneg D)
     linarith
   have hscale_lower :
-      ∀ j ∈ Finset.range J,
+      ∀ j ∈ range J,
         (c ^ 2 / 4) * (D : ℝ) ≤
-          ∑ m ∈ Finset.Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) ^ 2 := by
+          ∑ m ∈ Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) ^ 2 := by
     intro j hj
-    have hj_lt : j < J := Finset.mem_range.mp hj
+    have hj_lt : j < J := mem_range.mp hj
     have hpow_le : K ^ j ≤ K ^ (j + 1) := Nat.pow_le_pow_right hK1 (Nat.le_succ j)
     have hKj_ge1 : 1 ≤ K ^ j := Nat.one_le_pow j K hK1
     have hKj1_ge1 : 1 ≤ K ^ (j + 1) := Nat.one_le_pow (j + 1) K hK1
@@ -311,7 +312,7 @@ private lemma erdos_158_sidon {A : Set ℕ} (hAsid : IsSidon A) :
       rw [hcast, Real.sqrt_mul (Nat.cast_nonneg K)]
     have hdiff_ge :
         (c / 2) * Real.sqrt (K ^ (j + 1) * D : ℕ) ≤
-          ∑ m ∈ Finset.Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) := by
+          ∑ m ∈ Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) := by
       rw [sum_blockFin_Ico hD_pos hpow_le]
       have h2_le : 2 * Real.sqrt (K ^ j * D : ℕ) ≤ (c / 2) * Real.sqrt (K ^ (j + 1) * D : ℕ) := by
         rw [hsqrt_rel]
@@ -319,29 +320,29 @@ private lemma erdos_158_sidon {A : Set ℕ} (hAsid : IsSidon A) :
         nlinarith
       linarith
     have hcs :=
-      sq_sum_le_card_mul_sum_sq (s := Finset.Ico (K ^ j) (K ^ (j + 1)))
+      sq_sum_le_card_mul_sum_sq (s := Ico (K ^ j) (K ^ (j + 1)))
         (f := fun m => ((blockFin A D m).card : ℝ))
-    have hcard_le : ((Finset.Ico (K ^ j) (K ^ (j + 1))).card : ℝ) ≤ (K ^ (j + 1) : ℝ) := by
-      have hnat : (Finset.Ico (K ^ j) (K ^ (j + 1))).card ≤ K ^ (j + 1) := by
+    have hcard_le : ((Ico (K ^ j) (K ^ (j + 1))).card : ℝ) ≤ (K ^ (j + 1) : ℝ) := by
+      have hnat : (Ico (K ^ j) (K ^ (j + 1))).card ≤ K ^ (j + 1) := by
         simp only [Nat.card_Ico]
         omega
       exact_mod_cast hnat
     have hsum_sq_nonneg :
-        0 ≤ ∑ m ∈ Finset.Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) ^ 2 :=
-      Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+        0 ≤ ∑ m ∈ Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) ^ 2 :=
+      sum_nonneg (fun _ _ => sq_nonneg _)
     have hsq_lhs :
         ((c / 2) * Real.sqrt (K ^ (j + 1) * D : ℕ)) ^ 2 ≤
           (K ^ (j + 1) : ℝ) *
-            ∑ m ∈ Finset.Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) ^ 2 := by
+            ∑ m ∈ Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) ^ 2 := by
       have hnn : 0 ≤ (c / 2) * Real.sqrt (K ^ (j + 1) * D : ℕ) := by positivity
       have h1 : ((c / 2) * Real.sqrt (K ^ (j + 1) * D : ℕ)) ^ 2 ≤
-          (∑ m ∈ Finset.Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ)) ^ 2 := by
+          (∑ m ∈ Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ)) ^ 2 := by
         nlinarith
       have h2 :
-          ((Finset.Ico (K ^ j) (K ^ (j + 1))).card : ℝ) *
-              ∑ m ∈ Finset.Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) ^ 2 ≤
+          ((Ico (K ^ j) (K ^ (j + 1))).card : ℝ) *
+              ∑ m ∈ Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) ^ 2 ≤
             (K ^ (j + 1) : ℝ) *
-              ∑ m ∈ Finset.Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) ^ 2 :=
+              ∑ m ∈ Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) ^ 2 :=
         mul_le_mul_of_nonneg_right hcard_le hsum_sq_nonneg
       exact le_trans (le_trans h1 hcs) h2
     have hsimp :
@@ -355,39 +356,39 @@ private lemma erdos_158_sidon {A : Set ℕ} (hAsid : IsSidon A) :
       exact_mod_cast (show 0 < K ^ (j + 1) by omega)
     exact le_of_mul_le_mul_left hsq_lhs hKj1_pos
   have hdisj_scales :
-      (↑(Finset.range J) : Set ℕ).PairwiseDisjoint (fun j => Finset.Ico (K ^ j) (K ^ (j + 1))) := by
+      (↑(range J) : Set ℕ).PairwiseDisjoint (fun j => Ico (K ^ j) (K ^ (j + 1))) := by
     intro j₁ _ j₂ _ hne
     dsimp only [Function.onFun]
-    rw [Finset.disjoint_left]
+    rw [disjoint_left]
     intro m hm₁ hm₂
-    simp only [Finset.mem_Ico] at hm₁ hm₂
+    simp only [mem_Ico] at hm₁ hm₂
     rcases lt_or_gt_of_ne hne with hlt | hgt
     · have hle : K ^ (j₁ + 1) ≤ K ^ j₂ := Nat.pow_le_pow_right hK1 (by omega)
       omega
     · have hle : K ^ (j₂ + 1) ≤ K ^ j₁ := Nat.pow_le_pow_right hK1 (by omega)
       omega
   have hsub_range :
-      (Finset.range J).biUnion (fun j => Finset.Ico (K ^ j) (K ^ (j + 1))) ⊆
-        Finset.range (K ^ J) := by
+      (range J).biUnion (fun j => Ico (K ^ j) (K ^ (j + 1))) ⊆
+        range (K ^ J) := by
     intro m hm
-    rcases Finset.mem_biUnion.mp hm with ⟨j, hj, hmj⟩
-    have hj_lt : j < J := Finset.mem_range.mp hj
+    rcases mem_biUnion.mp hm with ⟨j, hj, hmj⟩
+    have hj_lt : j < J := mem_range.mp hj
     have hle : K ^ (j + 1) ≤ K ^ J := Nat.pow_le_pow_right hK1 (by omega)
-    simp only [Finset.mem_Ico] at hmj
-    exact Finset.mem_range.mpr (lt_of_lt_of_le hmj.2 hle)
+    simp only [mem_Ico] at hmj
+    exact mem_range.mpr (lt_of_lt_of_le hmj.2 hle)
   have hlower_total :
       (J : ℝ) * ((c ^ 2 / 4) * (D : ℝ)) ≤
-        ∑ m ∈ Finset.range (K ^ J), ((blockFin A D m).card : ℝ) ^ 2 := by
+        ∑ m ∈ range (K ^ J), ((blockFin A D m).card : ℝ) ^ 2 := by
     calc (J : ℝ) * ((c ^ 2 / 4) * (D : ℝ))
-        = ∑ _j ∈ Finset.range J, (c ^ 2 / 4) * (D : ℝ) := by simp
-      _ ≤ ∑ j ∈ Finset.range J,
-            ∑ m ∈ Finset.Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) ^ 2 :=
-          Finset.sum_le_sum hscale_lower
-      _ = ∑ m ∈ (Finset.range J).biUnion (fun j => Finset.Ico (K ^ j) (K ^ (j + 1))),
+        = ∑ _j ∈ range J, (c ^ 2 / 4) * (D : ℝ) := by simp
+      _ ≤ ∑ j ∈ range J,
+            ∑ m ∈ Ico (K ^ j) (K ^ (j + 1)), ((blockFin A D m).card : ℝ) ^ 2 :=
+          sum_le_sum hscale_lower
+      _ = ∑ m ∈ (range J).biUnion (fun j => Ico (K ^ j) (K ^ (j + 1))),
             ((blockFin A D m).card : ℝ) ^ 2 :=
-          (Finset.sum_biUnion hdisj_scales).symm
-      _ ≤ ∑ m ∈ Finset.range (K ^ J), ((blockFin A D m).card : ℝ) ^ 2 :=
-          Finset.sum_le_sum_of_subset_of_nonneg hsub_range (fun _ _ _ => sq_nonneg _)
+          (sum_biUnion hdisj_scales).symm
+      _ ≤ ∑ m ∈ range (K ^ J), ((blockFin A D m).card : ℝ) ^ 2 :=
+          sum_le_sum_of_subset_of_nonneg hsub_range (fun _ _ _ => sq_nonneg _)
   have hcomb : (J : ℝ) * ((c ^ 2 / 4) * (D : ℝ)) ≤ 4 * (D : ℝ) :=
     le_trans hlower_total hupper_total
   have hD_rpos : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hD_pos
