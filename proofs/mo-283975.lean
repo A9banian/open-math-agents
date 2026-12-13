@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_283975
-import Mathlib
+open MvPolynomial
 
 open OMA.S_mo_283975
 
@@ -42,22 +42,22 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_283975.main) := by
   have : IsDomain A := IsLocalization.isDomain_localization
     (powers_le_nonZeroDivisors_of_noZeroDivisors (by norm_num))
   obtain ⟨d, g, hinj, hfin⟩ := h A
-  have hg : ∀ c : ℤ, g (MvPolynomial.C c) = (c : A) := fun c => by
-    have := RingHom.ext_int ((g : MvPolynomial (Fin d) ℤ →+* A).comp MvPolynomial.C)
+  have hg : ∀ c : ℤ, g (C c) = (c : A) := fun c => by
+    have := RingHom.ext_int ((g : MvPolynomial (Fin d) ℤ →+* A).comp C)
       (Int.castRingHom A)
     exact congrArg (fun φ : ℤ →+* A => φ c) this
   cases d with
   | succ d =>
-    obtain ⟨⟨a, s⟩, hs⟩ := IsLocalization.surj (Submonoid.powers (2 : ℤ)) (g (MvPolynomial.X 0))
+    obtain ⟨⟨a, s⟩, hs⟩ := IsLocalization.surj (Submonoid.powers (2 : ℤ)) (g (X 0))
     simp only [eq_intCast] at hs
     have hs0 : (s : ℤ) ≠ 0 := by
       obtain ⟨k, hk⟩ := s.2
       rw [← hk]; positivity
-    have hP : g (MvPolynomial.C (s : ℤ) * MvPolynomial.X 0 - MvPolynomial.C a) = g 0 := by
+    have hP : g (C (s : ℤ) * X 0 - C a) = g 0 := by
       rw [map_sub, map_mul, hg, hg, map_zero, mul_comm, hs, sub_self]
-    have := congrArg (MvPolynomial.coeff (Finsupp.single 0 1)) (hinj hP)
-    simp only [MvPolynomial.coeff_sub, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X,
-      MvPolynomial.coeff_C, MvPolynomial.coeff_zero] at this
+    have := congrArg (coeff (Finsupp.single 0 1)) (hinj hP)
+    simp only [coeff_sub, coeff_C_mul, coeff_X,
+      coeff_C, coeff_zero] at this
     have hne : (0 : Fin (d + 1) →₀ ℕ) ≠ Finsupp.single 0 1 := by
       intro h0; have := congrArg (fun f => f 0) h0; simp at this
     rw [if_neg hne] at this
@@ -76,15 +76,15 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_283975.main) := by
     obtain ⟨p, hpm, hpe⟩ := hint
     change Polynomial.eval₂ (g : MvPolynomial (Fin 0) ℤ →+* A) x0 p = 0 at hpe
     have hcomp : (g : MvPolynomial (Fin 0) ℤ →+* A) =
-        (Int.castRingHom A).comp MvPolynomial.constantCoeff := by
+        (Int.castRingHom A).comp constantCoeff := by
       apply RingHom.ext
       intro q
-      induction q using MvPolynomial.induction_on with
+      induction q using induction_on with
       | C c => simp
       | add q1 q2 h1 h2 => simp only [map_add] at h1 h2 ⊢; rw [h1, h2]
       | mul_X q i _ => exact Fin.elim0 i
     rw [hcomp, ← Polynomial.eval₂_map] at hpe
-    set p' := p.map (MvPolynomial.constantCoeff : MvPolynomial (Fin 0) ℤ →+* ℤ)
+    set p' := p.map (constantCoeff : MvPolynomial (Fin 0) ℤ →+* ℤ)
     have hm : p'.Monic := hpm.map _
     have h1 := Polynomial.scaleRoots_eval₂_mul (p := p') (Int.castRingHom A) x0 2
     rw [hinv, hpe, mul_zero, Polynomial.eval₂_at_one] at h1
