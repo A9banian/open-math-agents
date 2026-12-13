@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_261554
-import Mathlib
+open Complex
 
 /-
 The answer to the question is negative: no function of the set `P` has the required properties.
@@ -71,33 +71,33 @@ open Metric Set Filter Topology
 
 /-- A zero-free entire function has an entire logarithm. -/
 theorem exists_log (h : ℂ → ℂ) (hd : Differentiable ℂ h) (hne : ∀ z, h z ≠ 0) :
-    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧ ∀ z, Complex.exp (L z) = h z := by
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧ ∀ z, exp (L z) = h z := by
   have hq : Differentiable ℂ (fun z => deriv h z / h z) := hd.deriv.div hd hne
   obtain ⟨Φ, hΦ⟩ := hq.isExactOn_univ
   have hΦ' : ∀ z, HasDerivAt Φ (deriv h z / h z) z := fun z => hΦ z (mem_univ z)
-  have hk : ∀ z, HasDerivAt (fun z => h z * Complex.exp (-Φ z)) 0 z := by
+  have hk : ∀ z, HasDerivAt (fun z => h z * exp (-Φ z)) 0 z := by
     intro z
     have h1 : HasDerivAt h (deriv h z) z := (hd z).hasDerivAt
-    have h3 : HasDerivAt (fun z => Complex.exp (-Φ z))
-        (Complex.exp (-Φ z) * (-(deriv h z / h z))) z := (hΦ' z).neg.cexp
-    have h4 : HasDerivAt (fun z => h z * Complex.exp (-Φ z))
-        (deriv h z * Complex.exp (-Φ z) + h z * (Complex.exp (-Φ z) * (-(deriv h z / h z)))) z :=
+    have h3 : HasDerivAt (fun z => exp (-Φ z))
+        (exp (-Φ z) * (-(deriv h z / h z))) z := (hΦ' z).neg.cexp
+    have h4 : HasDerivAt (fun z => h z * exp (-Φ z))
+        (deriv h z * exp (-Φ z) + h z * (exp (-Φ z) * (-(deriv h z / h z)))) z :=
       h1.mul h3
     have h5 : h z * (deriv h z / h z) = deriv h z := by
       rw [mul_div_assoc']; exact mul_div_cancel_left₀ _ (hne z)
-    have h6 : deriv h z * Complex.exp (-Φ z) +
-        h z * (Complex.exp (-Φ z) * (-(deriv h z / h z))) = 0 := by
-      linear_combination (-Complex.exp (-Φ z)) * h5
+    have h6 : deriv h z * exp (-Φ z) +
+        h z * (exp (-Φ z) * (-(deriv h z / h z))) = 0 := by
+      linear_combination (-exp (-Φ z)) * h5
     rw [h6] at h4
     exact h4
-  have hconst : ∀ z, h z * Complex.exp (-Φ z) = h 0 * Complex.exp (-Φ 0) := fun z =>
+  have hconst : ∀ z, h z * exp (-Φ z) = h 0 * exp (-Φ 0) := fun z =>
     is_const_of_deriv_eq_zero (fun z => (hk z).differentiableAt) (fun z => (hk z).deriv) z 0
-  have hC0 : h 0 * Complex.exp (-Φ 0) ≠ 0 := mul_ne_zero (hne 0) (Complex.exp_ne_zero _)
-  refine ⟨fun z => Φ z + Complex.log (h 0 * Complex.exp (-Φ 0)), ?_, ?_⟩
+  have hC0 : h 0 * exp (-Φ 0) ≠ 0 := mul_ne_zero (hne 0) (exp_ne_zero _)
+  refine ⟨fun z => Φ z + log (h 0 * exp (-Φ 0)), ?_, ?_⟩
   · exact fun z => ((hΦ' z).differentiableAt).add_const _
   · intro z
-    rw [Complex.exp_add, Complex.exp_log hC0, ← hconst z, mul_comm (h z), ← mul_assoc,
-      ← Complex.exp_add]
+    rw [exp_add, exp_log hC0, ← hconst z, mul_comm (h z), ← mul_assoc,
+      ← exp_add]
     simp
 
 /-- Quantitative open mapping: if `‖F'‖ ≤ 2 ‖F'(p)‖` on the closed disc of radius `t` around `p`,
@@ -117,7 +117,7 @@ theorem ball_subset_range (F : ℂ → ℂ) (hF : Differentiable ℂ F) (p : ℂ
       have h2 : ‖deriv F w - deriv F p‖ ≤ ‖deriv F w‖ + ‖deriv F p‖ := norm_sub_le _ _
       simp only [sub_self, sub_zero]
       linarith
-    have h3 := Complex.dist_le_div_mul_dist_of_mapsTo_ball hD.differentiableOn hmaps hz
+    have h3 := dist_le_div_mul_dist_of_mapsTo_ball hD.differentiableOn hmaps hz
     simpa [dist_eq_norm] using h3
   have hk : ∀ z, HasDerivAt (fun z => F z - deriv F p * (z - p)) (deriv F z - deriv F p) z := by
     intro z
@@ -256,7 +256,7 @@ theorem exists_real_cosh_odd (a : ℝ) :
 
 /-- Every closed disc of radius `6` contains a point where `cosh` is an odd integer. -/
 theorem exists_cosh_odd (c : ℂ) :
-    ∃ w ∈ closedBall c 6, ∃ n : ℤ, Complex.cosh w = 2 * n + 1 := by
+    ∃ w ∈ closedBall c 6, ∃ n : ℤ, cosh w = 2 * n + 1 := by
   obtain ⟨x, hx, j, hj⟩ := exists_real_cosh_odd c.re
   have hpi : 0 < Real.pi := Real.pi_pos
   have hm1 : (⌊c.im / Real.pi⌋ : ℝ) * Real.pi ≤ c.im := by
@@ -268,19 +268,19 @@ theorem exists_cosh_odd (c : ℂ) :
     calc c.im = c.im / Real.pi * Real.pi := by field_simp
       _ < ((⌊c.im / Real.pi⌋ : ℝ) + 1) * Real.pi := by gcongr
   set m : ℤ := ⌊c.im / Real.pi⌋ with hm
-  refine ⟨(x : ℂ) + ((m * Real.pi : ℝ) : ℂ) * Complex.I, ?_, ?_⟩
+  refine ⟨(x : ℂ) + ((m * Real.pi : ℝ) : ℂ) * I, ?_, ?_⟩
   · rw [mem_closedBall, dist_eq_norm]
-    have hre : ((x : ℂ) + ((m * Real.pi : ℝ) : ℂ) * Complex.I - c).re = x - c.re := by simp
-    have him : ((x : ℂ) + ((m * Real.pi : ℝ) : ℂ) * Complex.I - c).im = m * Real.pi - c.im := by
+    have hre : ((x : ℂ) + ((m * Real.pi : ℝ) : ℂ) * I - c).re = x - c.re := by simp
+    have him : ((x : ℂ) + ((m * Real.pi : ℝ) : ℂ) * I - c).im = m * Real.pi - c.im := by
       simp
-    have h1 := Complex.norm_le_abs_re_add_abs_im ((x : ℂ) + ((m * Real.pi : ℝ) : ℂ) * Complex.I - c)
+    have h1 := norm_le_abs_re_add_abs_im ((x : ℂ) + ((m * Real.pi : ℝ) : ℂ) * I - c)
     rw [hre, him] at h1
     have h2 : |(m : ℝ) * Real.pi - c.im| ≤ Real.pi := by
       rw [abs_le]; constructor <;> linarith
     have h3 := Real.pi_lt_d2
     linarith
-  · rw [Complex.cosh_add, Complex.cosh_mul_I, Complex.sinh_mul_I, ← Complex.ofReal_cos,
-      ← Complex.ofReal_sin, Real.sin_int_mul_pi, Real.cos_int_mul_pi, ← Complex.ofReal_cosh, hj]
+  · rw [cosh_add, cosh_mul_I, sinh_mul_I, ← ofReal_cos,
+      ← ofReal_sin, Real.sin_int_mul_pi, Real.cos_int_mul_pi, ← ofReal_cosh, hj]
     rcases Int.even_or_odd m with hev | hodd
     · refine ⟨j, ?_⟩
       rw [hev.neg_one_zpow]; push_cast; ring
@@ -297,25 +297,25 @@ theorem const_of_omits_odd (k : ℂ → ℂ) (hk : Differentiable ℂ k)
     · exact homit z 0 (by push_cast; linear_combination h')
     · exact homit z (-1) (by push_cast; linear_combination h')
   obtain ⟨L, hL, hLe⟩ := exists_log (fun z => k z ^ 2 - 1) (by fun_prop) h1
-  have hr : Differentiable ℂ (fun z => Complex.exp (L z / 2)) := by fun_prop
-  have hr2 : ∀ z, Complex.exp (L z / 2) ^ 2 = k z ^ 2 - 1 := by
+  have hr : Differentiable ℂ (fun z => exp (L z / 2)) := by fun_prop
+  have hr2 : ∀ z, exp (L z / 2) ^ 2 = k z ^ 2 - 1 := by
     intro z
-    rw [← hLe z, ← Complex.exp_nat_mul]
+    rw [← hLe z, ← exp_nat_mul]
     congr 1
     push_cast; ring
-  have h2 : ∀ z, k z + Complex.exp (L z / 2) ≠ 0 := by
+  have h2 : ∀ z, k z + exp (L z / 2) ≠ 0 := by
     intro z h
-    have : (k z + Complex.exp (L z / 2)) * (k z - Complex.exp (L z / 2)) = 1 := by
+    have : (k z + exp (L z / 2)) * (k z - exp (L z / 2)) = 1 := by
       linear_combination -(hr2 z)
     rw [h, zero_mul] at this
     exact zero_ne_one this
-  obtain ⟨G, hG, hGe⟩ := exists_log (fun z => k z + Complex.exp (L z / 2)) (by fun_prop) h2
-  have hcosh : ∀ z, Complex.cosh (G z) = k z := by
+  obtain ⟨G, hG, hGe⟩ := exists_log (fun z => k z + exp (L z / 2)) (by fun_prop) h2
+  have hcosh : ∀ z, cosh (G z) = k z := by
     intro z
-    have hinv : Complex.exp (-G z) = k z - Complex.exp (L z / 2) := by
-      rw [Complex.exp_neg, hGe z]
+    have hinv : exp (-G z) = k z - exp (L z / 2) := by
+      rw [exp_neg, hGe z]
       exact inv_eq_of_mul_eq_one_right (by linear_combination -(hr2 z))
-    rw [Complex.cosh, hGe z, hinv]
+    rw [cosh, hGe z, hinv]
     ring
   have hGc : ∀ z, deriv G z = 0 := by
     by_contra hcon
@@ -334,24 +334,24 @@ theorem const_of_omits_odd (k : ℂ → ℂ) (hk : Differentiable ℂ k)
 
 /-- If `F` is entire and `e^{F(z)} + e^{F(-z)} = 1` for all `z`, then `F` is constant. -/
 theorem const_of_exp_add (F : ℂ → ℂ) (hF : Differentiable ℂ F)
-    (h : ∀ z, Complex.exp (F z) + Complex.exp (F (-z)) = 1) : ∀ z, F z = F 0 := by
-  have hpi : (Real.pi * Complex.I : ℂ) ≠ 0 :=
-    mul_ne_zero (Complex.ofReal_ne_zero.2 Real.pi_ne_zero) Complex.I_ne_zero
-  have hk := const_of_omits_odd (fun z => F z / (Real.pi * Complex.I) - 1) (by fun_prop) ?_
+    (h : ∀ z, exp (F z) + exp (F (-z)) = 1) : ∀ z, F z = F 0 := by
+  have hpi : (Real.pi * I : ℂ) ≠ 0 :=
+    mul_ne_zero (ofReal_ne_zero.2 Real.pi_ne_zero) I_ne_zero
+  have hk := const_of_omits_odd (fun z => F z / (Real.pi * I) - 1) (by fun_prop) ?_
   · intro z
-    have h1 : F z / (Real.pi * Complex.I) = F 0 / (Real.pi * Complex.I) := by
+    have h1 : F z / (Real.pi * I) = F 0 / (Real.pi * I) := by
       linear_combination hk z
     exact (div_left_inj' hpi).1 h1
   · intro z n hn
-    have hFz : F z = ((n + 1 : ℤ) : ℂ) * (2 * Real.pi * Complex.I) := by
-      have h1 : F z / (Real.pi * Complex.I) = 2 * n + 2 := by linear_combination hn
+    have hFz : F z = ((n + 1 : ℤ) : ℂ) * (2 * Real.pi * I) := by
+      have h1 : F z / (Real.pi * I) = 2 * n + 2 := by linear_combination hn
       rw [div_eq_iff hpi] at h1
       rw [h1]; push_cast; ring
-    have h1 : Complex.exp (F z) = 1 := by
-      rw [hFz]; exact Complex.exp_int_mul_two_pi_mul_I (n + 1)
+    have h1 : exp (F z) = 1 := by
+      rw [hFz]; exact exp_int_mul_two_pi_mul_I (n + 1)
     have h2 := h z
     rw [h1] at h2
-    exact Complex.exp_ne_zero (F (-z)) (by linear_combination h2)
+    exact exp_ne_zero (F (-z)) (by linear_combination h2)
 
 /-- Every function of the set `P` is the restriction of an entire function. -/
 theorem exists_entire (f : ℝ → ℝ) (hf : InP f) :
@@ -363,7 +363,7 @@ theorem exists_entire (f : ℝ → ℝ) (hf : InP f) :
     exact Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval x p
   | exp f _ ih =>
     obtain ⟨F, hF, hFx⟩ := ih
-    exact ⟨fun z => Complex.exp (F z), hF.cexp, fun x => by simp [hFx]⟩
+    exact ⟨fun z => exp (F z), hF.cexp, fun x => by simp [hFx]⟩
   | mul f g _ _ ihf ihg =>
     obtain ⟨F, hF, hFx⟩ := ihf
     obtain ⟨G, hG, hGx⟩ := ihg
@@ -380,31 +380,31 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_261554.main) := by
     have := hodd x
     simp only at this
     linarith
-  have hΨ : Differentiable ℂ (fun z => Complex.exp (F z) + Complex.exp (F (-z))) := by
+  have hΨ : Differentiable ℂ (fun z => exp (F z) + exp (F (-z))) := by
     have : Differentiable ℂ (fun z : ℂ => F (-z)) := hF.comp differentiable_neg
     exact hF.cexp.add this.cexp
-  have hΨreal : ∀ x : ℝ, Complex.exp (F x) + Complex.exp (F (-(x : ℂ))) = 1 := by
+  have hΨreal : ∀ x : ℝ, exp (F x) + exp (F (-(x : ℂ))) = 1 := by
     intro x
-    rw [hFx, ← Complex.ofReal_neg, hFx, ← Complex.ofReal_exp, ← Complex.ofReal_exp,
-      ← Complex.ofReal_add, hreal x, Complex.ofReal_one]
+    rw [hFx, ← ofReal_neg, hFx, ← ofReal_exp, ← ofReal_exp,
+      ← ofReal_add, hreal x, ofReal_one]
   have hfreq : ∃ᶠ z in 𝓝[≠] (0 : ℂ),
-      (fun z => Complex.exp (F z) + Complex.exp (F (-z))) z = (fun _ => (1 : ℂ)) z := by
+      (fun z => exp (F z) + exp (F (-z))) z = (fun _ => (1 : ℂ)) z := by
     have htend : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] (0 : ℝ)) (𝓝[≠] (0 : ℂ)) := by
       apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-      · exact (Complex.continuous_ofReal.tendsto' 0 0 Complex.ofReal_zero).mono_left
+      · exact (continuous_ofReal.tendsto' 0 0 ofReal_zero).mono_left
           nhdsWithin_le_nhds
       · filter_upwards [self_mem_nhdsWithin] with x hx
         simpa using hx
     exact htend.frequently (Eventually.frequently (Eventually.of_forall hΨreal))
-  have hΨ1 : (fun z => Complex.exp (F z) + Complex.exp (F (-z))) = fun _ => (1 : ℂ) :=
+  have hΨ1 : (fun z => exp (F z) + exp (F (-z))) = fun _ => (1 : ℂ) :=
     AnalyticOnNhd.eq_of_frequently_eq (fun z _ => (hΨ.analyticAt z))
       (fun z _ => analyticAt_const) hfreq
   have hconst : ∀ z, F z = F 0 := const_of_exp_add F hF (fun z => congrFun hΨ1 z)
   have hfconst : ∀ x : ℝ, f x = f 0 := by
     intro x
     have h1 := hconst (x : ℂ)
-    rw [hFx, ← Complex.ofReal_zero, hFx] at h1
-    exact Complex.ofReal_injective h1
+    rw [hFx, ← ofReal_zero, hFx] at h1
+    exact ofReal_injective h1
   obtain ⟨x, hx⟩ := (hbot.eventually (eventually_lt_atBot (f 0))).exists
   rw [hfconst x] at hx
   exact lt_irrefl _ hx
