@@ -1,56 +1,57 @@
 import OMAStatements.S_mo_331414
+open MvPolynomial
 
 private lemma eval_continuous (q : MvPolynomial (Fin 2) ℝ) :
-    Continuous fun v : Fin 2 → ℝ => MvPolynomial.eval v q := by
-  induction q using MvPolynomial.induction_on with
+    Continuous fun v : Fin 2 → ℝ => eval v q := by
+  induction q using induction_on with
   | C a => simpa using continuous_const
   | add p q hp hq =>
     simp only [map_add]
     exact hp.add hq
   | mul_X p i hp =>
-    simp only [map_mul, MvPolynomial.eval_X]
+    simp only [map_mul, eval_X]
     exact hp.mul (continuous_apply i)
 
 private lemma eval_hasDerivAt (q : MvPolynomial (Fin 2) ℝ) {γ : ℝ → Fin 2 → ℝ}
     {t0 d0 d1 : ℝ}
     (h0 : HasDerivAt (fun t => γ t 0) d0 t0)
     (h1 : HasDerivAt (fun t => γ t 1) d1 t0) :
-    HasDerivAt (fun t => MvPolynomial.eval (γ t) q)
-      (MvPolynomial.eval (γ t0) (MvPolynomial.pderiv 0 q) * d0 +
-        MvPolynomial.eval (γ t0) (MvPolynomial.pderiv 1 q) * d1) t0 := by
-  induction q using MvPolynomial.induction_on with
+    HasDerivAt (fun t => eval (γ t) q)
+      (eval (γ t0) (pderiv 0 q) * d0 +
+        eval (γ t0) (pderiv 1 q) * d1) t0 := by
+  induction q using induction_on with
   | C a =>
-    simpa [MvPolynomial.pderiv_C] using hasDerivAt_const t0 a
+    simpa [pderiv_C] using hasDerivAt_const t0 a
   | add p q hp hq =>
     simp only [map_add]
     refine (hp.add hq).congr_deriv ?_
     ring
   | mul_X p i hp =>
-    simp only [map_mul, MvPolynomial.eval_X]
+    simp only [map_mul, eval_X]
     fin_cases i
     · refine (hp.mul h0).congr_deriv ?_
-      simp [MvPolynomial.pderiv_X_of_ne (by decide : (0 : Fin 2) ≠ 1)]
+      simp [pderiv_X_of_ne (by decide : (0 : Fin 2) ≠ 1)]
       ring
     · refine (hp.mul h1).congr_deriv ?_
-      simp [MvPolynomial.pderiv_X_of_ne (by decide : (1 : Fin 2) ≠ 0)]
+      simp [pderiv_X_of_ne (by decide : (1 : Fin 2) ≠ 0)]
       ring
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_331414.main) := by
   intro hmain
-  let p : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 0 ^ 2 + MvPolynomial.X 1 ^ 2 - 1
+  let p : MvPolynomial (Fin 2) ℝ := X 0 ^ 2 + X 1 ^ 2 - 1
   obtain ⟨f, hf⟩ := hmain p
   have hcrit : ∀ v : Fin 2 → ℝ,
-      (∀ i, MvPolynomial.eval v (MvPolynomial.pderiv i f) = 0) ↔ v 0 ^ 2 + v 1 ^ 2 = 1 := by
+      (∀ i, eval v (pderiv i f) = 0) ↔ v 0 ^ 2 + v 1 ^ 2 = 1 := by
     intro v
-    have hmem : v ∈ {v : Fin 2 → ℝ | ∀ i, MvPolynomial.eval v (MvPolynomial.pderiv i f) = 0} ↔
-        v ∈ {v : Fin 2 → ℝ | MvPolynomial.eval v p = 0} := by
+    have hmem : v ∈ {v : Fin 2 → ℝ | ∀ i, eval v (pderiv i f) = 0} ↔
+        v ∈ {v : Fin 2 → ℝ | eval v p = 0} := by
       rw [hf]
     simpa [p, sub_eq_zero] using hmem
-  let c : ℝ := MvPolynomial.eval ![1, 0] f
-  have hcircle : ∀ v : Fin 2 → ℝ, v 0 ^ 2 + v 1 ^ 2 = 1 → MvPolynomial.eval v f = c := by
+  let c : ℝ := eval ![1, 0] f
+  have hcircle : ∀ v : Fin 2 → ℝ, v 0 ^ 2 + v 1 ^ 2 = 1 → eval v f = c := by
     let γ : ℝ → Fin 2 → ℝ := fun θ => ![Real.cos θ, Real.sin θ]
-    have hγ_const : ∀ θ : ℝ, MvPolynomial.eval (γ θ) f = MvPolynomial.eval (γ 0) f := by
-      have hd : ∀ θ : ℝ, HasDerivAt (fun t => MvPolynomial.eval (γ t) f) 0 θ := by
+    have hγ_const : ∀ θ : ℝ, eval (γ θ) f = eval (γ 0) f := by
+      have hd : ∀ θ : ℝ, HasDerivAt (fun t => eval (γ t) f) 0 θ := by
         intro θ
         have hcos : HasDerivAt (fun t => γ t 0) (-Real.sin θ) θ := by
           simpa [γ] using Real.hasDerivAt_cos θ
@@ -109,8 +110,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_331414.main) := by
   have h10_mem : (![1, 0] : Fin 2 → ℝ) ∈ D := by simp [D]
   have h0_mem : (0 : Fin 2 → ℝ) ∈ U := by simp [U]
   have interior_contradiction : ∀ v0 : Fin 2 → ℝ, v0 ∈ U →
-      (IsMaxOn (fun v => MvPolynomial.eval v f) D v0 ∨
-        IsMinOn (fun v => MvPolynomial.eval v f) D v0) → False := by
+      (IsMaxOn (fun v => eval v f) D v0 ∨
+        IsMinOn (fun v => eval v f) D v0) → False := by
     intro v0 hv0 hextr
     let γ0 : ℝ → Fin 2 → ℝ := fun t => ![v0 0 + t, v0 1]
     let γ1 : ℝ → Fin 2 → ℝ := fun t => ![v0 0, v0 1 + t]
@@ -129,30 +130,30 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_331414.main) := by
     have h00 : HasDerivAt (fun t => γ0 t 0) (0 + 1) 0 :=
       (hasDerivAt_const (0 : ℝ) (v0 0)).add (hasDerivAt_id (0 : ℝ))
     have h01 : HasDerivAt (fun t => γ0 t 1) 0 0 := hasDerivAt_const (0 : ℝ) (v0 1)
-    have hd0 : HasDerivAt (fun t => MvPolynomial.eval (γ0 t) f)
-        (MvPolynomial.eval v0 (MvPolynomial.pderiv 0 f)) 0 := by
+    have hd0 : HasDerivAt (fun t => eval (γ0 t) f)
+        (eval v0 (pderiv 0 f)) 0 := by
       have h := eval_hasDerivAt f (γ := γ0) h00 h01
       simpa [hγ0_0] using h
     have h10 : HasDerivAt (fun t => γ1 t 0) 0 0 := hasDerivAt_const (0 : ℝ) (v0 0)
     have h11 : HasDerivAt (fun t => γ1 t 1) (0 + 1) 0 :=
       (hasDerivAt_const (0 : ℝ) (v0 1)).add (hasDerivAt_id (0 : ℝ))
-    have hd1 : HasDerivAt (fun t => MvPolynomial.eval (γ1 t) f)
-        (MvPolynomial.eval v0 (MvPolynomial.pderiv 1 f)) 0 := by
+    have hd1 : HasDerivAt (fun t => eval (γ1 t) f)
+        (eval v0 (pderiv 1 f)) 0 := by
       have h := eval_hasDerivAt f (γ := γ1) h10 h11
       simpa [hγ1_0] using h
-    have hgrad : ∀ i : Fin 2, MvPolynomial.eval v0 (MvPolynomial.pderiv i f) = 0 := by
+    have hgrad : ∀ i : Fin 2, eval v0 (pderiv i f) = 0 := by
       rcases hextr with hmax | hmin
-      · have hm0 : IsLocalMax (fun t => MvPolynomial.eval (γ0 t) f) 0 :=
+      · have hm0 : IsLocalMax (fun t => eval (γ0 t) f) 0 :=
           Filter.Eventually.mono hev0 fun t ht => by simpa [hγ0_0] using hmax ht
-        have hm1 : IsLocalMax (fun t => MvPolynomial.eval (γ1 t) f) 0 :=
+        have hm1 : IsLocalMax (fun t => eval (γ1 t) f) 0 :=
           Filter.Eventually.mono hev1 fun t ht => by simpa [hγ1_0] using hmax ht
         intro i
         fin_cases i
         · exact hm0.hasDerivAt_eq_zero hd0
         · exact hm1.hasDerivAt_eq_zero hd1
-      · have hm0 : IsLocalMin (fun t => MvPolynomial.eval (γ0 t) f) 0 :=
+      · have hm0 : IsLocalMin (fun t => eval (γ0 t) f) 0 :=
           Filter.Eventually.mono hev0 fun t ht => by simpa [hγ0_0] using hmin ht
-        have hm1 : IsLocalMin (fun t => MvPolynomial.eval (γ1 t) f) 0 :=
+        have hm1 : IsLocalMin (fun t => eval (γ1 t) f) 0 :=
           Filter.Eventually.mono hev1 fun t ht => by simpa [hγ1_0] using hmin ht
         intro i
         fin_cases i
@@ -165,8 +166,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_331414.main) := by
     hD_compact.exists_isMaxOn ⟨![1, 0], h10_mem⟩ (eval_continuous f).continuousOn
   obtain ⟨vmin, hvmin_mem, hvmin⟩ :=
     hD_compact.exists_isMinOn ⟨![1, 0], h10_mem⟩ (eval_continuous f).continuousOn
-  have hc_le : c ≤ MvPolynomial.eval vmax f := hvmax h10_mem
-  have hle_c : MvPolynomial.eval vmin f ≤ c := hvmin h10_mem
+  have hc_le : c ≤ eval vmax f := hvmax h10_mem
+  have hle_c : eval vmin f ≤ c := hvmin h10_mem
   rcases lt_or_eq_of_le hc_le with hmax_lt | hmax_eq
   · have hvmax_U : vmax ∈ U := by
       refine lt_of_le_of_ne (show vmax 0 ^ 2 + vmax 1 ^ 2 ≤ 1 from hvmax_mem) fun heq => ?_
@@ -177,10 +178,10 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_331414.main) := by
         refine lt_of_le_of_ne (show vmin 0 ^ 2 + vmin 1 ^ 2 ≤ 1 from hvmin_mem) fun heq => ?_
         exact hmin_lt.ne (hcircle vmin heq)
       exact interior_contradiction vmin hvmin_U (Or.inr hvmin)
-    · have h0_max : IsMaxOn (fun v => MvPolynomial.eval v f) D 0 := by
+    · have h0_max : IsMaxOn (fun v => eval v f) D 0 := by
         intro v hv
-        calc MvPolynomial.eval v f ≤ MvPolynomial.eval vmax f := hvmax hv
+        calc eval v f ≤ eval vmax f := hvmax hv
           _ = c := hmax_eq.symm
-          _ = MvPolynomial.eval vmin f := hmin_eq.symm
-          _ ≤ MvPolynomial.eval 0 f := hvmin (hUD h0_mem)
+          _ = eval vmin f := hmin_eq.symm
+          _ ≤ eval 0 f := hvmin (hUD h0_mem)
       exact interior_contradiction 0 h0_mem (Or.inl h0_max)
