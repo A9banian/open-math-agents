@@ -1,16 +1,16 @@
 import OMAStatements.S_mo_209033
-import Mathlib
+open Complex
 
 open scoped Topology BigOperators
 
 namespace OMA_mo_209033
 
 private noncomputable def crit (t : ℝ) : ℂ :=
-  (1 / 2 : ℂ) + (t : ℂ) * Complex.I
+  (1 / 2 : ℂ) + (t : ℂ) * I
 
 private noncomputable def chi (s : ℂ) : ℂ :=
-  (2 : ℂ) ^ s * (Real.pi : ℂ) ^ (s - 1) * Complex.sin ((Real.pi : ℂ) * s / 2) *
-    Complex.Gamma (1 - s)
+  (2 : ℂ) ^ s * (Real.pi : ℂ) ^ (s - 1) * sin ((Real.pi : ℂ) * s / 2) *
+    Gamma (1 - s)
 
 private noncomputable def gFun (s : ℂ) : ℂ :=
   ((2 : ℂ) ^ s - (2 : ℂ) ^ (2 * s - 1)) / ((2 : ℂ) ^ s - 1)
@@ -22,62 +22,62 @@ private lemma crit_im (t : ℝ) : (crit t).im = t := by
   simp [crit]
 
 private lemma conj_crit (t : ℝ) : starRingEnd ℂ (crit t) = 1 - crit t := by
-  apply Complex.ext
+  apply ext
   · simp [crit]; norm_num
   · simp [crit]
 
 private lemma conj_ofReal_cpow {a : ℝ} (ha : 0 < a) (z : ℂ) :
     starRingEnd ℂ ((a : ℂ) ^ z) = (a : ℂ) ^ (starRingEnd ℂ z) := by
-  have ha0 : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha.ne'
-  rw [Complex.cpow_def_of_ne_zero ha0, Complex.cpow_def_of_ne_zero ha0]
-  rw [← Complex.exp_conj, map_mul, ← Complex.ofReal_log ha.le, Complex.conj_ofReal]
+  have ha0 : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
+  rw [cpow_def_of_ne_zero ha0, cpow_def_of_ne_zero ha0]
+  rw [← exp_conj, map_mul, ← ofReal_log ha.le, conj_ofReal]
 
 private lemma ofReal_cpow_eq_mul_exp {a : ℝ} (ha : 0 < a) (x y : ℝ) :
-    (a : ℂ) ^ ((x : ℂ) + (y : ℂ) * Complex.I) =
-      (Real.exp (x * Real.log a) : ℂ) * Complex.exp ((y * Real.log a : ℝ) * Complex.I) := by
-  have ha0 : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha.ne'
-  rw [Complex.cpow_def_of_ne_zero ha0, ← Complex.ofReal_log ha.le]
-  rw [Complex.ofReal_exp, ← Complex.exp_add]
+    (a : ℂ) ^ ((x : ℂ) + (y : ℂ) * I) =
+      (Real.exp (x * Real.log a) : ℂ) * exp ((y * Real.log a : ℝ) * I) := by
+  have ha0 : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
+  rw [cpow_def_of_ne_zero ha0, ← ofReal_log ha.le]
+  rw [ofReal_exp, ← exp_add]
   congr 1
   push_cast
   ring
 
 private lemma polar_of_re_pos {x y : ℝ} (hx : 0 < x) :
-    (x : ℂ) + (y : ℂ) * Complex.I =
-      (‖(x : ℂ) + (y : ℂ) * Complex.I‖ : ℂ) *
-        Complex.exp ((Real.arctan (y / x) : ℂ) * Complex.I) := by
-  set z : ℂ := (x : ℂ) + (y : ℂ) * Complex.I
+    (x : ℂ) + (y : ℂ) * I =
+      (‖(x : ℂ) + (y : ℂ) * I‖ : ℂ) *
+        exp ((Real.arctan (y / x) : ℂ) * I) := by
+  set z : ℂ := (x : ℂ) + (y : ℂ) * I
   have hz_re : z.re = x := by simp [z]
   have hz_im : z.im = y := by simp [z]
   have hnorm : ‖z‖ = x * Real.sqrt (1 + (y / x) ^ 2) := by
-    rw [Complex.norm_def, Complex.normSq_apply, hz_re, hz_im]
+    rw [norm_def, normSq_apply, hz_re, hz_im]
     have hsq : x * x + y * y = x ^ 2 * (1 + (y / x) ^ 2) := by
       field_simp [hx.ne']
     rw [hsq, Real.sqrt_mul (sq_nonneg x), Real.sqrt_sq hx.le]
   have hpos_sqrt : 0 < Real.sqrt (1 + (y / x) ^ 2) := Real.sqrt_pos.mpr (by positivity)
-  rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+  rw [exp_mul_I, ← ofReal_cos, ← ofReal_sin]
   rw [Real.cos_arctan, Real.sin_arctan, hnorm]
-  apply Complex.ext
-  · simp only [z, Complex.mul_re, Complex.add_re, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero, zero_mul, add_zero]
+  apply ext
+  · simp only [z, mul_re, add_re, ofReal_re, ofReal_im,
+      I_re, I_im, mul_zero, mul_one, sub_zero, zero_mul, add_zero]
     field_simp [hpos_sqrt.ne']
-  · simp only [z, Complex.mul_im, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, mul_zero, mul_one, zero_mul, add_zero]
+  · simp only [z, mul_im, add_im, ofReal_re, ofReal_im,
+      I_re, I_im, mul_zero, mul_one, zero_mul, add_zero]
     field_simp [hx.ne', hpos_sqrt.ne']
     ring
 
-private lemma sin_pi_crit_ne_zero (t : ℝ) : Complex.sin ((Real.pi : ℂ) * crit t) ≠ 0 := by
+private lemma sin_pi_crit_ne_zero (t : ℝ) : sin ((Real.pi : ℂ) * crit t) ≠ 0 := by
   intro h
-  rw [Complex.sin_eq_zero_iff] at h
+  rw [sin_eq_zero_iff] at h
   obtain ⟨k, hk⟩ := h
-  have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  have hpi : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   have hzk : crit t = (k : ℂ) := by
     have : (Real.pi : ℂ) * crit t = (Real.pi : ℂ) * (k : ℂ) := by
       rw [mul_comm (Real.pi : ℂ) (k : ℂ)]
       exact hk
     exact mul_left_cancel₀ hpi this
-  have hre := congr_arg Complex.re hzk
-  simp only [crit_re, Complex.intCast_re] at hre
+  have hre := congr_arg re hzk
+  simp only [crit_re, intCast_re] at hre
   have h2 : (2 * k : ℤ) = 1 := by
     have : ((2 * k : ℤ) : ℝ) = (1 : ℝ) := by
       push_cast
@@ -96,54 +96,54 @@ private lemma norm_chi_crit (t : ℝ) : ‖chi (crit t)‖ = 1 := by
     have hpi : starRingEnd ℂ ((Real.pi : ℂ) ^ (z - 1)) = (Real.pi : ℂ) ^ (1 - z - 1) := by
       have := conj_ofReal_cpow Real.pi_pos (z - 1)
       simpa [map_sub, map_one, hconj_z] using this
-    rw [h2, hpi, ← Complex.sin_conj, ← Complex.Gamma_conj]
-    simp only [map_div₀, map_mul, map_sub, map_one, Complex.conj_ofReal, map_ofNat, hconj_z]
+    rw [h2, hpi, ← sin_conj, ← Gamma_conj]
+    simp only [map_div₀, map_mul, map_sub, map_one, conj_ofReal, map_ofNat, hconj_z]
   have hprod : chi z * chi (1 - z) = 1 := by
     have h2 : (2 : ℂ) ^ z * (2 : ℂ) ^ (1 - z) = 2 := by
-      rw [← Complex.cpow_add _ _ (by norm_num : (2 : ℂ) ≠ 0)]
+      rw [← cpow_add _ _ (by norm_num : (2 : ℂ) ≠ 0)]
       have : z + (1 - z) = 1 := by ring
-      rw [this, Complex.cpow_one]
-    have hpi0 : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+      rw [this, cpow_one]
+    have hpi0 : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
     have hpi : (Real.pi : ℂ) ^ (z - 1) * (Real.pi : ℂ) ^ (1 - z - 1) = (Real.pi : ℂ)⁻¹ := by
-      rw [← Complex.cpow_add _ _ hpi0]
+      rw [← cpow_add _ _ hpi0]
       have : z - 1 + (1 - z - 1) = -1 := by ring
-      rw [this, Complex.cpow_neg_one]
-    have hsin1 : Complex.sin ((Real.pi : ℂ) * (1 - z) / 2) =
-        Complex.cos ((Real.pi : ℂ) * z / 2) := by
+      rw [this, cpow_neg_one]
+    have hsin1 : sin ((Real.pi : ℂ) * (1 - z) / 2) =
+        cos ((Real.pi : ℂ) * z / 2) := by
       have : (Real.pi : ℂ) * (1 - z) / 2 = (Real.pi : ℂ) / 2 - (Real.pi : ℂ) * z / 2 := by ring
-      rw [this, Complex.sin_pi_div_two_sub]
-    have hsin2 : 2 * Complex.sin ((Real.pi : ℂ) * z / 2) *
-        Complex.cos ((Real.pi : ℂ) * z / 2) = Complex.sin ((Real.pi : ℂ) * z) := by
-      have h := Complex.sin_two_mul ((Real.pi : ℂ) * z / 2)
+      rw [this, sin_pi_div_two_sub]
+    have hsin2 : 2 * sin ((Real.pi : ℂ) * z / 2) *
+        cos ((Real.pi : ℂ) * z / 2) = sin ((Real.pi : ℂ) * z) := by
+      have h := sin_two_mul ((Real.pi : ℂ) * z / 2)
       have harg : 2 * ((Real.pi : ℂ) * z / 2) = (Real.pi : ℂ) * z := by ring
       rw [harg] at h
       exact h.symm
-    have hgam : Complex.Gamma (1 - z) * Complex.Gamma (1 - (1 - z)) =
-        (Real.pi : ℂ) / Complex.sin ((Real.pi : ℂ) * z) := by
+    have hgam : Gamma (1 - z) * Gamma (1 - (1 - z)) =
+        (Real.pi : ℂ) / sin ((Real.pi : ℂ) * z) := by
       have : 1 - (1 - z) = z := by ring
-      rw [this, mul_comm, Complex.Gamma_mul_Gamma_one_sub]
-    have hsin_ne : Complex.sin ((Real.pi : ℂ) * z) ≠ 0 := sin_pi_crit_ne_zero t
+      rw [this, mul_comm, Gamma_mul_Gamma_one_sub]
+    have hsin_ne : sin ((Real.pi : ℂ) * z) ≠ 0 := sin_pi_crit_ne_zero t
     calc chi z * chi (1 - z)
         = ((2 : ℂ) ^ z * (2 : ℂ) ^ (1 - z)) *
           ((Real.pi : ℂ) ^ (z - 1) * (Real.pi : ℂ) ^ (1 - z - 1)) *
-          (Complex.sin ((Real.pi : ℂ) * z / 2) * Complex.sin ((Real.pi : ℂ) * (1 - z) / 2)) *
-          (Complex.Gamma (1 - z) * Complex.Gamma (1 - (1 - z))) := by
+          (sin ((Real.pi : ℂ) * z / 2) * sin ((Real.pi : ℂ) * (1 - z) / 2)) *
+          (Gamma (1 - z) * Gamma (1 - (1 - z))) := by
             simp only [chi]
             ring
       _ = 2 * (Real.pi : ℂ)⁻¹ *
-          (Complex.sin ((Real.pi : ℂ) * z / 2) * Complex.cos ((Real.pi : ℂ) * z / 2)) *
-          ((Real.pi : ℂ) / Complex.sin ((Real.pi : ℂ) * z)) := by
+          (sin ((Real.pi : ℂ) * z / 2) * cos ((Real.pi : ℂ) * z / 2)) *
+          ((Real.pi : ℂ) / sin ((Real.pi : ℂ) * z)) := by
             rw [h2, hpi, hsin1, hgam]
       _ = (Real.pi : ℂ)⁻¹ *
-          (2 * Complex.sin ((Real.pi : ℂ) * z / 2) * Complex.cos ((Real.pi : ℂ) * z / 2)) *
-          ((Real.pi : ℂ) / Complex.sin ((Real.pi : ℂ) * z)) := by ring
-      _ = (Real.pi : ℂ)⁻¹ * Complex.sin ((Real.pi : ℂ) * z) *
-          ((Real.pi : ℂ) / Complex.sin ((Real.pi : ℂ) * z)) := by rw [hsin2]
+          (2 * sin ((Real.pi : ℂ) * z / 2) * cos ((Real.pi : ℂ) * z / 2)) *
+          ((Real.pi : ℂ) / sin ((Real.pi : ℂ) * z)) := by ring
+      _ = (Real.pi : ℂ)⁻¹ * sin ((Real.pi : ℂ) * z) *
+          ((Real.pi : ℂ) / sin ((Real.pi : ℂ) * z)) := by rw [hsin2]
       _ = 1 := by field_simp [hpi0, hsin_ne]
-  have hns : (Complex.normSq (chi z) : ℂ) = 1 := by
-    rw [← Complex.mul_conj, hconj_chi, hprod]
-  have hns_real : Complex.normSq (chi z) = 1 := by exact_mod_cast hns
-  rw [Complex.norm_def, hns_real, Real.sqrt_one]
+  have hns : (normSq (chi z) : ℂ) = 1 := by
+    rw [← mul_conj, hconj_chi, hprod]
+  have hns_real : normSq (chi z) = 1 := by exact_mod_cast hns
+  rw [norm_def, hns_real, Real.sqrt_one]
 
 private noncomputable def phi (t : ℝ) : ℝ :=
   2 * Real.arctan (-Real.sin (t * Real.log 2) / (Real.sqrt 2 - Real.cos (t * Real.log 2))) +
@@ -171,20 +171,20 @@ private lemma phi_pos (t : ℝ) : 0 < phi t := by
   linarith
 
 private lemma neg_gFun_eq_exp_phi (t : ℝ) :
-    -gFun (crit t) = Complex.exp ((phi t : ℂ) * Complex.I) := by
+    -gFun (crit t) = exp ((phi t : ℂ) * I) := by
   set α : ℝ := t * Real.log 2
-  set u : ℂ := Complex.exp ((α : ℂ) * Complex.I)
-  have hu_ne : u ≠ 0 := Complex.exp_ne_zero _
-  have hu_conj : starRingEnd ℂ u = Complex.exp (-(α : ℂ) * Complex.I) := by
-    simp only [u, ← Complex.exp_conj, map_mul, Complex.conj_ofReal, Complex.conj_I]
+  set u : ℂ := exp ((α : ℂ) * I)
+  have hu_ne : u ≠ 0 := exp_ne_zero _
+  have hu_conj : starRingEnd ℂ u = exp (-(α : ℂ) * I) := by
+    simp only [u, ← exp_conj, map_mul, conj_ofReal, conj_I]
     ring_nf
   have hu_mul_conj : u * starRingEnd ℂ u = 1 := by
-    rw [hu_conj, ← Complex.exp_add]
-    have : (α : ℂ) * Complex.I + -(α : ℂ) * Complex.I = 0 := by ring
-    rw [this, Complex.exp_zero]
+    rw [hu_conj, ← exp_add]
+    have : (α : ℂ) * I + -(α : ℂ) * I = 0 := by ring
+    rw [this, exp_zero]
   have h2s : (2 : ℂ) ^ (crit t) = (Real.sqrt 2 : ℂ) * u := by
     have h := ofReal_cpow_eq_mul_exp (by norm_num : (0 : ℝ) < 2) (1 / 2) t
-    have hcrit : crit t = ((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I := by
+    have hcrit : crit t = ((1 / 2 : ℝ) : ℂ) + (t : ℂ) * I := by
       simp [crit]
     have h2c : (2 : ℂ) = ((2 : ℝ) : ℂ) := by norm_num
     rw [h2c, hcrit, h]
@@ -192,15 +192,15 @@ private lemma neg_gFun_eq_exp_phi (t : ℝ) :
     have hsqrt : Real.exp (1 / 2 * Real.log 2) = Real.sqrt 2 := by
       rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2)]
       ring_nf
-    exact congr_arg Complex.ofReal hsqrt
+    exact congr_arg ofReal hsqrt
   have h2s2 : (2 : ℂ) ^ (2 * crit t - 1) = u ^ 2 := by
-    have h2 : 2 * crit t - 1 = ((0 : ℝ) : ℂ) + ((2 * t : ℝ) : ℂ) * Complex.I := by
+    have h2 : 2 * crit t - 1 = ((0 : ℝ) : ℂ) + ((2 * t : ℝ) : ℂ) * I := by
       simp only [crit]
       push_cast
       ring
     have h2c : (2 : ℂ) = ((2 : ℝ) : ℂ) := by norm_num
     rw [h2, h2c, ofReal_cpow_eq_mul_exp (by norm_num : (0 : ℝ) < 2) 0 (2 * t)]
-    simp only [zero_mul, Real.exp_zero, Complex.ofReal_one, one_mul, sq, u, ← Complex.exp_add]
+    simp only [zero_mul, Real.exp_zero, ofReal_one, one_mul, sq, u, ← exp_add]
     congr 1
     simp only [α]
     push_cast
@@ -208,47 +208,47 @@ private lemma neg_gFun_eq_exp_phi (t : ℝ) :
   set x : ℝ := Real.sqrt 2 - Real.cos α
   set y : ℝ := -Real.sin α
   have hx : 0 < x := sqrt_two_sub_cos_pos α
-  set w : ℂ := (x : ℂ) + (y : ℂ) * Complex.I
+  set w : ℂ := (x : ℂ) + (y : ℂ) * I
   have hw_eq : w = (Real.sqrt 2 : ℂ) - u := by
-    simp only [w, x, y, u, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+    simp only [w, x, y, u, exp_mul_I, ← ofReal_cos, ← ofReal_sin]
     push_cast
     ring
   have hw_ne : w ≠ 0 := by
     intro hw0
-    have := congr_arg Complex.re hw0
-    simp only [w, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero, Complex.zero_re] at this
+    have := congr_arg re hw0
+    simp only [w, add_re, ofReal_re, mul_re, I_re, I_im,
+      ofReal_im, mul_zero, zero_mul, sub_zero, add_zero, zero_re] at this
     linarith
   have hnum : (2 : ℂ) ^ (crit t) - (2 : ℂ) ^ (2 * crit t - 1) = u * w := by
     rw [h2s, h2s2, hw_eq]
     ring
   have hden : (2 : ℂ) ^ (crit t) - 1 = u * starRingEnd ℂ w := by
-    rw [h2s, hw_eq, map_sub, Complex.conj_ofReal]
+    rw [h2s, hw_eq, map_sub, conj_ofReal]
     calc (Real.sqrt 2 : ℂ) * u - 1
         = (Real.sqrt 2 : ℂ) * u - u * starRingEnd ℂ u := by rw [hu_mul_conj]
       _ = u * ((Real.sqrt 2 : ℂ) - starRingEnd ℂ u) := by ring
   have hg : gFun (crit t) = w / starRingEnd ℂ w := by
     rw [gFun, hnum, hden, mul_div_mul_left _ _ hu_ne]
-  have hpol : w = (‖w‖ : ℂ) * Complex.exp ((Real.arctan (y / x) : ℂ) * Complex.I) :=
+  have hpol : w = (‖w‖ : ℂ) * exp ((Real.arctan (y / x) : ℂ) * I) :=
     polar_of_re_pos hx
   have hpol_conj : starRingEnd ℂ w =
-      (‖w‖ : ℂ) * Complex.exp (-(Real.arctan (y / x) : ℂ) * Complex.I) := by
+      (‖w‖ : ℂ) * exp (-(Real.arctan (y / x) : ℂ) * I) := by
     conv_lhs => rw [hpol]
-    rw [map_mul, Complex.conj_ofReal, ← Complex.exp_conj, map_mul, Complex.conj_ofReal,
-      Complex.conj_I]
+    rw [map_mul, conj_ofReal, ← exp_conj, map_mul, conj_ofReal,
+      conj_I]
     ring_nf
-  have hnorm_ne : (‖w‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hw_ne)
-  have hg_exp : gFun (crit t) = Complex.exp (((2 * Real.arctan (y / x) : ℝ) : ℂ) * Complex.I) := by
+  have hnorm_ne : (‖w‖ : ℂ) ≠ 0 := ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hw_ne)
+  have hg_exp : gFun (crit t) = exp (((2 * Real.arctan (y / x) : ℝ) : ℂ) * I) := by
     rw [hg, hpol_conj]
     conv_lhs => arg 1; rw [hpol]
-    rw [mul_div_mul_left _ _ hnorm_ne, ← Complex.exp_sub]
+    rw [mul_div_mul_left _ _ hnorm_ne, ← exp_sub]
     congr 1
     push_cast
     ring
   rw [hg_exp]
   simp only [phi, α, x, y]
   push_cast
-  rw [add_mul, Complex.exp_add, Complex.exp_pi_mul_I]
+  rw [add_mul, exp_add, exp_pi_mul_I]
   ring
 
 private noncomputable def theta3 (t : ℝ) : ℝ :=
@@ -261,20 +261,20 @@ private lemma continuous_theta3 : Continuous theta3 := by
   · exact Real.continuous_cosh.comp ((continuous_const.mul continuous_id).div_const 2)
 
 private lemma sin_crit_eq_polar (t : ℝ) :
-    Complex.sin ((Real.pi : ℂ) * crit t / 2) =
-      (‖Complex.sin ((Real.pi : ℂ) * crit t / 2)‖ : ℂ) *
-        Complex.exp ((theta3 t : ℂ) * Complex.I) := by
+    sin ((Real.pi : ℂ) * crit t / 2) =
+      (‖sin ((Real.pi : ℂ) * crit t / 2)‖ : ℂ) *
+        exp ((theta3 t : ℂ) * I) := by
   set y : ℝ := Real.pi * t / 2
   have harg : (Real.pi : ℂ) * crit t / 2 =
-      ((Real.pi / 4 : ℝ) : ℂ) + ((y : ℝ) : ℂ) * Complex.I := by
+      ((Real.pi / 4 : ℝ) : ℂ) + ((y : ℝ) : ℂ) * I := by
     simp only [crit, y]
     push_cast
     ring
-  have hsin_eq : Complex.sin ((Real.pi : ℂ) * crit t / 2) =
+  have hsin_eq : sin ((Real.pi : ℂ) * crit t / 2) =
       ((Real.sqrt 2 / 2 * Real.cosh y : ℝ) : ℂ) +
-        ((Real.sqrt 2 / 2 * Real.sinh y : ℝ) : ℂ) * Complex.I := by
-    rw [harg, Complex.sin_add, Complex.cos_mul_I, Complex.sin_mul_I]
-    rw [← Complex.ofReal_sin, ← Complex.ofReal_cos, ← Complex.ofReal_cosh, ← Complex.ofReal_sinh]
+        ((Real.sqrt 2 / 2 * Real.sinh y : ℝ) : ℂ) * I := by
+    rw [harg, sin_add, cos_mul_I, sin_mul_I]
+    rw [← ofReal_sin, ← ofReal_cos, ← ofReal_cosh, ← ofReal_sinh]
     rw [Real.sin_pi_div_four, Real.cos_pi_div_four]
     push_cast
     ring
@@ -344,18 +344,18 @@ private noncomputable def PhiSeq (n : ℕ) (t : ℝ) : ℝ :=
     ∑ j ∈ Finset.range (n + 2), Real.arctan (t / (1 / 2 + (j : ℝ)))
 
 private lemma GammaSeq_crit_polar (n : ℕ) (t : ℝ) :
-    Complex.GammaSeq (1 - crit t) (n + 1) =
-      (‖Complex.GammaSeq (1 - crit t) (n + 1)‖ : ℂ) *
-        Complex.exp ((PhiSeq n t : ℂ) * Complex.I) := by
+    GammaSeq (1 - crit t) (n + 1) =
+      (‖GammaSeq (1 - crit t) (n + 1)‖ : ℂ) *
+        exp ((PhiSeq n t : ℂ) * I) := by
   set m : ℝ := (n + 1 : ℝ)
   have hm_pos : 0 < m := by positivity
-  have hz : 1 - crit t = ((1 / 2 : ℝ) : ℂ) + ((-t : ℝ) : ℂ) * Complex.I := by
+  have hz : 1 - crit t = ((1 / 2 : ℝ) : ℂ) + ((-t : ℝ) : ℂ) * I := by
     simp only [crit]
     push_cast
     ring
   have hpow : ((n + 1 : ℕ) : ℂ) ^ (1 - crit t) =
       (Real.exp (1 / 2 * Real.log m) : ℂ) *
-        Complex.exp (((-t * Real.log m : ℝ) : ℂ) * Complex.I) := by
+        exp (((-t * Real.log m : ℝ) : ℂ) * I) := by
     have hcast : ((n + 1 : ℕ) : ℂ) = (m : ℂ) := by
       simp only [m]
       push_cast
@@ -364,10 +364,10 @@ private lemma GammaSeq_crit_polar (n : ℕ) (t : ℝ) :
     exact ofReal_cpow_eq_mul_exp hm_pos (1 / 2) (-t)
   have hfac : ∀ j : ℕ, (1 - crit t) + (j : ℂ) =
       (‖(1 - crit t) + (j : ℂ)‖ : ℂ) *
-        Complex.exp ((-(Real.arctan (t / (1 / 2 + (j : ℝ)))) : ℂ) * Complex.I) := by
+        exp ((-(Real.arctan (t / (1 / 2 + (j : ℝ)))) : ℂ) * I) := by
     intro j
     have hj : (1 - crit t) + (j : ℂ) =
-        ((1 / 2 + (j : ℝ) : ℝ) : ℂ) + ((-t : ℝ) : ℂ) * Complex.I := by
+        ((1 / 2 + (j : ℝ) : ℝ) : ℂ) + ((-t : ℝ) : ℂ) * I := by
       simp only [crit]
       push_cast
       ring
@@ -375,59 +375,59 @@ private lemma GammaSeq_crit_polar (n : ℕ) (t : ℝ) :
     have hpol := polar_of_re_pos (y := -t) hx
     rw [neg_div, Real.arctan_neg] at hpol
     rw [hj]
-    simpa only [Complex.ofReal_neg] using hpol
+    simpa only [ofReal_neg] using hpol
   have hprod : ∏ j ∈ Finset.range (n + 2), ((1 - crit t) + (j : ℂ)) =
       ((∏ j ∈ Finset.range (n + 2), ‖(1 - crit t) + (j : ℂ)‖ : ℝ) : ℂ) *
-        Complex.exp
+        exp
           ((-(∑ j ∈ Finset.range (n + 2), Real.arctan (t / (1 / 2 + (j : ℝ))) : ℝ) : ℂ) *
-            Complex.I) := by
+            I) := by
     rw [Finset.prod_congr rfl fun j _ => hfac j, Finset.prod_mul_distrib]
     congr 1
     · push_cast
       rfl
-    · rw [← Complex.exp_sum]
+    · rw [← exp_sum]
       congr 1
-      rw [← Finset.sum_mul, Finset.sum_neg_distrib, Complex.ofReal_sum]
+      rw [← Finset.sum_mul, Finset.sum_neg_distrib, ofReal_sum]
   have hprod_pos : 0 < ∏ j ∈ Finset.range (n + 2), ‖(1 - crit t) + (j : ℂ)‖ := by
     refine Finset.prod_pos fun j _ => norm_pos_iff.mpr ?_
     intro h0
-    have hre := congr_arg Complex.re h0
-    simp only [Complex.add_re, Complex.sub_re, Complex.one_re, crit_re, Complex.natCast_re,
-      Complex.zero_re] at hre
+    have hre := congr_arg re h0
+    simp only [add_re, sub_re, one_re, crit_re, natCast_re,
+      zero_re] at hre
     linarith
   set R : ℝ := Real.exp (1 / 2 * Real.log m) * ((n + 1).factorial : ℝ) /
     ∏ j ∈ Finset.range (n + 2), ‖(1 - crit t) + (j : ℂ)‖
   have hR_pos : 0 < R := by
     refine div_pos (mul_pos (Real.exp_pos _) (Nat.cast_pos.mpr (Nat.factorial_pos _))) hprod_pos
-  have hgs : Complex.GammaSeq (1 - crit t) (n + 1) =
-      (R : ℂ) * Complex.exp ((PhiSeq n t : ℂ) * Complex.I) := by
-    rw [Complex.GammaSeq, hpow, hprod]
+  have hgs : GammaSeq (1 - crit t) (n + 1) =
+      (R : ℂ) * exp ((PhiSeq n t : ℂ) * I) := by
+    rw [GammaSeq, hpow, hprod]
     have hden_ne : ((∏ j ∈ Finset.range (n + 2), ‖(1 - crit t) + (j : ℂ)‖ : ℝ) : ℂ) ≠ 0 :=
-      Complex.ofReal_ne_zero.mpr hprod_pos.ne'
-    have hexp_ne : Complex.exp
+      ofReal_ne_zero.mpr hprod_pos.ne'
+    have hexp_ne : exp
         ((-(∑ j ∈ Finset.range (n + 2), Real.arctan (t / (1 / 2 + (j : ℝ))) : ℝ) : ℂ) *
-          Complex.I) ≠ 0 := Complex.exp_ne_zero _
+          I) ≠ 0 := exp_ne_zero _
     have hRcast : (R : ℂ) = (Real.exp (1 / 2 * Real.log m) : ℂ) * (((n + 1).factorial : ℝ) : ℂ) /
         ((∏ j ∈ Finset.range (n + 2), ‖(1 - crit t) + (j : ℂ)‖ : ℝ) : ℂ) := by
       simp only [R]
       push_cast
       rfl
-    have hPhi_exp : Complex.exp ((PhiSeq n t : ℂ) * Complex.I) =
-        Complex.exp (((-t * Real.log m : ℝ) : ℂ) * Complex.I) /
-        Complex.exp
+    have hPhi_exp : exp ((PhiSeq n t : ℂ) * I) =
+        exp (((-t * Real.log m : ℝ) : ℂ) * I) /
+        exp
           ((-(∑ j ∈ Finset.range (n + 2), Real.arctan (t / (1 / 2 + (j : ℝ))) : ℝ) : ℂ) *
-            Complex.I) := by
-      rw [← Complex.exp_sub]
+            I) := by
+      rw [← exp_sub]
       congr 1
       simp only [PhiSeq, m]
       push_cast
       ring
     rw [hRcast, hPhi_exp]
-    simp only [Complex.ofReal_natCast]
+    simp only [ofReal_natCast]
     ring
-  have hnorm : ‖Complex.GammaSeq (1 - crit t) (n + 1)‖ = R := by
-    rw [hgs, norm_mul, Complex.norm_real, Real.norm_of_nonneg hR_pos.le,
-      Complex.norm_exp_ofReal_mul_I, mul_one]
+  have hnorm : ‖GammaSeq (1 - crit t) (n + 1)‖ = R := by
+    rw [hgs, norm_mul, norm_real, Real.norm_of_nonneg hR_pos.le,
+      norm_exp_ofReal_mul_I, mul_one]
   rw [hnorm]
   exact hgs
 
@@ -594,23 +594,23 @@ private lemma tendsto_PhiSeq {t : ℝ} (ht : 0 ≤ t) :
   simpa only [← htel, Phi] using h1
 
 private lemma Gamma_crit_polar {t : ℝ} (ht : 0 ≤ t) :
-    Complex.Gamma (1 - crit t) =
-      (‖Complex.Gamma (1 - crit t)‖ : ℂ) * Complex.exp ((Phi t : ℂ) * Complex.I) := by
-  have hlim_lhs : Filter.Tendsto (fun n : ℕ => Complex.GammaSeq (1 - crit t) (n + 1))
-      Filter.atTop (𝓝 (Complex.Gamma (1 - crit t))) :=
-    (Complex.GammaSeq_tendsto_Gamma (1 - crit t)).comp (Filter.tendsto_add_atTop_nat 1)
-  have hlim_norm : Filter.Tendsto (fun n : ℕ => (‖Complex.GammaSeq (1 - crit t) (n + 1)‖ : ℂ))
-      Filter.atTop (𝓝 ((‖Complex.Gamma (1 - crit t)‖ : ℂ))) :=
-    Complex.continuous_ofReal.continuousAt.tendsto.comp hlim_lhs.norm
-  have hlim_exp : Filter.Tendsto (fun n : ℕ => Complex.exp ((PhiSeq n t : ℂ) * Complex.I))
-      Filter.atTop (𝓝 (Complex.exp ((Phi t : ℂ) * Complex.I))) := by
-    have hc : Continuous (fun r : ℝ => Complex.exp ((r : ℂ) * Complex.I)) :=
-      Complex.continuous_exp.comp (Complex.continuous_ofReal.mul continuous_const)
+    Gamma (1 - crit t) =
+      (‖Gamma (1 - crit t)‖ : ℂ) * exp ((Phi t : ℂ) * I) := by
+  have hlim_lhs : Filter.Tendsto (fun n : ℕ => GammaSeq (1 - crit t) (n + 1))
+      Filter.atTop (𝓝 (Gamma (1 - crit t))) :=
+    (GammaSeq_tendsto_Gamma (1 - crit t)).comp (Filter.tendsto_add_atTop_nat 1)
+  have hlim_norm : Filter.Tendsto (fun n : ℕ => (‖GammaSeq (1 - crit t) (n + 1)‖ : ℂ))
+      Filter.atTop (𝓝 ((‖Gamma (1 - crit t)‖ : ℂ))) :=
+    continuous_ofReal.continuousAt.tendsto.comp hlim_lhs.norm
+  have hlim_exp : Filter.Tendsto (fun n : ℕ => exp ((PhiSeq n t : ℂ) * I))
+      Filter.atTop (𝓝 (exp ((Phi t : ℂ) * I))) := by
+    have hc : Continuous (fun r : ℝ => exp ((r : ℂ) * I)) :=
+      continuous_exp.comp (continuous_ofReal.mul continuous_const)
     exact hc.continuousAt.tendsto.comp (tendsto_PhiSeq ht)
   have hlim_rhs := hlim_norm.mul hlim_exp
-  have heq : (fun n : ℕ => Complex.GammaSeq (1 - crit t) (n + 1)) =
-      (fun n : ℕ => (‖Complex.GammaSeq (1 - crit t) (n + 1)‖ : ℂ) *
-        Complex.exp ((PhiSeq n t : ℂ) * Complex.I)) :=
+  have heq : (fun n : ℕ => GammaSeq (1 - crit t) (n + 1)) =
+      (fun n : ℕ => (‖GammaSeq (1 - crit t) (n + 1)‖ : ℂ) *
+        exp ((PhiSeq n t : ℂ) * I)) :=
     funext fun n => GammaSeq_crit_polar n t
   rw [heq] at hlim_lhs
   exact tendsto_nhds_unique hlim_lhs hlim_rhs
@@ -706,17 +706,17 @@ private lemma continuousOn_psi : ContinuousOn psi (Set.Ici 0) := by
     (continuous_id.mul continuous_const)).add continuous_theta3).continuousOn.add continuousOn_Phi
 
 private lemma chi_crit_eq_exp_psi {t : ℝ} (ht : 0 ≤ t) :
-    chi (crit t) = Complex.exp ((psi t : ℂ) * Complex.I) := by
+    chi (crit t) = exp ((psi t : ℂ) * I) := by
   have h2 : (2 : ℂ) ^ (crit t) =
       (Real.exp (1 / 2 * Real.log 2) : ℂ) *
-        Complex.exp ((t * Real.log 2 : ℝ) * Complex.I) := by
-    have hcrit : crit t = ((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I := by simp [crit]
+        exp ((t * Real.log 2 : ℝ) * I) := by
+    have hcrit : crit t = ((1 / 2 : ℝ) : ℂ) + (t : ℂ) * I := by simp [crit]
     rw [hcrit]
     exact ofReal_cpow_eq_mul_exp (by norm_num : (0 : ℝ) < 2) (1 / 2) t
   have hpi : (Real.pi : ℂ) ^ (crit t - 1) =
       (Real.exp (-(1 / 2) * Real.log Real.pi) : ℂ) *
-        Complex.exp ((t * Real.log Real.pi : ℝ) * Complex.I) := by
-    have hcrit : crit t - 1 = ((-(1 / 2) : ℝ) : ℂ) + (t : ℂ) * Complex.I := by
+        exp ((t * Real.log Real.pi : ℝ) * I) := by
+    have hcrit : crit t - 1 = ((-(1 / 2) : ℝ) : ℂ) + (t : ℂ) * I := by
       simp only [crit]
       push_cast
       ring
@@ -725,24 +725,24 @@ private lemma chi_crit_eq_exp_psi {t : ℝ} (ht : 0 ≤ t) :
   have hsin := sin_crit_eq_polar t
   have hgam := Gamma_crit_polar ht
   set R : ℝ := Real.exp (1 / 2 * Real.log 2) * Real.exp (-(1 / 2) * Real.log Real.pi) *
-    ‖Complex.sin ((Real.pi : ℂ) * crit t / 2)‖ * ‖Complex.Gamma (1 - crit t)‖
+    ‖sin ((Real.pi : ℂ) * crit t / 2)‖ * ‖Gamma (1 - crit t)‖
   have hR_nonneg : 0 ≤ R := by positivity
-  have hchi : chi (crit t) = (R : ℂ) * Complex.exp ((psi t : ℂ) * Complex.I) := by
+  have hchi : chi (crit t) = (R : ℂ) * exp ((psi t : ℂ) * I) := by
     simp only [chi]
     rw [h2, hpi, hsin, hgam]
     have hRcast : (R : ℂ) =
         (Real.exp (1 / 2 * Real.log 2) : ℂ) * (Real.exp (-(1 / 2) * Real.log Real.pi) : ℂ) *
-        (‖Complex.sin ((Real.pi : ℂ) * crit t / 2)‖ : ℂ) *
-        (‖Complex.Gamma (1 - crit t)‖ : ℂ) := by
+        (‖sin ((Real.pi : ℂ) * crit t / 2)‖ : ℂ) *
+        (‖Gamma (1 - crit t)‖ : ℂ) := by
       simp only [R]
       push_cast
       rfl
-    have hexp : Complex.exp ((psi t : ℂ) * Complex.I) =
-        Complex.exp ((t * Real.log 2 : ℝ) * Complex.I) *
-        Complex.exp ((t * Real.log Real.pi : ℝ) * Complex.I) *
-        Complex.exp ((theta3 t : ℂ) * Complex.I) *
-        Complex.exp ((Phi t : ℂ) * Complex.I) := by
-      rw [← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]
+    have hexp : exp ((psi t : ℂ) * I) =
+        exp ((t * Real.log 2 : ℝ) * I) *
+        exp ((t * Real.log Real.pi : ℝ) * I) *
+        exp ((theta3 t : ℂ) * I) *
+        exp ((Phi t : ℂ) * I) := by
+      rw [← exp_add, ← exp_add, ← exp_add]
       congr 1
       simp only [psi]
       push_cast
@@ -751,10 +751,10 @@ private lemma chi_crit_eq_exp_psi {t : ℝ} (ht : 0 ≤ t) :
     ring
   have hR_eq : R = 1 := by
     have hnorm := norm_chi_crit t
-    rw [hchi, norm_mul, Complex.norm_real, Real.norm_of_nonneg hR_nonneg,
-      Complex.norm_exp_ofReal_mul_I, mul_one] at hnorm
+    rw [hchi, norm_mul, norm_real, Real.norm_of_nonneg hR_nonneg,
+      norm_exp_ofReal_mul_I, mul_one] at hnorm
     exact hnorm
-  rw [hchi, hR_eq, Complex.ofReal_one, one_mul]
+  rw [hchi, hR_eq, ofReal_one, one_mul]
 
 private lemma psi_unbounded_below (M R : ℝ) :
     ∃ m : ℕ, R ≤ (m : ℝ) ∧ psi (m : ℝ) ≤ M := by
@@ -819,12 +819,12 @@ private lemma exists_zero_gt (R : ℝ) :
   have hchi_eq : chi (crit t) = -gFun (crit t) := by
     rw [chi_crit_eq_exp_psi ht_nonneg, hpsi_eq]
     push_cast
-    rw [add_mul, Complex.exp_add, ← neg_gFun_eq_exp_phi t]
-    have hper : Complex.exp ((k : ℂ) * (2 * (Real.pi : ℂ)) * Complex.I) = 1 := by
-      have : (k : ℂ) * (2 * (Real.pi : ℂ)) * Complex.I =
-          (k : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) := by ring
+    rw [add_mul, exp_add, ← neg_gFun_eq_exp_phi t]
+    have hper : exp ((k : ℂ) * (2 * (Real.pi : ℂ)) * I) = 1 := by
+      have : (k : ℂ) * (2 * (Real.pi : ℂ)) * I =
+          (k : ℂ) * (2 * (Real.pi : ℂ) * I) := by ring
       rw [this]
-      exact Complex.exp_int_mul_two_pi_mul_I k
+      exact exp_int_mul_two_pi_mul_I k
     rw [hper, mul_one]
   rw [hchi_eq, neg_add_cancel]
 
@@ -832,18 +832,18 @@ end OMA_mo_209033
 
 theorem OMA.solution : type_of% @OMA.S_mo_209033.main := by
   intro hfin
-  obtain ⟨R, hR⟩ := (hfin.image Complex.im).bddAbove
+  obtain ⟨R, hR⟩ := (hfin.image im).bddAbove
   obtain ⟨t, htR, ht0⟩ := OMA_mo_209033.exists_zero_gt R
   have hmem_S : OMA_mo_209033.crit t ∈
       {s : ℂ | s.re = 1 / 2 ∧
-        (2 : ℂ) ^ s * (Real.pi : ℂ) ^ (s - 1) * Complex.sin ((Real.pi : ℂ) * s / 2) *
-            Complex.Gamma (1 - s) +
+        (2 : ℂ) ^ s * (Real.pi : ℂ) ^ (s - 1) * sin ((Real.pi : ℂ) * s / 2) *
+            Gamma (1 - s) +
           ((2 : ℂ) ^ s - (2 : ℂ) ^ (2 * s - 1)) / ((2 : ℂ) ^ s - 1) = 0} :=
     ⟨OMA_mo_209033.crit_re t, ht0⟩
-  have hmem_im : t ∈ Complex.im ''
+  have hmem_im : t ∈ im ''
       {s : ℂ | s.re = 1 / 2 ∧
-        (2 : ℂ) ^ s * (Real.pi : ℂ) ^ (s - 1) * Complex.sin ((Real.pi : ℂ) * s / 2) *
-            Complex.Gamma (1 - s) +
+        (2 : ℂ) ^ s * (Real.pi : ℂ) ^ (s - 1) * sin ((Real.pi : ℂ) * s / 2) *
+            Gamma (1 - s) +
           ((2 : ℂ) ^ s - (2 : ℂ) ^ (2 * s - 1)) / ((2 : ℂ) ^ s - 1) = 0} :=
     ⟨OMA_mo_209033.crit t, hmem_S, OMA_mo_209033.crit_im t⟩
   linarith [hR hmem_im]
