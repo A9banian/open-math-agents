@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_235796
+open Complex
 
 open MeasureTheory Set Filter Topology
 open scoped ENNReal
@@ -8,72 +9,72 @@ namespace OMA_mo_235796
 /-! ### Part 1: Complex norm identity & exact Fejér integral -/
 
 private lemma norm_sq_exp_sub_one (θ : ℝ) :
-    ‖Complex.exp (2 * Real.pi * Complex.I * (θ : ℂ)) - 1‖ ^ 2 =
+    ‖exp (2 * Real.pi * I * (θ : ℂ)) - 1‖ ^ 2 =
       4 * (Real.sin (Real.pi * θ)) ^ 2 := by
-  have h1 : Complex.exp (2 * Real.pi * Complex.I * (θ : ℂ)) - 1 =
-      Complex.exp ((Real.pi * θ : ℝ) * Complex.I) *
-        (Complex.exp ((Real.pi * θ : ℝ) * Complex.I) -
-          Complex.exp (-((Real.pi * θ : ℝ) * Complex.I))) := by
-    rw [mul_sub, ← Complex.exp_add, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero]
+  have h1 : exp (2 * Real.pi * I * (θ : ℂ)) - 1 =
+      exp ((Real.pi * θ : ℝ) * I) *
+        (exp ((Real.pi * θ : ℝ) * I) -
+          exp (-((Real.pi * θ : ℝ) * I))) := by
+    rw [mul_sub, ← exp_add, ← exp_add, add_neg_cancel, exp_zero]
     congr 2
     push_cast
     ring
-  have h2 : Complex.exp ((Real.pi * θ : ℝ) * Complex.I) -
-      Complex.exp (-((Real.pi * θ : ℝ) * Complex.I)) =
-      (2 * Real.sin (Real.pi * θ) : ℝ) * Complex.I := by
-    rw [Complex.exp_mul_I, show -((Real.pi * θ : ℝ) * Complex.I) = (-(Real.pi * θ) : ℝ) * Complex.I
-      by push_cast; ring, Complex.exp_mul_I]
+  have h2 : exp ((Real.pi * θ : ℝ) * I) -
+      exp (-((Real.pi * θ : ℝ) * I)) =
+      (2 * Real.sin (Real.pi * θ) : ℝ) * I := by
+    rw [exp_mul_I, show -((Real.pi * θ : ℝ) * I) = (-(Real.pi * θ) : ℝ) * I
+      by push_cast; ring, exp_mul_I]
     push_cast
-    rw [Complex.cos_neg, Complex.sin_neg]
+    rw [cos_neg, sin_neg]
     ring
-  rw [h1, h2, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul, Complex.norm_I, mul_one,
-    Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  rw [h1, h2, norm_mul, norm_exp_ofReal_mul_I, one_mul, norm_mul, norm_I, mul_one,
+    norm_real, Real.norm_eq_abs, sq_abs]
   ring
 
 private lemma integral_exp_two_pi_I_int (m : ℤ) :
-    ∫ h in (0 : ℝ)..1, Complex.exp (2 * Real.pi * Complex.I * (m : ℂ) * (h : ℂ)) =
+    ∫ h in (0 : ℝ)..1, exp (2 * Real.pi * I * (m : ℂ) * (h : ℂ)) =
       if m = 0 then 1 else 0 := by
   by_cases hm : m = 0
   · subst hm
     simp
   · rw [if_neg hm]
-    let c : ℂ := 2 * Real.pi * Complex.I * (m : ℂ)
+    let c : ℂ := 2 * Real.pi * I * (m : ℂ)
     have hc : c ≠ 0 := by
       simp only [c]
-      refine mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) ?_) Complex.I_ne_zero) ?_
+      refine mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) ?_) I_ne_zero) ?_
       · exact_mod_cast Real.pi_ne_zero
       · exact_mod_cast hm
-    let F : ℝ → ℂ := fun h => Complex.exp (c * (h : ℂ)) / c
+    let F : ℝ → ℂ := fun h => exp (c * (h : ℂ)) / c
     have hderiv : ∀ h ∈ Set.uIcc (0 : ℝ) 1,
-        HasDerivAt F (Complex.exp (2 * Real.pi * Complex.I * (m : ℂ) * (h : ℂ))) h := by
+        HasDerivAt F (exp (2 * Real.pi * I * (m : ℂ) * (h : ℂ))) h := by
       intro h _
       have h1 : HasDerivAt (fun t : ℝ => c * (t : ℂ)) c h := by
-        simpa using (Complex.ofRealCLM.hasDerivAt (x := h)).const_mul c
-      have h2 : HasDerivAt (fun t : ℝ => Complex.exp (c * (t : ℂ)))
-          (Complex.exp (c * (h : ℂ)) * c) h := h1.cexp
-      have h3 : HasDerivAt F (Complex.exp (c * (h : ℂ)) * c / c) h := h2.div_const c
+        simpa using (ofRealCLM.hasDerivAt (x := h)).const_mul c
+      have h2 : HasDerivAt (fun t : ℝ => exp (c * (t : ℂ)))
+          (exp (c * (h : ℂ)) * c) h := h1.cexp
+      have h3 : HasDerivAt F (exp (c * (h : ℂ)) * c / c) h := h2.div_const c
       rwa [mul_div_cancel_right₀ _ hc] at h3
     have hint : IntervalIntegrable
-        (fun h : ℝ => Complex.exp (2 * Real.pi * Complex.I * (m : ℂ) * (h : ℂ))) volume 0 1 :=
+        (fun h : ℝ => exp (2 * Real.pi * I * (m : ℂ) * (h : ℂ))) volume 0 1 :=
       (by fun_prop : Continuous fun h : ℝ =>
-        Complex.exp (2 * Real.pi * Complex.I * (m : ℂ) * (h : ℂ))).intervalIntegrable 0 1
+        exp (2 * Real.pi * I * (m : ℂ) * (h : ℂ))).intervalIntegrable 0 1
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
-    simp only [F, Complex.ofReal_one, mul_one, Complex.ofReal_zero, mul_zero, Complex.exp_zero]
-    have hexp1 : Complex.exp c = 1 := by
-      have hc' : c = (m : ℂ) * (2 * Real.pi * Complex.I) := by simp only [c]; ring
-      rw [hc', Complex.exp_int_mul_two_pi_mul_I]
+    simp only [F, ofReal_one, mul_one, ofReal_zero, mul_zero, exp_zero]
+    have hexp1 : exp c = 1 := by
+      have hc' : c = (m : ℂ) * (2 * Real.pi * I) := by simp only [c]; ring
+      rw [hc', exp_int_mul_two_pi_mul_I]
     rw [hexp1, sub_self]
 
 private lemma fejer_eq_norm_sq_geom (n : ℕ) {h : ℝ} (hh : h ∈ Set.Ioo (0 : ℝ) 1) :
     (Real.sin (Real.pi * (n : ℝ) * h)) ^ 2 / (Real.sin (Real.pi * h)) ^ 2 =
-      ‖∑ j ∈ Finset.range n, Complex.exp (2 * Real.pi * Complex.I * (j : ℂ) * (h : ℂ))‖ ^ 2 := by
+      ‖∑ j ∈ Finset.range n, exp (2 * Real.pi * I * (j : ℂ) * (h : ℂ))‖ ^ 2 := by
   have hsin_pos : 0 < Real.sin (Real.pi * h) :=
     Real.sin_pos_of_pos_of_lt_pi (mul_pos Real.pi_pos hh.1)
       (by nlinarith [Real.pi_pos, hh.2])
   have hsin_sq_ne : (Real.sin (Real.pi * h)) ^ 2 ≠ 0 := pow_ne_zero 2 hsin_pos.ne'
-  let z : ℂ := Complex.exp (2 * Real.pi * Complex.I * (h : ℂ))
-  have hpow : ∀ j : ℕ, z ^ j = Complex.exp (2 * Real.pi * Complex.I * (j : ℂ) * (h : ℂ)) := fun j => by
-    simp only [z, ← Complex.exp_nat_mul]
+  let z : ℂ := exp (2 * Real.pi * I * (h : ℂ))
+  have hpow : ∀ j : ℕ, z ^ j = exp (2 * Real.pi * I * (j : ℂ) * (h : ℂ)) := fun j => by
+    simp only [z, ← exp_nat_mul]
     congr 1
     ring
   have hgeom : (∑ j ∈ Finset.range n, z ^ j) * (z - 1) = z ^ n - 1 := geom_sum_mul z n
@@ -81,12 +82,12 @@ private lemma fejer_eq_norm_sq_geom (n : ℕ) {h : ℝ} (hh : h ∈ Set.Ioo (0 :
     rw [← mul_pow, ← norm_mul, hgeom]
   have hz1 : ‖z - 1‖ ^ 2 = 4 * (Real.sin (Real.pi * h)) ^ 2 := norm_sq_exp_sub_one h
   have hzn : ‖z ^ n - 1‖ ^ 2 = 4 * (Real.sin (Real.pi * (n : ℝ) * h)) ^ 2 := by
-    rw [hpow n, show 2 * Real.pi * Complex.I * (n : ℂ) * (h : ℂ) =
-      2 * Real.pi * Complex.I * (((n : ℝ) * h : ℝ) : ℂ) by push_cast; ring,
+    rw [hpow n, show 2 * Real.pi * I * (n : ℂ) * (h : ℂ) =
+      2 * Real.pi * I * (((n : ℝ) * h : ℝ) : ℂ) by push_cast; ring,
       norm_sq_exp_sub_one, show Real.pi * ((n : ℝ) * h) = Real.pi * (n : ℝ) * h by ring]
   rw [hz1, hzn] at hnorm
   have hsum_eq : (∑ j ∈ Finset.range n,
-      Complex.exp (2 * Real.pi * Complex.I * (j : ℂ) * (h : ℂ))) =
+      exp (2 * Real.pi * I * (j : ℂ) * (h : ℂ))) =
       ∑ j ∈ Finset.range n, z ^ j :=
     Finset.sum_congr rfl fun j _ => (hpow j).symm
   rw [hsum_eq]
@@ -99,25 +100,25 @@ private lemma fejer_integral_Ioo_one (n : ℕ) :
   have hcongr : ∫ h in Set.Ioo (0 : ℝ) 1,
       (Real.sin (Real.pi * (n : ℝ) * h)) ^ 2 / (Real.sin (Real.pi * h)) ^ 2 =
       ∫ h in Set.Ioo (0 : ℝ) 1,
-        ‖∑ j ∈ Finset.range n, Complex.exp (2 * Real.pi * Complex.I * (j : ℂ) * (h : ℂ))‖ ^ 2 :=
+        ‖∑ j ∈ Finset.range n, exp (2 * Real.pi * I * (j : ℂ) * (h : ℂ))‖ ^ 2 :=
     setIntegral_congr_fun measurableSet_Ioo fun h hh => fejer_eq_norm_sq_geom n hh
   rw [hcongr, setIntegral_congr_set Ioo_ae_eq_Ioc, ← intervalIntegral.integral_of_le (by norm_num)]
-  apply Complex.ofReal_injective
+  apply ofReal_injective
   rw [← intervalIntegral.integral_ofReal]
   have hexpand : ∀ h : ℝ,
-      ((‖∑ j ∈ Finset.range n, Complex.exp (2 * Real.pi * Complex.I * (j : ℂ) * (h : ℂ))‖ ^ 2 : ℝ) : ℂ) =
+      ((‖∑ j ∈ Finset.range n, exp (2 * Real.pi * I * (j : ℂ) * (h : ℂ))‖ ^ 2 : ℝ) : ℂ) =
       ∑ j ∈ Finset.range n, ∑ l ∈ Finset.range n,
-        Complex.exp (2 * Real.pi * Complex.I * (((j : ℤ) - (l : ℤ) : ℤ) : ℂ) * (h : ℂ)) := by
+        exp (2 * Real.pi * I * (((j : ℤ) - (l : ℤ) : ℤ) : ℂ) * (h : ℂ)) := by
     intro h
-    rw [Complex.ofReal_pow, ← Complex.mul_conj', map_sum, Finset.sum_mul]
+    rw [ofReal_pow, ← mul_conj', map_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun l _ => ?_
-    rw [← Complex.exp_conj]
-    have hconj : (starRingEnd ℂ) (2 * Real.pi * Complex.I * (l : ℂ) * (h : ℂ)) =
-        -(2 * Real.pi * Complex.I * (l : ℂ) * (h : ℂ)) := by
-      simp [map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I]
-    rw [hconj, ← Complex.exp_add]
+    rw [← exp_conj]
+    have hconj : (starRingEnd ℂ) (2 * Real.pi * I * (l : ℂ) * (h : ℂ)) =
+        -(2 * Real.pi * I * (l : ℂ) * (h : ℂ)) := by
+      simp [map_mul, map_ofNat, conj_ofReal, conj_I]
+    rw [hconj, ← exp_add]
     congr 1
     push_cast
     ring
@@ -125,7 +126,7 @@ private lemma fejer_integral_Ioo_one (n : ℕ) :
   rw [intervalIntegral.integral_finsetSum]
   · have hinner : ∀ j ∈ Finset.range n,
         ∫ h in (0 : ℝ)..1, (∑ l ∈ Finset.range n,
-          Complex.exp (2 * Real.pi * Complex.I * (((j : ℤ) - (l : ℤ) : ℤ) : ℂ) * (h : ℂ))) = 1 := by
+          exp (2 * Real.pi * I * (((j : ℤ) - (l : ℤ) : ℤ) : ℂ) * (h : ℂ))) = 1 := by
       intro j hj
       rw [intervalIntegral.integral_finsetSum]
       · simp_rw [integral_exp_two_pi_I_int]
@@ -133,7 +134,7 @@ private lemma fejer_integral_Ioo_one (n : ℕ) :
         simp only [hsub, Finset.sum_ite_eq', hj, ite_true]
       · intro l _
         exact (by fun_prop : Continuous fun h : ℝ =>
-          Complex.exp (2 * Real.pi * Complex.I * (((j : ℤ) - (l : ℤ) : ℤ) : ℂ) * (h : ℂ))).intervalIntegrable 0 1
+          exp (2 * Real.pi * I * (((j : ℤ) - (l : ℤ) : ℤ) : ℂ) * (h : ℂ))).intervalIntegrable 0 1
     rw [Finset.sum_congr rfl hinner]
     simp
   · intro j _
@@ -183,11 +184,11 @@ private lemma fejer_lintegral_int (k : ℤ) :
       (fun h : ℝ => (Real.sin (Real.pi * (k.natAbs : ℝ) * h)) ^ 2 / (Real.sin (Real.pi * h)) ^ 2)
       (Set.Ioo (0 : ℝ) 1) volume := by
     have hcont : Continuous fun h : ℝ =>
-        ‖∑ j ∈ Finset.range k.natAbs, Complex.exp (2 * Real.pi * Complex.I * (j : ℂ) * (h : ℂ))‖ ^ 2 :=
+        ‖∑ j ∈ Finset.range k.natAbs, exp (2 * Real.pi * I * (j : ℂ) * (h : ℂ))‖ ^ 2 :=
       (continuous_finsetSum _ fun j _ => by fun_prop).norm.pow 2
     have hci : IntegrableOn
         (fun h : ℝ => ‖∑ j ∈ Finset.range k.natAbs,
-          Complex.exp (2 * Real.pi * Complex.I * (j : ℂ) * (h : ℂ))‖ ^ 2)
+          exp (2 * Real.pi * I * (j : ℂ) * (h : ℂ))‖ ^ 2)
         (Set.Ioo (0 : ℝ) 1) volume :=
       hcont.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self
     refine hci.congr_fun (fun h hh => (fejer_eq_norm_sq_geom k.natAbs hh).symm) measurableSet_Ioo
@@ -209,49 +210,49 @@ private lemma fourierHat_eq_fourierCoeffOn (f : ℝ → ℂ) (k : ℤ) :
 
 private lemma fourierHat_shift {f : ℝ → ℂ} (hf_per : Function.Periodic f 1) (h : ℝ) (k : ℤ) :
     OMA.S_mo_235796.fourierHat (fun y => f (y + h)) k =
-      Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (h : ℂ)) *
+      exp (2 * Real.pi * I * (k : ℂ) * (h : ℂ)) *
         OMA.S_mo_235796.fourierHat f k := by
   unfold OMA.S_mo_235796.fourierHat
   have hcomp := intervalIntegral.integral_comp_add_right
-    (fun u : ℝ => f u * Complex.exp (-2 * Real.pi * Complex.I * (k : ℂ) * ((u - h : ℝ) : ℂ)))
+    (fun u : ℝ => f u * exp (-2 * Real.pi * I * (k : ℂ) * ((u - h : ℝ) : ℂ)))
     h (a := (0 : ℝ)) (b := 1)
   simp only [zero_add, add_sub_cancel_right] at hcomp
   rw [hcomp]
   have hfactor : ∀ u : ℝ,
-      f u * Complex.exp (-2 * Real.pi * Complex.I * (k : ℂ) * ((u - h : ℝ) : ℂ)) =
-      Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (h : ℂ)) *
-        (f u * Complex.exp (-2 * Real.pi * Complex.I * (k : ℂ) * (u : ℂ))) := fun u => by
-    rw [show -2 * Real.pi * Complex.I * (k : ℂ) * ((u - h : ℝ) : ℂ) =
-      2 * Real.pi * Complex.I * (k : ℂ) * (h : ℂ) +
-        (-2 * Real.pi * Complex.I * (k : ℂ) * (u : ℂ)) by push_cast; ring,
-      Complex.exp_add]
+      f u * exp (-2 * Real.pi * I * (k : ℂ) * ((u - h : ℝ) : ℂ)) =
+      exp (2 * Real.pi * I * (k : ℂ) * (h : ℂ)) *
+        (f u * exp (-2 * Real.pi * I * (k : ℂ) * (u : ℂ))) := fun u => by
+    rw [show -2 * Real.pi * I * (k : ℂ) * ((u - h : ℝ) : ℂ) =
+      2 * Real.pi * I * (k : ℂ) * (h : ℂ) +
+        (-2 * Real.pi * I * (k : ℂ) * (u : ℂ)) by push_cast; ring,
+      exp_add]
     ring
   simp_rw [hfactor]
   rw [intervalIntegral.integral_const_mul]
   congr 1
   have hper : Function.Periodic
-      (fun u : ℝ => f u * Complex.exp (-2 * Real.pi * Complex.I * (k : ℂ) * (u : ℂ))) 1 := by
+      (fun u : ℝ => f u * exp (-2 * Real.pi * I * (k : ℂ) * (u : ℂ))) 1 := by
     intro u
     dsimp only
     rw [hf_per u]
     congr 1
-    rw [show -2 * Real.pi * Complex.I * (k : ℂ) * ((u + 1 : ℝ) : ℂ) =
-      (-2 * Real.pi * Complex.I * (k : ℂ) * (u : ℂ)) +
-        ((-k : ℤ) : ℂ) * (2 * Real.pi * Complex.I) by push_cast; ring,
-      Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+    rw [show -2 * Real.pi * I * (k : ℂ) * ((u + 1 : ℝ) : ℂ) =
+      (-2 * Real.pi * I * (k : ℂ) * (u : ℂ)) +
+        ((-k : ℤ) : ℂ) * (2 * Real.pi * I) by push_cast; ring,
+      exp_add, exp_int_mul_two_pi_mul_I, mul_one]
   simpa [add_comm] using hper.intervalIntegral_add_eq h 0
 
 private lemma fourierHat_diff_shift {f : ℝ → ℂ} (hf_cont : Continuous f)
     (hf_per : Function.Periodic f 1) (h : ℝ) (k : ℤ) :
     OMA.S_mo_235796.fourierHat (fun y => f (y + h) - f y) k =
-      (Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (h : ℂ)) - 1) *
+      (exp (2 * Real.pi * I * (k : ℂ) * (h : ℂ)) - 1) *
         OMA.S_mo_235796.fourierHat f k := by
   have hint1 : IntervalIntegrable
-      (fun y : ℝ => f (y + h) * Complex.exp (-2 * Real.pi * Complex.I * (k : ℂ) * (y : ℂ)))
+      (fun y : ℝ => f (y + h) * exp (-2 * Real.pi * I * (k : ℂ) * (y : ℂ)))
       volume 0 1 :=
     ((hf_cont.comp (continuous_id.add continuous_const)).mul (by fun_prop)).intervalIntegrable 0 1
   have hint2 : IntervalIntegrable
-      (fun y : ℝ => f y * Complex.exp (-2 * Real.pi * Complex.I * (k : ℂ) * (y : ℂ)))
+      (fun y : ℝ => f y * exp (-2 * Real.pi * I * (k : ℂ) * (y : ℂ)))
       volume 0 1 :=
     (hf_cont.mul (by fun_prop)).intervalIntegrable 0 1
   have hsub : OMA.S_mo_235796.fourierHat (fun y => f (y + h) - f y) k =
@@ -278,10 +279,10 @@ private lemma parseval_diff_shift {f : ℝ → ℂ} (hf_cont : Continuous f)
   rw [← hp]
   refine tsum_congr fun k => ?_
   rw [← fourierHat_eq_fourierCoeffOn, fourierHat_diff_shift hf_cont hf_per h k, norm_mul, mul_pow]
-  have h1 : ‖Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (h : ℂ)) - 1‖ ^ 2 =
+  have h1 : ‖exp (2 * Real.pi * I * (k : ℂ) * (h : ℂ)) - 1‖ ^ 2 =
       4 * (Real.sin (Real.pi * (k : ℝ) * h)) ^ 2 := by
-    rw [show 2 * Real.pi * Complex.I * (k : ℂ) * (h : ℂ) =
-      2 * Real.pi * Complex.I * (((k : ℝ) * h : ℝ) : ℂ) by push_cast; ring,
+    rw [show 2 * Real.pi * I * (k : ℂ) * (h : ℂ) =
+      2 * Real.pi * I * (((k : ℝ) * h : ℝ) : ℂ) by push_cast; ring,
       norm_sq_exp_sub_one, show Real.pi * ((k : ℝ) * h) = Real.pi * (k : ℝ) * h by ring]
   rw [h1]
 
