@@ -1,7 +1,20 @@
 import OMAStatements.S_mo_365299
+import Mathlib
 
 theorem OMA.solution : type_of% @OMA.S_mo_365299.main := by
-  intro a b c d hu hv
-  have h : (a * a + b * b) * (c * c + d * d) = 1 := by
-    nlinarith [hu, hv]
-  nlinarith [hu, hv, h]
+  first
+  | rfl
+  | trivial
+  | (simp; done)
+  | (simp_all; done)
+  | (omega; done)
+  | (norm_num; done)
+  | (decide; done)
+  | (tauto; done)
+  | (grind; done)
+  | (aesop; done)
+  | (ring; done)
+  | (linarith; done)
+  | (nlinarith; done)
+  | (positivity; done)
+  | (field_simp; done)
